@@ -5,18 +5,18 @@
 // Also imported by the daily alert job (Node 18+), so keep it dependency-free.
 
 export const SETORES = {
-  uniformes:   { label: 'Uniformes e confecção',          q: 'uniformes' },
-  limpeza:     { label: 'Material e serviços de limpeza', q: 'material de limpeza' },
-  alimentos:   { label: 'Merenda e gêneros alimentícios',  q: 'gêneros alimentícios' },
-  informatica: { label: 'Informática e TI',               q: 'equipamentos de informática' },
-  software:    { label: 'Software e sistemas',            q: 'software' },
-  mobiliario:  { label: 'Móveis e mobiliário',            q: 'mobiliário' },
-  expediente:  { label: 'Material de expediente',         q: 'material de expediente' },
-  frota:       { label: 'Peças e manutenção de frota',    q: 'manutenção de veículos' },
-  obras:       { label: 'Obras e reformas',               q: 'reforma' },
-  eventos:     { label: 'Eventos e estrutura',            q: 'eventos' },
-  epi:         { label: 'EPI e segurança do trabalho',    q: 'equipamentos de proteção individual' },
-  grafica:     { label: 'Gráfica e impressos',            q: 'serviços gráficos' },
+  uniformes:   { label: 'Uniformes e confecção',          q: 'uniformes', rx: /uniforme|fardamento|confec[cç][aã]o|vestu[aá]rio|camiseta|jaleco/i },
+  limpeza:     { label: 'Material e serviços de limpeza', q: 'material de limpeza', rx: /limpeza|higien|saneante|conserva[cç][aã]o predial/i },
+  alimentos:   { label: 'Merenda e gêneros alimentícios',  q: 'gêneros alimentícios', rx: /aliment|merenda|hortifrut|g[eê]neros|perec[ií]ve/i },
+  informatica: { label: 'Informática e TI',               q: 'equipamentos de informática', rx: /inform[aá]tica|computador|notebook|desktop|monitor|impressora|tecnologia da informa|servidor/i },
+  software:    { label: 'Software e sistemas',            q: 'software', rx: /software|sistema|licen[cç]a|saas|plataforma digital/i },
+  mobiliario:  { label: 'Móveis e mobiliário',            q: 'mobiliário', rx: /mobili|m[oó]veis|cadeira|mesa|arm[aá]rio|estante/i },
+  expediente:  { label: 'Material de expediente',         q: 'material de expediente', rx: /expediente|papelaria|escrit[oó]rio|papel/i },
+  frota:       { label: 'Peças e manutenção de frota',    q: 'manutenção de veículos', rx: /ve[ií]culo|frota|pe[cç]as|pneu|mec[aâ]nic|lubrificante/i },
+  obras:       { label: 'Obras e reformas',               q: 'reforma', rx: /obra|reforma|constru[cç]|pavimenta|engenharia/i },
+  eventos:     { label: 'Eventos e estrutura',            q: 'eventos', rx: /evento|palco|sonoriza|ilumina[cç][aã]o c[eê]nica|tenda|show|festividade/i },
+  epi:         { label: 'EPI e segurança do trabalho',    q: 'equipamentos de proteção individual', rx: /\\bepi|prote[cç][aã]o individual|seguran[cç]a do trabalho|luva|cal[cç]ado de seguran/i },
+  grafica:     { label: 'Gráfica e impressos',            q: 'serviços gráficos', rx: /gr[aá]fic|impress[aã]o|banner|panfleto|adesivo/i },
 };
 
 const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
@@ -25,7 +25,7 @@ const brl = (v) => 'R$ ' + Math.round(v).toLocaleString('pt-BR');
 
 // Score 0-100 with plain-Portuguese reasons. Heuristic only: the AI summary reads the edital later.
 export function score(it, now = Date.now(), ufCliente = '') {
-  let s = 50; const prós = [], contras = [];
+  let s = 40; const prós = [], contras = [];
   const fim = it.fecha ? Date.parse(it.fecha) : NaN;
   const dias = isNaN(fim) ? null : Math.floor((fim - now) / DAY);
   if (dias === null) contras.push('prazo não informado na busca');
@@ -36,7 +36,7 @@ export function score(it, now = Date.now(), ufCliente = '') {
   else { s += 5; prós.push(`${dias} dias de prazo`); }
   const v = it.valor || 0;
   if (it.sigiloso) contras.push('orçamento sigiloso');
-  else if (!v) contras.push('valor estimado não publicado');
+  else if (!v || v < 1) contras.push('valor estimado não publicado');
   else if (v < 8000) { s -= 10; contras.push(`valor baixo (${brl(v)})`); }
   else if (v <= 1500000) { s += 15; prós.push(`valor estimado ${brl(v)}`); }
   else { s += 2; prós.push(`valor alto (${brl(v)}): costuma exigir mais atestados`); }
@@ -46,6 +46,16 @@ export function score(it, now = Date.now(), ufCliente = '') {
   if (ufCliente && it.uf === ufCliente) { s += 10; prós.push('no seu estado'); }
   s = Math.max(0, Math.min(100, s));
   return { nota: s, veredito: s >= 70 ? 'Vale olhar já' : s >= 50 ? 'Pode valer' : 'Provavelmente não', dias, prós, contras };
+}
+
+// PNCP's search is fuzzy (e.g. 'uniformes' also returns food tenders); keep only objects that really match.
+export function relevancia(setor, q, qLivre) {
+  if (!qLivre && SETORES[setor]) return SETORES[setor].rx;
+  const words = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).filter((w) => w.length > 3);
+  if (!words.length) return /./;
+  const esc = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').slice(0, Math.max(4, w.length - 2)));
+  const re = new RegExp(esc.join('|'), 'i');
+  return { test: (t) => re.test(String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')) };
 }
 
 export function normaliza(x) {
@@ -85,15 +95,16 @@ export async function onRequestGet({ request }) {
   const uf = (u.searchParams.get('uf') || '').toUpperCase();
   if (uf && !UFS.includes(uf)) return json({ ok: false, error: 'uf' }, 400, 'no-store');
   const n = Math.max(1, Math.min(50, parseInt(u.searchParams.get('n') || '20', 10) || 20));
+  const rx = relevancia(setor, q, u.searchParams.get('q'));
 
   const cache = caches.default; const key = new Request(`https://radar.cache/${encodeURIComponent(q)}/${uf}/${n}`);
   const hit = await cache.match(key); if (hit) return hit;
   try {
-    const { total, items } = await buscar({ q, uf, n });
+    const { total, items } = await buscar({ q, uf, n: Math.min(50, n * 3) });
     const now = Date.now();
     const out = items.filter((x) => !x.cancelado).map(normaliza).map((it) => ({ ...it, ...score(it, now, uf) }))
-      .filter((it) => it.dias === null || it.dias >= 0)
-      .sort((a, b) => b.nota - a.nota);
+      .filter((it) => (it.dias === null || it.dias >= 0) && rx.test(it.objeto))
+      .sort((a, b) => b.nota - a.nota).slice(0, n);
     const res = json({ ok: true, q, uf, total, gerado: new Date(now).toISOString(), fonte: 'PNCP · pncp.gov.br (dados públicos)', items: out });
     await cache.put(key, res.clone());
     return res;

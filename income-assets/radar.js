@@ -19,7 +19,7 @@ function run(){
  fetch('/api/radar?'+p).then(function(r){return r.json()}).then(function(j){if(t!==tok)return;
   if(!j.ok){meta.textContent='O PNCP não respondeu agora. Tente de novo em um minuto.';list.innerHTML='';return}
   var its=j.items||[];var hot=its.filter(function(i){return i.nota>=70}).length;
-  meta.innerHTML='<b>'+j.total.toLocaleString('pt-BR')+'</b> editais abertos com esse termo'+(j.uf?' em '+esc(j.uf):' no Brasil')+'. Mostrando os '+its.length+' mais recentes, ordenados pela nota. <b>'+hot+'</b> com nota 70+.';
+  meta.innerHTML='Busca no PNCP agora'+(j.uf?' em '+esc(j.uf):', Brasil todo')+': <b>'+its.length+'</b> editais abertos e relevantes entre os mais recentes, ordenados pela nota. <b>'+hot+'</b> com nota 70 ou mais.';
   list.innerHTML=its.length?its.map(card).join(''):'<div class="empty">Nenhum edital aberto agora para esse filtro. Tente outro estado ou outro termo.</div>';
  }).catch(function(){if(t!==tok)return;meta.textContent='Sem conexão com o PNCP agora. Tente de novo.';list.innerHTML=''})}
 chips.forEach(function(b){b.addEventListener('click',function(){chips.forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});sel.value=b.getAttribute('data-k');if(q)q.value='';run()})});
