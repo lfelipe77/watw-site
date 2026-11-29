@@ -77,7 +77,13 @@ export async function buscar({ q, uf = '', n = 20, tipo = 'edital', status = 're
   const p = new URLSearchParams({ q, tipos_documento: tipo, ordenacao: '-data', pagina: '1', tam_pagina: String(Math.min(50, n)) });
   if (status && tipo === 'edital') p.set('status', status);
   if (uf) p.set('ufs', uf);
-  const r = await fetchImpl('https://pncp.gov.br/api/search/?' + p, { headers: { accept: 'application/json', 'user-agent': 'WATW-Radar/1.0 (+https://weautomatetheworld.com/radar-licitacoes/)' } });
+  const url = 'https://pncp.gov.br/api/search/?' + p;
+  const opt = { headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (compatible; WATW-Radar/1.0; +https://weautomatetheworld.com/radar-licitacoes/)' } };
+  let r;
+  for (let i = 0; i < 3; i++) {
+    try { r = await fetchImpl(url, opt); if (r.ok) break; } catch (e) { r = { ok: false, status: 'net:' + e.message }; }
+    await new Promise((ok) => setTimeout(ok, 400 * (i + 1)));
+  }
   if (!r.ok) throw new Error('pncp_' + r.status);
   const j = await r.json();
   return { total: j.total || 0, items: j.items || [] };
@@ -99,6 +105,7 @@ export async function onRequestGet({ request }) {
 
   const cache = caches.default; const key = new Request(`https://radar.cache/${encodeURIComponent(q)}/${uf}/${n}`);
   const hit = await cache.match(key); if (hit) return hit;
+  const staleKey = new Request(key.url + '/stale');
   try {
     const { total, items } = await buscar({ q, uf, n: Math.min(50, n * 3) });
     const now = Date.now();
@@ -107,9 +114,11 @@ export async function onRequestGet({ request }) {
       .sort((a, b) => b.nota - a.nota).slice(0, n);
     const res = json({ ok: true, q, uf, total, gerado: new Date(now).toISOString(), fonte: 'PNCP · pncp.gov.br (dados públicos)', items: out });
     await cache.put(key, res.clone());
+    await cache.put(staleKey, json({ ok: true, q, uf, total, gerado: new Date(now).toISOString(), fonte: 'PNCP · pncp.gov.br (dados públicos)', items: out, stale: true }, 200, 'public, max-age=172800'));
     return res;
   } catch (e) {
-    return json({ ok: false, error: 'pncp_indisponivel' }, 502, 'no-store');
+    const old = await cache.match(staleKey); if (old) return old;
+    return json({ ok: false, error: 'pncp_indisponivel', detail: String(e.message || e).slice(0, 80) }, 502, 'no-store');
   }
 }
 export const onRequest = () => json({ ok: false }, 405, 'no-store');
