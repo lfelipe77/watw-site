@@ -36,7 +36,7 @@ export function score(it, now = Date.now(), ufCliente = '') {
   else { s += 5; prós.push(`${dias} dias de prazo`); }
   const v = it.valor || 0;
   if (it.sigiloso) contras.push('orçamento sigiloso');
-  else if (!v || v < 1) contras.push('valor estimado não publicado');
+  else if (!v || v < 100) contras.push('valor estimado não publicado');
   else if (v < 8000) { s -= 10; contras.push(`valor baixo (${brl(v)})`); }
   else if (v <= 1500000) { s += 15; prós.push(`valor estimado ${brl(v)}`); }
   else { s += 2; prós.push(`valor alto (${brl(v)}): costuma exigir mais atestados`); }
