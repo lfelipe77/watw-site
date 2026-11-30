@@ -1,0 +1,7 @@
+.langbar{background:#12234a;color:#cfe1ff;text-align:center;padding:.55em 1em;font-size:.92rem}.langbar a{color:#7CF0C5;font-weight:600}
+.talk-hero{padding-bottom:30px}.talk-hero .wrap{max-width:860px}
+.talk-btn{font-size:1.1rem;padding:1em 1.6em;animation:talkpulse 2.4s ease-out infinite}.talk-btn .mic{margin-right:.4em}
+@keyframes talkpulse{0%{box-shadow:0 0 0 0 rgba(124,240,197,.55)}70%{box-shadow:0 0 0 18px rgba(124,240,197,0)}100%{box-shadow:0 0 0 0 rgba(124,240,197,0)}}
+.geo-chip{margin-top:14px;font-size:.85rem;color:var(--muted)}
+.sticky .btn{width:100%}
+@media (prefers-reduced-motion:reduce){.talk-btn{animation:none}}
