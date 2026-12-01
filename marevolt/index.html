@@ -90,7 +90,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .ctl output{float:right;font-weight:800;color:var(--cy)}
 select{font:16px Archivo,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 input[type=range]{width:100%;accent-color:var(--cy);height:28px}
-.res{display:grid;grid-template-rows:auto 1fr;gap:16px}
+.res{display:grid;grid-template-rows:auto auto 1fr;gap:16px}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px}
 .num{border-radius:16px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
 .num span{display:block;font-size:13.5px;color:var(--mute)}
@@ -143,12 +143,49 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 @keyframes bub{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .bubble{animation:bub 1.8s ease-in-out infinite}
 [hidden]{display:none!important}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.tier{position:relative;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:20px;padding:18px 20px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
+.tier:hover{transform:translateY(-2px)}
+.tier .tn{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cy)}
+.tier .tq{display:block;font-size:15px;color:var(--mute);margin-top:2px}
+.tier .ti{display:block;font-size:clamp(26px,2.6vw,36px);font-weight:900;letter-spacing:-.02em;margin:8px 0 2px}
+.tier .tl{font-size:14.5px;color:var(--mute)}.tier .tl b{color:var(--ink)}
+.tier[aria-checked="true"]{border-color:#2ad4ff;background:var(--night);color:#fff;box-shadow:0 10px 30px rgba(42,212,255,.18)}
+.tier[aria-checked="true"] .tq,.tier[aria-checked="true"] .tl{color:#a7b6c8}.tier[aria-checked="true"] .tl b{color:#2ad4ff}
+.tier .badge{position:absolute;top:14px;right:14px;font-size:11.5px;font-weight:800;background:#e3262f;color:#fff;border-radius:999px;padding:3px 9px}
+.split3{border:1px solid var(--line);border-radius:20px;padding:16px 18px}
+.sh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14.5px}.sh span{color:var(--mute)}
+.sbar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:12px 0 10px}
+.sbar i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#fff;transition:flex-grow .35s;min-width:0;overflow:hidden;white-space:nowrap}
+.slg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13.5px;color:var(--mute)}
+.slg b{display:block;color:var(--ink);font-size:15px}
+.slg em{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;font-style:normal}
+@media(max-width:860px){.tiers{grid-template-columns:minmax(0,1fr)}.slg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ivh{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--cy);margin:34px 0 12px}
+.ivrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.iv{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.iv .k{font-size:14.5px;color:var(--mute)}
+.iv .v{display:block;font-size:clamp(30px,3.4vw,46px);font-weight:900;line-height:1.05;margin:6px 0 4px;letter-spacing:-.02em}
+.iv .s{font-size:14.5px;color:var(--mute)}
+.iv.hot{border-color:#e3262f;box-shadow:inset 0 0 0 1px #e3262f}
+.iv.hot .v{color:#e3262f}
+.ivrow+.note{margin-top:10px}
+.ivwho{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ivwho .v{font-size:clamp(22px,2.2vw,30px)}
+@media(max-width:860px){.ivrow,.ivwho{grid-template-columns:minmax(0,1fr)}}
 .navbot{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;cursor:pointer;padding:2px 4px 2px 2px;border-radius:999px;font:inherit;text-align:left}
 .nbav{position:relative;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#13284a,#070d18);border:1.5px solid rgba(42,212,255,.7);display:grid;place-items:center;flex:none;box-shadow:0 0 0 0 rgba(42,212,255,.5);animation:ring 2.4s ease-out infinite}
 .nbav svg{width:30px;height:auto;overflow:visible}
 .nbt{position:relative;order:-1;margin-right:4px;background:#fff;color:#0b1630;border:2.5px solid #0b1630;box-shadow:0 0 0 2px #2ad4ff;border-radius:18px 18px 6px 18px;padding:7px 14px;font-weight:900;font-size:15px;line-height:1.1;transform-origin:100% 40%;animation:talk 2.6s ease-in-out infinite}.nbt::after{content:"";position:absolute;right:-12px;top:6px;width:14px;height:12px;background:#fff;border:2.5px solid #0b1630;border-left:0;border-bottom:0;clip-path:polygon(0 0,100% 0,0 100%);transform:skewY(18deg)}
 .navbot:hover .nbt{background:#e9fbff}.navbot:hover .nbav{border-color:#2ad4ff}
 .navbot:focus-visible{outline:2px solid #2ad4ff;outline-offset:3px}
+.navbot{position:relative}
+.nbtip{position:absolute;top:calc(100% + 14px);right:0;width:300px;background:#0a1120;color:#c9d6e4;border:1px solid rgba(42,212,255,.5);border-radius:18px;padding:16px 18px;font-size:14px;line-height:1.45;font-weight:400;box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none;text-align:left}
+.nbtip::before{content:"";position:absolute;top:-7px;right:26px;width:12px;height:12px;background:#0a1120;border-left:1px solid rgba(42,212,255,.5);border-top:1px solid rgba(42,212,255,.5);transform:rotate(45deg)}
+.nbtip b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
+.nbtip .go{display:block;margin-top:10px;color:#2ad4ff;font-weight:800}
+.navbot:hover .nbtip,.navbot:focus-visible .nbtip,.navbot.peek .nbtip{opacity:1;visibility:visible;transform:none}
+@media(max-width:520px){.nbtip{width:min(300px,calc(100vw - 32px))}}
 @keyframes talk{0%,70%,100%{transform:scale(1)}76%{transform:scale(1.08) rotate(-2deg)}84%{transform:scale(.97)}92%{transform:scale(1.03)}}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(42,212,255,.45)}80%,100%{box-shadow:0 0 0 12px rgba(42,212,255,0)}}
 @media(prefers-reduced-motion:reduce){.nbav,.nbt{animation:none}}
@@ -180,8 +217,8 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 
 <nav><div class="wrap">
   <a class="logo" href="#topo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M5 21c3-3 5-3 8 0s5 3 8 0 4-2 6-1" stroke="#2ad4ff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M17.5 5l-6 10h5l-2 7 7-11h-5z" fill="#fff"/></svg>Maré Volt <span class="x">×</span> <span class="byd">BYD</span></a>
-  <div class="links"><a href="#ecossistema">Ecossistema</a><a href="#pacotes">Pacotes BYD</a><a href="#calculadora">Investidor</a><a href="#anfitrioes">Anfitriões</a></div>
-  <button class="navbot" id="voltBot" type="button" aria-label="Verifique sua elegibilidade com o Volt, assistente de IA"><span class="nbav"><svg viewBox="18 0 84 142" aria-hidden="true"><g class="bob"><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg></span><span class="nbt" id="vs1">Fale comigo!</span></button>
+  <div class="links"><a href="#ecossistema">Ecossistema</a><a href="#pacotes">Pacotes BYD</a><a href="#investimento">Investidor</a><a href="#anfitrioes">Anfitriões</a></div>
+  <button class="navbot" id="voltBot" type="button" aria-label="Verifique sua elegibilidade com o Volt, assistente de IA"><span class="nbav"><svg viewBox="18 0 84 142" aria-hidden="true"><g class="bob"><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg></span><span class="nbt" id="vs1">Fale comigo!</span><span class="nbtip" role="tooltip"><b>Consultoria personalizada, grátis</b>Faça uma consultoria comigo. Em 2 minutos eu te ajudo a descobrir qual negócio de recarga é melhor para você: carro, casa ou condomínio, ceder espaço, investir ou ser parceiro.<span class="go">Toque para começar →</span></span></button>
 </div></nav>
 
 <header class="band hero" id="topo">
@@ -239,9 +276,24 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   <div class="grid3" id="frentesGrid"></div>
 </div></section>
 
+<section class="band" id="investimento"><div class="wrap">
+  <h2>Quanto custa e quanto rende</h2>
+  <p class="lead">Resumo em 10 segundos. Carregador rápido de 60 kW, recarga média de 20 kWh a R$ 2,30.</p>
+  <h3 class="ivh">1 · Quanto custa</h3>
+  <div class="ivrow" id="ivCost"></div>
+  <p class="note" id="ivCostNote"></p>
+  <h3 class="ivh">2 · Quanto rende por carregador</h3>
+  <div class="ivrow" id="ivGain"></div>
+  <p class="note">Com 2 ou 3 carregadores, multiplique o lucro por 2 ou 3. O prazo de retorno é o mesmo.</p>
+  <h3 class="ivh">3 · Quem ganha o quê</h3>
+  <div class="ivrow ivwho" id="ivWho"></div>
+  <p class="note">Estimativas com dados de mercado de 2026, não são garantia de retorno. Use o simulador abaixo para testar outros cenários.</p>
+</div></section>
+
 <section class="band" style="background:var(--card)" id="calculadora"><div class="wrap">
-  <h2>Simule o retorno de um eletroposto</h2>
-  <p class="lead">Mova os controles. O gráfico mostra o caixa acumulado do investidor mês a mês, até o ponto em que o equipamento se paga. Investidores da rede têm preço de frota BYD na DVA.</p>
+  <h2>Simule o retorno do seu eletroposto</h2>
+  <p class="lead">Escolha o tamanho do investimento e mova os controles. O gráfico mostra o caixa acumulado do investidor mês a mês, até o ponto em que tudo se paga. Investidores da rede têm preço de frota BYD na DVA.</p>
+  <div class="tiers" id="tiers" role="radiogroup" aria-label="Plano do investidor"></div>
   <div class="calc">
     <div class="ctl" style="background:var(--bg)">
       <label>Equipamento<select id="eq"></select></label>
@@ -254,6 +306,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     </div>
     <div class="res">
       <div class="nums" id="nums"></div>
+      <div class="split3" style="background:var(--bg)"><div class="sh"><b>Para onde vai cada R$ 100 de recarga</b><span id="splitTot"></span></div><div class="sbar" id="sbar"></div><div class="slg" id="slg"></div></div>
       <div class="fig" style="background:var(--bg)"><svg id="chart"></svg></div>
     </div>
   </div>
@@ -460,15 +513,25 @@ $("contactLine").textContent=contact;$("footContact").textContent=contact;
 
 // ---- calculator ----
 const eqSel=$("eq");eqSel.innerHTML=CONFIG.equipamentos.map((e,i)=>`<option value="${i}">${esc(e.n)} · ${brl(e.inv)}</option>`).join("");
-const ids=["ses","kwh","pre","ene","anf"];
+const ids=["ses","kwh","pre","ene","anf"];let qtd=1;
+const TIERS=[[1,"Start"],[2,"Rede"],[3,"Hub"]];const mil=v=>(v<0?"− ":"")+"R$ "+Math.round(Math.abs(v)/1000).toLocaleString("pt-BR")+" mil";
+function tierCalc(n){const e=CONFIG.equipamentos[+eqSel.value],ses=+$("ses").value,kwh=+$("kwh").value,pre=+$("pre").value,ene=+$("ene").value,an=+$("anf").value;
+  const k=ses*kwh*30,rec=k*pre,l=rec-k*ene-rec*an/100-(rec*.12+(e.pot>30?900:250));return {inv:e.inv*n,lucro:l*n,pay:l>0?Math.ceil(e.inv/l):Infinity}}
+function drawTiers(){$("tiers").innerHTML=TIERS.map(([n,nm])=>{const t=tierCalc(n),q=n+" × "+CONFIG.equipamentos[+eqSel.value].n;return `<button type="button" class="tier" role="radio" aria-checked="${n===qtd}" data-n="${n}">${n===2?'<span class="badge">recomendado</span>':''}<span class="tn">Plano ${nm}</span><span class="tq">${q}</span><b class="ti">${mil(t.inv)}</b><span class="tl">lucro estimado <b>${brl(t.lucro)}/mês</b></span></button>`}).join("")}
+$("tiers").addEventListener("click",ev=>{const b=ev.target.closest(".tier");if(!b)return;qtd=+b.dataset.n;draw()});
 function setBase(){const b=CONFIG.base,e=CONFIG.equipamentos[b.eq];eqSel.value=b.eq;$("ses").value=e.ses;$("kwh").value=e.kwh;$("pre").value=b.pre;$("ene").value=b.ene;$("anf").value=b.anf}
 function calc(){
   const e=CONFIG.equipamentos[+eqSel.value];const v=Object.fromEntries(ids.map(k=>[k,+$(k).value]));
   $("o_ses").textContent=v.ses;$("o_kwh").textContent=v.kwh+" kWh";$("o_pre").textContent=v.pre.toFixed(2).replace(".",",");$("o_ene").textContent=v.ene.toFixed(2).replace(".",",");$("o_anf").textContent=v.anf+"%";
   const kwhMes=v.ses*v.kwh*30,rec=kwhMes*v.pre,energia=kwhMes*v.ene,anf=rec*v.anf/100,op=rec*.12+(e.pot>30?900:250),lucro=rec-energia-anf-op;
-  const pay=lucro>0?Math.ceil(e.inv/lucro):Infinity;
-  $("nums").innerHTML=[["Receita por mês",brl(rec)],["Lucro do investidor/mês",brl(lucro),1],["Payback",pay<=120?pay+" meses":"acima de 10 anos"],["Anfitrião recebe/mês",brl(anf)]].map(([a,b,big])=>`<div class="num${big?" big":""}" style="${big?'':'background:var(--bg)'}"><span>${a}</span><b>${b}</b></div>`).join("");
-  return {inv:e.inv,lucro,pay};
+  const n=qtd,pay=lucro>0?Math.ceil(e.inv/lucro):Infinity;
+  drawTiers();
+  const parts=[["Energia",energia,"#5b6b82"],["Anfitrião",anf,"#f2a93b"],["Operação",op,"#8a63d2"],["Investidor",Math.max(lucro,0),"#2ad4ff"]],tot=parts.reduce((a,p)=>a+p[1],0)||1;
+  $("sbar").innerHTML=parts.map(([k,v,c])=>`<i style="flex-grow:${v};background:${c}${k==="Investidor"?";color:#05080f":""}" title="${k}">${v/tot>.09?Math.round(v/tot*100)+"%":""}</i>`).join("");
+  $("slg").innerHTML=parts.map(([k,v,c])=>`<div><em style="background:${c}"></em>${k}<b>${brl(v*n)}/mês</b></div>`).join("");
+  $("splitTot").textContent=(n>1?n+" carregadores · ":"")+"receita de "+brl(rec*n)+"/mês";
+  $("nums").innerHTML=[["Investimento total",mil(e.inv*n)],["Lucro do investidor/mês",brl(lucro*n),1],["Payback",pay<=120?pay+" meses":"acima de 10 anos"],["Saldo em 5 anos",mil(lucro*n*60-e.inv*n)]].map(([a,b,big])=>`<div class="num${big?" big":""}" style="${big?'':'background:var(--bg)'}"><span>${a}</span><b>${b}</b></div>`).join("");
+  return {inv:e.inv*n,lucro:lucro*n,pay};
 }
 const s=$("chart");
 function draw(){
@@ -491,8 +554,20 @@ function draw(){
 }
 eqSel.addEventListener("change",()=>{const e=CONFIG.equipamentos[+eqSel.value];$("ses").value=e.ses;$("kwh").value=e.kwh;draw()});
 ids.forEach(k=>$(k).addEventListener("input",draw));
-$("reset").addEventListener("click",()=>{setBase();draw()});
+$("reset").addEventListener("click",()=>{setBase();qtd=1;draw()});
 setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
+
+// ---- Quanto custa e quanto rende ----
+(()=>{const e=CONFIG.equipamentos[2],b=CONFIG.base,ac=CONFIG.equipamentos[0];
+  const mil=v=>"R$ "+Math.round(v/1000).toLocaleString("pt-BR")+" mil";
+  const lucroDe=(ses,eq)=>{const k=ses*eq.kwh*30,rec=k*b.pre;return rec-k*b.ene-rec*b.anf/100-(rec*.12+(eq.pot>30?900:250))};
+  const card=(k,v,sub,hot)=>`<div class="iv${hot?" hot":""}"><span class="k">${k}</span><b class="v">${v}</b><span class="s">${sub}</span></div>`;
+  $("ivCost").innerHTML=[1,2,3].map(n=>card(n+(n>1?" carregadores rápidos":" carregador rápido"),mil(e.inv*n),"investimento estimado",n===1)).join("");
+  $("ivCostNote").textContent="Opção de entrada: carregador AC de 22 kW (mais lento), a partir de "+mil(ac.inv)+" por ponto.";
+  $("ivGain").innerHTML=[2,5,10].map(d=>{const l=lucroDe(d,e),pay=l>0?Math.ceil(e.inv/l):0;
+    return card(d+" recargas por dia",l<300?"empata":brl(l)+"/mês",l<300?"cobre os custos, ainda sem lucro":"se paga em "+(pay>=24?(pay/12).toFixed(1).replace(".",",")+" anos":pay+" meses"),d===10)}).join("");
+  $("ivWho").innerHTML=[["Investidor","Maior fatia","é dono do carregador e fica com o lucro",1],["Anfitrião","~"+b.anf+"% da receita","cede a vaga, não investe nada"],["Operação Maré Volt","~12% da receita","opera a rede e ganha comissão na venda e instalação"],["DVA BYD","Mais carros vendidos","o ponto vira vitrine e test-drive"]].map(([k,v,sub,h])=>card(k,v,sub,h)).join("");
+})();
 
 // ---- Volt: conversa por voz/texto com o agente ElevenLabs (SDK do próprio site) ----
 const AGENT="agent_4001m8qqb83hfb1tm8h1xcpax6nn",SDK="/talk-ai-assets/elevenlabs-client.iife.js?v=1";
@@ -518,7 +593,8 @@ $("vend").addEventListener("click",()=>{if(conv){try{conv.endSession()}catch(e){
 $("vtextBtn").addEventListener("click",()=>startVolt(true));
 $("vtxt").addEventListener("submit",e=>{e.preventDefault();const v=$("vin").value.trim();if(!v||!conv)return;try{conv.sendUserMessage(v)}catch(x){}log(v,1);$("vin").value=""});
 const bot=document.getElementById("voltBot");
-bot.addEventListener("click",()=>startVolt(false));
+if(matchMedia("(hover:none)").matches){setTimeout(()=>{bot.classList.add("peek");setTimeout(()=>bot.classList.remove("peek"),6000)},1800)}
+bot.addEventListener("click",()=>{bot.classList.remove("peek");startVolt(false)});
 $("openAI").addEventListener("click",()=>startVolt(false));
 
 // ---- lead form ----
