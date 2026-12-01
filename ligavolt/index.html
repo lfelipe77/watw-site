@@ -142,6 +142,74 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 @keyframes bub{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .bubble{animation:bub 1.8s ease-in-out infinite}
 [hidden]{display:none!important}
+.appsec{background:radial-gradient(1200px 600px at 80% 20%,rgba(42,212,255,.10),transparent 60%),var(--night)}
+.apphead{max-width:780px}
+.soon{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;letter-spacing:.04em;color:#9feaff;border:1px solid rgba(42,212,255,.4);background:rgba(42,212,255,.08);border-radius:999px;padding:6px 14px;margin-bottom:18px}
+.soon i{width:8px;height:8px;border-radius:50%;background:#2ad4ff;box-shadow:0 0 0 0 rgba(42,212,255,.6);animation:ring 2s infinite}
+.appgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:56px;align-items:center;margin-top:40px}
+.feats{display:grid;gap:12px}
+.feat{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;text-align:left;font:inherit;color:#c4d1e0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 20px;cursor:pointer;overflow:hidden;transition:background .25s,border-color .25s}
+.feat b{font-size:14px;font-weight:900;color:#5f7290;padding-top:3px}
+.feat strong{display:block;color:#fff;font-size:18px;margin-bottom:2px}
+.feat span{font-size:15px;line-height:1.45}
+.feat em{position:absolute;left:0;bottom:0;height:3px;width:0;background:#2ad4ff}
+.feat[aria-selected="true"]{background:rgba(42,212,255,.08);border-color:rgba(42,212,255,.55)}
+.feat[aria-selected="true"] b{color:#2ad4ff}
+.feat[aria-selected="true"] em{animation:fill 6s linear forwards}
+.feats.paused .feat em{animation:none;width:0}
+@keyframes fill{to{width:100%}}
+.phonewrap{position:relative;justify-self:center}
+.glow{position:absolute;inset:10% -10%;background:radial-gradient(closest-side,rgba(42,212,255,.28),transparent);filter:blur(30px);z-index:0}
+.phone{position:relative;z-index:1;width:300px;height:620px;border-radius:46px;background:#0b0f18;border:2px solid #2a3550;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 8px #05080f;padding:14px}
+.notch{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:92px;height:24px;border-radius:14px;background:#000;z-index:3}
+.scr{position:relative;height:100%;border-radius:34px;background:linear-gradient(#0a1426,#070d19);overflow:hidden;color:#fff;font-size:13px;padding:52px 16px 16px}
+.scr>*{animation:scrin .45s ease both}
+@keyframes scrin{from{opacity:0;transform:translateY(10px)}}
+.sh1{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sh1 small{display:block;color:#8ea3bf;font-size:11.5px}.sh1 b{font-size:16px}
+.ringb{width:54px;height:54px}
+.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7fe3ff;margin:12px 0 8px;font-weight:800}
+.it{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:10px 11px;margin-bottom:8px}
+.it .ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:14px}
+.it b{display:block;font-size:13px}.it small{color:#9fb0c7;font-size:11.5px;line-height:1.35;display:block}
+.it .tm{margin-left:auto;font-size:11px;color:#7fe3ff;white-space:nowrap}
+.cy{background:rgba(42,212,255,.15);color:#2ad4ff}.rd{background:rgba(227,38,47,.18);color:#ff5a62}.gn{background:rgba(52,211,153,.15);color:#34d399}.yl{background:rgba(242,169,59,.16);color:#f2a93b}
+.pbtn{display:block;text-align:center;background:#2ad4ff;color:#04101c;font-weight:800;border-radius:14px;padding:11px;margin-top:10px}
+.pbtn.red{background:#e3262f;color:#fff}
+.best{background:linear-gradient(135deg,rgba(42,212,255,.2),rgba(42,212,255,.05));border:1px solid rgba(42,212,255,.5);border-radius:16px;padding:12px}
+.best .sc{float:right;font-size:22px;font-weight:900;color:#2ad4ff;line-height:1}.best .sc small{display:block;font-size:9.5px;color:#9feaff;font-weight:600;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{font-size:11px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px 8px}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px}
+.tg i{width:34px;height:20px;border-radius:10px;background:#2ad4ff;position:relative}.tg i::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.ok{display:flex;gap:8px;align-items:center;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#7ff0c5;border-radius:12px;padding:9px 11px;margin-top:10px;font-weight:700;font-size:12.5px}
+.map{height:170px;border-radius:16px;background:#0c1a30;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.tl{margin-top:10px;border-left:2px solid rgba(255,255,255,.12);padding-left:12px}
+.tl div{position:relative;margin-bottom:9px;font-size:12px;color:#9fb0c7}.tl div b{color:#fff;display:block;font-size:12.5px}
+.tl div::before{content:"";position:absolute;left:-18px;top:3px;width:10px;height:10px;border-radius:50%;background:#2a3550;border:2px solid #0a1426}
+.tl div.d::before{background:#34d399}.tl div.n::before{background:#2ad4ff;box-shadow:0 0 0 4px rgba(42,212,255,.25)}
+.flowh{margin:72px 0 22px;font-size:clamp(22px,2.4vw,30px)}
+.flow4{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-top:44px}
+.track{position:absolute;left:24px;right:24px;top:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.1)}
+.track i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:linear-gradient(90deg,#2ad4ff,#7ff0ff)}
+.carmv{position:absolute;top:-12px;left:0;width:40px;transform:translateX(-50%)}
+.flow4.run .track i{animation:trk 6s ease-in-out infinite}
+.flow4.run .carmv{animation:carx 6s ease-in-out infinite}
+@keyframes trk{0%{width:0}85%,100%{width:100%}}
+@keyframes carx{0%{left:0}85%,100%{left:100%}}
+.fs{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px}
+.fs b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(42,212,255,.12);color:#2ad4ff;font-weight:900;margin-bottom:10px}
+.fs h4{font-size:17px;margin:0 0 4px;color:#fff}.fs p{margin:0;font-size:14.5px;color:#a7b6c8}
+.flow4.run .fs{animation:fsx 6s ease-in-out infinite}
+.flow4.run .fs:nth-of-type(2){animation-delay:0s}.flow4.run .fs:nth-of-type(3){animation-delay:1.3s}.flow4.run .fs:nth-of-type(4){animation-delay:2.6s}.flow4.run .fs:nth-of-type(5){animation-delay:3.9s}
+@keyframes fsx{0%,100%{border-color:rgba(255,255,255,.08)}8%,30%{border-color:#2ad4ff;background:rgba(42,212,255,.08)}}
+.who3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:44px}
+.wc{border-radius:20px;padding:22px;background:linear-gradient(160deg,rgba(42,212,255,.10),rgba(255,255,255,.02));border:1px solid rgba(42,212,255,.25)}
+.wc h4{margin:0 0 6px;font-size:18px;color:#fff}.wc p{margin:0;color:#b7c5d6;font-size:15px}
+.appcta{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:34px}.appcta .note{max-width:60ch;margin:0;color:#8fa1b8}
+@media(max-width:960px){.appgrid{grid-template-columns:minmax(0,1fr)}.phonewrap{order:-1}.flow4,.who3{grid-template-columns:minmax(0,1fr)}.flow4{padding-top:0;padding-left:0}.track{display:none}}
+@media(max-width:380px){.phone{width:280px;height:590px}}
+@media(prefers-reduced-motion:reduce){.feat em,.flow4.run .track i,.flow4.run .carmv,.flow4.run .fs,.scr>*,.soon i{animation:none!important}}
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
 .tier{position:relative;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:20px;padding:18px 20px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
 .tier:hover{transform:translateY(-2px)}
@@ -216,7 +284,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 
 <nav><div class="wrap">
   <a class="logo" href="#topo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt <span class="x">×</span> <span class="byd">BYD</span></a>
-  <div class="links"><a href="#ecossistema">Ecossistema</a><a href="#pacotes">Pacotes BYD</a><a href="#investimento">Investidor</a><a href="#anfitrioes">Anfitriões</a></div>
+  <div class="links"><a href="#ecossistema">Ecossistema</a><a href="#pacotes">Pacotes BYD</a><a href="#app">App</a><a href="#investimento">Investidor</a><a href="#anfitrioes">Anfitriões</a></div>
   <button class="navbot" id="voltBot" type="button" aria-label="Verifique sua elegibilidade com o Volt, assistente de IA"><span class="nbav"><svg viewBox="18 0 84 142" aria-hidden="true"><g class="bob"><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg></span><span class="nbt" id="vs1">Fale comigo!</span><span class="nbtip" role="tooltip"><b>Consultoria personalizada, grátis</b>Faça uma consultoria comigo. Em 2 minutos eu te ajudo a descobrir qual negócio de recarga é melhor para você: carro, casa ou condomínio, ceder espaço, investir ou ser parceiro.<span class="go">Toque para começar →</span></span></button>
 </div></nav>
 
@@ -258,6 +326,45 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     <p class="note">Consumo aproximado pelo PBEV/Inmetro. Gasolina a R$ 6,30/l num carro de 11 km/l. Energia em casa R$ 0,97/kWh, na rede R$ 2,30/kWh. Valores a conferir com a DVA.</p>
   </div>
   <div id="models"></div>
+</div></section>
+
+<section class="band dark appsec" id="app"><div class="wrap">
+  <div class="apphead">
+    <span class="soon"><i></i>Em desenvolvimento · LigaVolt App</span>
+    <h2>Agendamento de recarga: seu carro carrega sozinho</h2>
+    <p class="lead">O app conhece o seu carro, a sua rotina e a rede inteira. Ele avisa, recomenda, reserva o melhor horário e, se você quiser, manda buscar o carro parado, carrega e devolve. Você não precisa pensar em recarga.</p>
+  </div>
+  <div class="appgrid">
+    <div class="feats" role="tablist" aria-label="Recursos do app">
+      <button class="feat" role="tab" data-i="0"><b>01</b><span><strong>Agenda de recargas</strong>Casa, trabalho, shopping ou estrada: tudo num calendário, no horário mais barato.</span><em></em></button>
+      <button class="feat" role="tab" data-i="1"><b>02</b><span><strong>Alertas inteligentes</strong>Bateria baixa, carro parado, energia mais barata, carregador livre perto de você.</span><em></em></button>
+      <button class="feat" role="tab" data-i="2"><b>03</b><span><strong>Reserva automática</strong>O app escolhe o melhor ponto por preço, distância e horário, e reserva sozinho.</span><em></em></button>
+      <button class="feat" role="tab" data-i="3"><b>04</b><span><strong>LigaVolt Leva e Traz</strong>Carro parado? Um motorista busca, carrega e devolve no mesmo lugar.</span><em></em></button>
+    </div>
+    <div class="phonewrap">
+      <div class="phone" aria-live="polite"><div class="notch"></div><div class="scr" id="scr"></div></div>
+      <div class="glow"></div>
+    </div>
+  </div>
+
+  <h3 class="flowh">Como funciona o Leva e Traz</h3>
+  <div class="flow4" id="flow4">
+    <div class="track"><i></i><span class="carmv"><svg viewBox="0 0 48 24"><path d="M3 18v-5l5-7h26l9 7v5z" fill="#2ad4ff"/><circle cx="13" cy="19" r="4" fill="#05080f" stroke="#2ad4ff" stroke-width="2"/><circle cx="35" cy="19" r="4" fill="#05080f" stroke="#2ad4ff" stroke-width="2"/></svg></span></div>
+    <div class="fs"><b>1</b><h4>O app percebe</h4><p>Carro parado com bateria baixa, em casa ou no trabalho.</p></div>
+    <div class="fs"><b>2</b><h4>Você aprova com um toque</h4><p>Ou deixa no automático. O app agenda a coleta no melhor horário.</p></div>
+    <div class="fs"><b>3</b><h4>Motorista leva e carrega</h4><p>No ponto LigaVolt mais barato e livre, com acompanhamento ao vivo.</p></div>
+    <div class="fs"><b>4</b><h4>Devolve carregado</h4><p>No mesmo lugar, com foto, nível de bateria e recibo no app.</p></div>
+  </div>
+
+  <div class="who3">
+    <div class="wc"><h4>Para quem tem BYD</h4><p>Nunca mais procurar carregador. Alertas antes de precisar, recarga no horário mais barato e o carro carregado quando você precisa.</p></div>
+    <div class="wc"><h4>Para anfitriões</h4><p>Vagas ocupadas nos horários vazios. O app manda clientes e reservas para o seu ponto, e a receita cresce sem esforço.</p></div>
+    <div class="wc"><h4>Para frotas e empresas</h4><p>Painel da frota, recarga noturna programada e Leva e Traz para os carros parados no pátio. Zero carro sem bateria.</p></div>
+  </div>
+  <div class="appcta">
+    <button class="btn" type="button" id="appAI">Quero esse serviço</button>
+    <p class="note">Serviço em desenvolvimento. Recursos, cidades atendidas e preços serão definidos na operação. Converse com o Volt para entrar na lista de espera.</p>
+  </div>
 </div></section>
 
 <section class="band" style="background:var(--card)" id="modelo"><div class="wrap split" style="align-items:start">
@@ -556,6 +663,23 @@ ids.forEach(k=>$(k).addEventListener("input",draw));
 $("reset").addEventListener("click",()=>{setBase();qtd=1;draw()});
 setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
 
+// ---- App: agendamento de recarga (mockup) ----
+(()=>{const S=$("scr"),F=[...document.querySelectorAll(".feat")],box=document.querySelector(".feats");
+  const ring=p=>`<svg class="ringb" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" stroke="rgba(255,255,255,.12)" stroke-width="6" fill="none"/><circle cx="27" cy="27" r="22" stroke="${p<25?'#ff5a62':'#2ad4ff'}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${(p/100*138.2).toFixed(1)} 200" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle" fill="#fff" font-size="12" font-weight="800" font-family="Archivo">${p}%</text></svg>`;
+  const it=(c,ic,t,s,tm)=>`<div class="it"><span class="ic ${c}">${ic}</span><div><b>${t}</b><small>${s}</small></div>${tm?`<span class="tm">${tm}</span>`:""}</div>`;
+  const head=(a,b,p)=>`<div class="sh1"><div><small>${a}</small><b>${b}</b></div>${ring(p)}</div>`;
+  const screens=[
+   ()=>head("Olá, Ana","BYD Dolphin · 312 km",34)+`<div class="sec">Próximas recargas</div>`+it("cy","⚡","Hoje 22:30 · Wallbox de casa","Tarifa fora de pico · 34% → 90%","R$ 12")+it("yl","◷","Qui 12:10 · Shopping","DC 60 kW · 25 min durante o almoço","R$ 46")+it("gn","↗","Sáb 07:40 · Rodovia, km 112","Antes da viagem · vaga reservada","R$ 58")+`<span class="pbtn">+ Agendar recarga</span>`,
+   ()=>head("Alertas","Hoje",18)+it("rd","!","Bateria em 18%","Ponto rápido livre a 1,2 km. Reservar?","agora")+it("cy","P","Carro parado há 3 h","No trabalho até 18h. Quer que a gente carregue?","10:42")+it("gn","$","Energia 30% mais barata","Depois das 22h. Reagendei sua recarga.","09:15")+it("yl","✓","Carregador liberou","Shopping · vaga 2 segura por 10 min","08:50")+it("cy","↗","Viagem amanhã: 280 km","Recomendo sair com 90%","ontem"),
+   ()=>head("Reserva automática","Melhor opção agora",41)+`<div class="best"><span class="sc">96<small>match</small></span><b style="font-size:14px">Supermercado · DC 60 kW</b><div style="color:#9fb0c7;font-size:11.5px;margin-top:2px">4 min de você · livre às 14:00</div><div class="chips"><span>R$ 2,19/kWh</span><span>25 min</span><span>Câmeras 24h</span></div></div><div class="sec">Suas regras</div><div class="tg">Reservar sozinho<i></i></div><div class="tg">Preferir fora de pico<i></i></div><div class="tg">Até R$ 60 por recarga<i></i></div><div class="ok">✓ Reservado: hoje 14:00 · vaga 3</div>`,
+   ()=>`<div class="sh1"><div><small>LigaVolt Leva e Traz</small><b>Seu carro está a caminho</b></div></div><div class="map"><svg viewBox="0 0 260 170"><path d="M0 40H260M0 110H260M70 0V170M190 0V170" stroke="#16294a" stroke-width="10"/><path id="rt" d="M40 140 C70 140 70 110 110 110 S190 90 190 40 L225 40" stroke="#2ad4ff" stroke-width="3" fill="none" stroke-dasharray="6 5"/><circle cx="40" cy="140" r="7" fill="#fff"/><g><rect x="214" y="26" width="24" height="28" rx="5" fill="#e3262f"/><path d="M227 31l-5 9h4l-2 7 6-10h-4z" fill="#fff"/></g><circle r="7" fill="#2ad4ff"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#rt"/></animateMotion></circle></svg></div><div class="tl"><div class="d"><b>Coleta feita · 14:05</b>Motorista Carlos, com fotos do carro</div><div class="n"><b>Carregando · 62% → 90%</b>Ponto LigaVolt Centro · R$ 2,19/kWh</div><div><b>Devolução · 15:10</b>No mesmo lugar, com recibo no app</div></div><span class="pbtn red">Acompanhar ao vivo</span>`];
+  let i=0,t=null;const show=n=>{i=n;F.forEach((f,k)=>f.setAttribute("aria-selected",k===n));S.innerHTML=screens[n]()};
+  const auto=()=>{clearInterval(t);t=setInterval(()=>show((i+1)%screens.length),6000)};
+  F.forEach((f,k)=>f.addEventListener("click",()=>{show(k);box.classList.add("paused");clearInterval(t)}));
+  show(0);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)auto();else box.classList.add("paused");
+  const fl=$("flow4");new IntersectionObserver(es=>es.forEach(e=>fl.classList.toggle("run",e.isIntersecting)),{threshold:.3}).observe(fl);
+})();
+
 // ---- Quanto custa e quanto rende ----
 (()=>{const e=CONFIG.equipamentos[2],b=CONFIG.base,ac=CONFIG.equipamentos[0];
   const mil=v=>"R$ "+Math.round(v/1000).toLocaleString("pt-BR")+" mil";
@@ -595,6 +719,7 @@ const bot=document.getElementById("voltBot");
 if(matchMedia("(hover:none)").matches){setTimeout(()=>{bot.classList.add("peek");setTimeout(()=>bot.classList.remove("peek"),6000)},1800)}
 bot.addEventListener("click",()=>{bot.classList.remove("peek");startVolt(false)});
 $("openAI").addEventListener("click",()=>startVolt(false));
+$("appAI").addEventListener("click",()=>startVolt(false));
 
 // ---- lead form ----
 $("lead").addEventListener("submit",ev=>{
