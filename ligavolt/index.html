@@ -142,6 +142,140 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 @keyframes bub{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .bubble{animation:bub 1.8s ease-in-out infinite}
 [hidden]{display:none!important}
+.ltier{position:absolute;top:-6px;right:-8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;background:#16a34a}
+.lrank{margin-top:34px}.lrank h3{margin:0 0 4px;font-size:22px}
+.lrank ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lrank li{display:grid;grid-template-columns:28px 34px minmax(0,1fr) minmax(0,2fr) 44px;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:15px}
+.lrank li.me{border-color:var(--cy);box-shadow:0 0 0 2px color-mix(in srgb,var(--cy) 30%,transparent)}
+.lrank .n{color:var(--mute);font-weight:700}.lrank .tgr{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;color:#fff;font-weight:900;font-size:14px}
+.lrank .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.lrank .bar i{display:block;height:100%;background:var(--cy);transition:width .4s}
+.lrank .sc{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.lrank li{grid-template-columns:22px 30px minmax(0,1fr) 40px}.lrank .bar{display:none}}
+.lpre{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 18px}
+.lpre button{font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
+.lpre button[aria-pressed="true"]{background:var(--cy);border-color:var(--cy);color:#fff}
+@media(prefers-color-scheme:dark){.lpre button[aria-pressed="true"]{color:#04101c}}
+.lgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
+.lctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lf{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.lf .t{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15.5px}
+.lf .t output{color:var(--cy);font-variant-numeric:tabular-nums}
+.lf p{margin:2px 0 4px;font-size:13px;color:var(--mute);line-height:1.35}
+.lf .w{font-size:11.5px;color:var(--mute);font-weight:600}
+.lres{position:sticky;top:96px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px}
+.gwrap{position:relative;width:220px;margin:0 auto}
+.gauge{width:100%;display:block}#garc{transition:stroke-dasharray .5s ease,stroke .3s}
+.gnum{position:absolute;left:0;right:0;bottom:2px;text-align:center}.gnum b{font-size:46px;font-weight:900;line-height:1;display:block;font-variant-numeric:tabular-nums}.gnum span{font-size:12.5px;color:var(--mute)}
+.lverd{text-align:center;font-weight:800;font-size:18px;margin:10px 0 16px}
+.lrec{border-top:1px solid var(--line);padding-top:14px}.lrec small,.lsw small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:700}.lrec b{display:block;font-size:18px;margin:2px 0}.lrec span{font-size:14.5px;color:var(--mute)}
+.lsw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);margin:14px 0 16px;padding-top:14px}
+.lsw ul{margin:6px 0 0;padding-left:18px;font-size:14px}
+@media(max-width:960px){.lgrid{grid-template-columns:minmax(0,1fr)}.lres{position:static}}
+@media(max-width:560px){.lctl{grid-template-columns:minmax(0,1fr)}}
+.evsec{background:radial-gradient(900px 500px at 20% 30%,rgba(227,38,47,.10),transparent 60%),radial-gradient(900px 500px at 85% 70%,rgba(42,212,255,.10),transparent 60%),var(--night);overflow:hidden}
+.evmodes{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 18px}
+.evm{font:inherit;font-weight:700;font-size:15px;color:#c4d1e0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:10px 18px;cursor:pointer}
+.evm[aria-selected="true"]{background:#2ad4ff;color:#04101c;border-color:#2ad4ff}
+.evstage{border-radius:28px;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,0));padding:18px 18px 22px}
+.evcar{width:100%;height:auto;display:block}
+.hot{cursor:pointer;transition:opacity .3s}.evstage.focus .hot{opacity:.35}.evstage.focus .hot.on{opacity:1}
+.fl{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:3 16;opacity:0}
+.evstage[data-m="acel"] .f1,.evstage[data-m="acel"] .f2{stroke:#2ad4ff;opacity:1;animation:flow .9s linear infinite}
+.evstage[data-m="regen"] .f1,.evstage[data-m="regen"] .f2{stroke:#34d399;opacity:1;animation:flow 1.3s linear infinite reverse}
+.evstage[data-m="carga"] .fc{stroke:#2ad4ff;opacity:1;animation:flow 1s linear infinite}
+.plug{opacity:0;transition:opacity .4s,transform .6s}.evstage[data-m="carga"] .plug{opacity:1}
+@keyframes flow{to{stroke-dashoffset:-38}}
+.spin{animation:spin .6s linear infinite}.evstage[data-m="regen"] .spin{animation-duration:1.4s}.evstage[data-m="carga"] .spin{animation:none}
+.rot{transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite}.evstage[data-m="carga"] .rot{animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dash{animation:road .5s linear infinite}.evstage[data-m="regen"] .dash{animation-duration:1.2s}.evstage[data-m="carga"] .dash{animation:none}
+@keyframes road{to{stroke-dashoffset:70}}
+.lvl{transform-box:fill-box;transform-origin:left;transition:transform .8s}.evstage[data-m="carga"] .lvl{animation:fillb 3s ease-in-out infinite;opacity:.45}
+@keyframes fillb{0%{transform:scaleX(.3)}100%{transform:scaleX(1)}}
+.evhud{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2fr);gap:12px;margin-top:10px}
+.hudc{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px 14px}.hudc small{display:block;color:#7fe3ff;font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;font-weight:800}.hudc b{font-size:15px;font-weight:600;color:#eef4fb}
+.evparts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+.evp{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px;cursor:pointer;transition:border-color .2s,transform .2s}
+.evp:hover,.evp.on{border-color:rgba(42,212,255,.6);transform:translateY(-2px)}
+.evp span{display:block;width:28px;height:4px;border-radius:2px;margin-bottom:12px}.evp h4{margin:0 0 6px;font-size:17px;color:#fff}.evp p{margin:0;font-size:14.5px;color:#a7b6c8}
+.evrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:40px;align-items:center}
+.evchart h3{font-size:22px;margin:0 0 10px}.evchart svg{width:100%;height:auto;max-width:520px}
+.tq{stroke-dashoffset:100;stroke-dasharray:100 100}.tq.ic{stroke-dasharray:6 6;stroke-dashoffset:0;opacity:0;transition:opacity 1s .6s}
+.evrow.run .tq.ev{animation:draw 1.6s ease forwards}.evrow.run .tq.ic{opacity:1}
+@keyframes draw{to{stroke-dashoffset:0}}
+.evfacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ef{border-radius:18px;padding:18px;background:linear-gradient(160deg,rgba(42,212,255,.08),rgba(255,255,255,.02));border:1px solid rgba(42,212,255,.2)}.ef b{display:block;font-size:34px;font-weight:900;color:#2ad4ff;line-height:1.1}.ef span{font-size:14.5px;color:#b7c5d6}
+@media(max-width:960px){.evparts{grid-template-columns:repeat(2,minmax(0,1fr))}.evrow{grid-template-columns:minmax(0,1fr)}.evhud{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.evparts,.evfacts{grid-template-columns:minmax(0,1fr)}.evstage{padding:10px}}
+@media(prefers-reduced-motion:reduce){.fl,.spin,.rot,.dash,.lvl,.tq{animation:none!important}.tq{stroke-dashoffset:0}.evstage .fl{stroke-dasharray:none}}
+.appsec{background:radial-gradient(1200px 600px at 80% 20%,rgba(42,212,255,.10),transparent 60%),var(--night)}
+.apphead{max-width:780px}
+.soon{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;letter-spacing:.04em;color:#9feaff;border:1px solid rgba(42,212,255,.4);background:rgba(42,212,255,.08);border-radius:999px;padding:6px 14px;margin-bottom:18px}
+.soon i{width:8px;height:8px;border-radius:50%;background:#2ad4ff;box-shadow:0 0 0 0 rgba(42,212,255,.6);animation:ring 2s infinite}
+.appgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:56px;align-items:center;margin-top:40px}
+.feats{display:grid;gap:12px}
+.feat{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;text-align:left;font:inherit;color:#c4d1e0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px 20px;cursor:pointer;overflow:hidden;transition:background .25s,border-color .25s}
+.feat b{font-size:14px;font-weight:900;color:#5f7290;padding-top:3px}
+.feat strong{display:block;color:#fff;font-size:18px;margin-bottom:2px}
+.feat span{font-size:15px;line-height:1.45}
+.feat em{position:absolute;left:0;bottom:0;height:3px;width:0;background:#2ad4ff}
+.feat[aria-selected="true"]{background:rgba(42,212,255,.08);border-color:rgba(42,212,255,.55)}
+.feat[aria-selected="true"] b{color:#2ad4ff}
+.feat[aria-selected="true"] em{animation:fill 6s linear forwards}
+.feats.paused .feat em{animation:none;width:0}
+@keyframes fill{to{width:100%}}
+.phonewrap{position:relative;justify-self:center}
+.glow{position:absolute;inset:10% -10%;background:radial-gradient(closest-side,rgba(42,212,255,.28),transparent);filter:blur(30px);z-index:0}
+.phone{position:relative;z-index:1;width:300px;height:620px;border-radius:46px;background:#0b0f18;border:2px solid #2a3550;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 8px #05080f;padding:14px}
+.notch{position:absolute;top:22px;left:50%;transform:translateX(-50%);width:92px;height:24px;border-radius:14px;background:#000;z-index:3}
+.scr{position:relative;height:100%;border-radius:34px;background:linear-gradient(#0a1426,#070d19);overflow:hidden;color:#fff;font-size:13px;padding:52px 16px 16px}
+.scr>*{animation:scrin .45s ease both}
+@keyframes scrin{from{opacity:0;transform:translateY(10px)}}
+.sh1{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sh1 small{display:block;color:#8ea3bf;font-size:11.5px}.sh1 b{font-size:16px}
+.ringb{width:54px;height:54px}
+.sec{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7fe3ff;margin:12px 0 8px;font-weight:800}
+.it{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:10px 11px;margin-bottom:8px}
+.it .ic{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:14px}
+.it b{display:block;font-size:13px}.it small{color:#9fb0c7;font-size:11.5px;line-height:1.35;display:block}
+.it .tm{margin-left:auto;font-size:11px;color:#7fe3ff;white-space:nowrap}
+.cy{background:rgba(42,212,255,.15);color:#2ad4ff}.rd{background:rgba(227,38,47,.18);color:#ff5a62}.gn{background:rgba(52,211,153,.15);color:#34d399}.yl{background:rgba(242,169,59,.16);color:#f2a93b}
+.pbtn{display:block;text-align:center;background:#2ad4ff;color:#04101c;font-weight:800;border-radius:14px;padding:11px;margin-top:10px}
+.pbtn.red{background:#e3262f;color:#fff}
+.best{background:linear-gradient(135deg,rgba(42,212,255,.2),rgba(42,212,255,.05));border:1px solid rgba(42,212,255,.5);border-radius:16px;padding:12px}
+.best .sc{float:right;font-size:22px;font-weight:900;color:#2ad4ff;line-height:1}.best .sc small{display:block;font-size:9.5px;color:#9feaff;font-weight:600;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips span{font-size:11px;background:rgba(255,255,255,.08);border-radius:999px;padding:4px 8px}
+.tg{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:12.5px}
+.tg i{width:34px;height:20px;border-radius:10px;background:#2ad4ff;position:relative}.tg i::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.ok{display:flex;gap:8px;align-items:center;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.4);color:#7ff0c5;border-radius:12px;padding:9px 11px;margin-top:10px;font-weight:700;font-size:12.5px}
+.map{height:170px;border-radius:16px;background:#0c1a30;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.tl{margin-top:10px;border-left:2px solid rgba(255,255,255,.12);padding-left:12px}
+.tl div{position:relative;margin-bottom:9px;font-size:12px;color:#9fb0c7}.tl div b{color:#fff;display:block;font-size:12.5px}
+.tl div::before{content:"";position:absolute;left:-18px;top:3px;width:10px;height:10px;border-radius:50%;background:#2a3550;border:2px solid #0a1426}
+.tl div.d::before{background:#34d399}.tl div.n::before{background:#2ad4ff;box-shadow:0 0 0 4px rgba(42,212,255,.25)}
+.flowh{margin:72px 0 22px;font-size:clamp(22px,2.4vw,30px)}
+.flow4{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding-top:44px}
+.track{position:absolute;left:24px;right:24px;top:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.1)}
+.track i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:linear-gradient(90deg,#2ad4ff,#7ff0ff)}
+.carmv{position:absolute;top:-12px;left:0;width:40px;transform:translateX(-50%)}
+.flow4.run .track i{animation:trk 6s ease-in-out infinite}
+.flow4.run .carmv{animation:carx 6s ease-in-out infinite}
+@keyframes trk{0%{width:0}85%,100%{width:100%}}
+@keyframes carx{0%{left:0}85%,100%{left:100%}}
+.fs{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:18px}
+.fs b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(42,212,255,.12);color:#2ad4ff;font-weight:900;margin-bottom:10px}
+.fs h4{font-size:17px;margin:0 0 4px;color:#fff}.fs p{margin:0;font-size:14.5px;color:#a7b6c8}
+.flow4.run .fs{animation:fsx 6s ease-in-out infinite}
+.flow4.run .fs:nth-of-type(2){animation-delay:0s}.flow4.run .fs:nth-of-type(3){animation-delay:1.3s}.flow4.run .fs:nth-of-type(4){animation-delay:2.6s}.flow4.run .fs:nth-of-type(5){animation-delay:3.9s}
+@keyframes fsx{0%,100%{border-color:rgba(255,255,255,.08)}8%,30%{border-color:#2ad4ff;background:rgba(42,212,255,.08)}}
+.who3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:44px}
+.wc{border-radius:20px;padding:22px;background:linear-gradient(160deg,rgba(42,212,255,.10),rgba(255,255,255,.02));border:1px solid rgba(42,212,255,.25)}
+.wc h4{margin:0 0 6px;font-size:18px;color:#fff}.wc p{margin:0;color:#b7c5d6;font-size:15px}
+.appcta{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:34px}.appcta .note{max-width:60ch;margin:0;color:#8fa1b8}
+@media(max-width:960px){.appgrid{grid-template-columns:minmax(0,1fr)}.phonewrap{order:-1}.flow4,.who3{grid-template-columns:minmax(0,1fr)}.flow4{padding-top:0;padding-left:0}.track{display:none}}
+@media(max-width:380px){.phone{width:280px;height:590px}}
+@media(prefers-reduced-motion:reduce){.feat em,.flow4.run .track i,.flow4.run .carmv,.flow4.run .fs,.scr>*,.soon i{animation:none!important}}
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
 .tier{position:relative;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:20px;padding:18px 20px;cursor:pointer;transition:border-color .2s,transform .2s,box-shadow .2s}
 .tier:hover{transform:translateY(-2px)}
@@ -216,7 +350,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 
 <nav><div class="wrap">
   <a class="logo" href="#topo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt <span class="x">×</span> <span class="byd">BYD</span></a>
-  <div class="links"><a href="#ecossistema">Ecossistema</a><a href="#pacotes">Pacotes BYD</a><a href="#investimento">Investidor</a><a href="#anfitrioes">Anfitriões</a></div>
+  <div class="links"><a href="#ecossistema">Ecossistema</a><a href="#pacotes">Pacotes BYD</a><a href="#eletrico">Elétrico</a><a href="#app">App</a><a href="#investimento">Investidor</a><a href="#anfitrioes">Anfitriões</a><a href="#localizacao">Localização</a></div>
   <button class="navbot" id="voltBot" type="button" aria-label="Verifique sua elegibilidade com o Volt, assistente de IA"><span class="nbav"><svg viewBox="18 0 84 142" aria-hidden="true"><g class="bob"><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg></span><span class="nbt" id="vs1">Fale comigo!</span><span class="nbtip" role="tooltip"><b>Consultoria personalizada, grátis</b>Faça uma consultoria comigo. Em 2 minutos eu te ajudo a descobrir qual negócio de recarga é melhor para você: carro, casa ou condomínio, ceder espaço, investir ou ser parceiro.<span class="go">Toque para começar →</span></span></button>
 </div></nav>
 
@@ -251,6 +385,80 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   <p class="note" style="margin-top:18px">Pacotes propostos para discussão com a DVA. Modelos, preços e créditos a definir com a concessionária. Ilustrações genéricas, não representam modelos oficiais.</p>
 </div></section>
 
+<section class="band dark evsec" id="eletrico"><div class="wrap">
+  <span class="soon" style="color:#ffb4b8;border-color:rgba(227,38,47,.45);background:rgba(227,38,47,.08)"><i style="background:#e3262f"></i>Por dentro de um BYD</span>
+  <h2>Como funciona um carro elétrico</h2>
+  <p class="lead">Sem motor a combustão, sem câmbio, sem escapamento. A energia sai da bateria, vira movimento no motor elétrico e, na frenagem, volta para a bateria. Escolha um modo e acompanhe a energia.</p>
+  <div class="evmodes" role="tablist" aria-label="Modo">
+    <button class="evm" data-m="acel" aria-selected="true">⚡ Acelerar</button>
+    <button class="evm" data-m="regen" aria-selected="false">↺ Frear e regenerar</button>
+    <button class="evm" data-m="carga" aria-selected="false">🔌 Carregar</button>
+  </div>
+  <div class="evstage" id="evstage" data-m="acel">
+    <svg viewBox="0 0 820 300" class="evcar" role="img" aria-label="Diagrama de um carro elétrico mostrando bateria, inversor, motor e porta de recarga">
+      <defs>
+        <linearGradient id="bodyg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1b2a44"/><stop offset="1" stop-color="#0b1322"/></linearGradient>
+        <linearGradient id="glass" x1="0" x2="1"><stop offset="0" stop-color="rgba(42,212,255,.25)"/><stop offset="1" stop-color="rgba(42,212,255,.05)"/></linearGradient>
+        <filter id="glw"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <g class="road"><line x1="0" y1="276" x2="820" y2="276" stroke="#1d2a3d" stroke-width="2"/><line class="dash" x1="0" y1="290" x2="820" y2="290" stroke="#2a3a55" stroke-width="3" stroke-dasharray="40 30"/></g>
+      <path d="M70 230 C70 200 95 186 150 180 L262 130 C300 106 350 98 430 98 C520 98 575 116 625 156 L715 170 C752 177 765 195 765 220 L765 236 L70 236 Z" fill="url(#bodyg)" stroke="#2ad4ff" stroke-opacity=".55" stroke-width="2"/>
+      <path d="M280 134 C312 116 352 110 420 110 L420 160 L240 160 Z M435 110 C505 110 548 122 590 156 L435 160 Z" fill="url(#glass)" stroke="rgba(42,212,255,.35)"/>
+      <g class="hot" data-k="bat"><rect x="232" y="206" width="350" height="26" rx="6" fill="#0a2a1f" stroke="#34d399" stroke-width="2"/><g stroke="#34d399" stroke-opacity=".7" stroke-width="2">
+        <line x1="252" y1="210" x2="252" y2="228"/><line x1="272" y1="210" x2="272" y2="228"/><line x1="292" y1="210" x2="292" y2="228"/><line x1="312" y1="210" x2="312" y2="228"/><line x1="332" y1="210" x2="332" y2="228"/><line x1="352" y1="210" x2="352" y2="228"/><line x1="372" y1="210" x2="372" y2="228"/><line x1="392" y1="210" x2="392" y2="228"/><line x1="412" y1="210" x2="412" y2="228"/><line x1="432" y1="210" x2="432" y2="228"/><line x1="452" y1="210" x2="452" y2="228"/><line x1="472" y1="210" x2="472" y2="228"/><line x1="492" y1="210" x2="492" y2="228"/><line x1="512" y1="210" x2="512" y2="228"/><line x1="532" y1="210" x2="532" y2="228"/><line x1="552" y1="210" x2="552" y2="228"/></g>
+        <rect class="lvl" x="236" y="210" width="342" height="18" rx="3" fill="#34d399" opacity=".18"/></g>
+      <g class="hot" data-k="inv"><rect x="560" y="160" width="54" height="34" rx="7" fill="#2a2208" stroke="#f2a93b" stroke-width="2"/><path d="M572 177h8l4-8 6 16 4-8h8" stroke="#f2a93b" stroke-width="2" fill="none"/></g>
+      <g class="hot" data-k="mot"><circle cx="652" cy="236" r="30" fill="#2a0a0d" stroke="#e3262f" stroke-width="2"/><circle cx="652" cy="236" r="18" fill="none" stroke="#e3262f" stroke-dasharray="5 4" class="rot"/></g>
+      <g class="hot" data-k="port"><rect x="734" y="172" width="22" height="18" rx="4" fill="#0b1a2c" stroke="#2ad4ff" stroke-width="2"/></g>
+      <g class="whl" transform="translate(180 244)"><circle r="36" fill="#05080f" stroke="#3a4a66" stroke-width="6"/><g class="spin"><circle r="20" fill="none" stroke="#6b7d99" stroke-width="3"/><path d="M0-20V20M-20 0H20M-14-14L14 14M-14 14L14-14" stroke="#6b7d99" stroke-width="3"/></g></g>
+      <g class="whl" transform="translate(652 244)"><circle r="36" fill="none" stroke="#3a4a66" stroke-width="6"/><g class="spin"><path d="M0-30V-22M0 22V30M-30 0H-22M22 0H30" stroke="#6b7d99" stroke-width="3"/></g></g>
+      <g class="flows" filter="url(#glw)">
+        <path class="fl f1" d="M300 219 H540 C565 219 572 200 584 194"/>
+        <path class="fl f2" d="M600 194 C625 200 640 212 646 222"/>
+        <path class="fl fc" d="M745 181 C700 182 640 160 610 200 C600 212 560 219 520 219"/>
+        <circle class="plug" cx="790" cy="181" r="7" fill="#2ad4ff"/><path class="plug" d="M790 181 H820" stroke="#2ad4ff" stroke-width="4"/>
+      </g>
+      <g class="lbl" font-family="Archivo" font-size="13" font-weight="700">
+        <text x="232" y="262" fill="#34d399">Bateria</text><text x="560" y="152" fill="#f2a93b">Inversor</text><text x="690" y="210" fill="#ff6a72">Motor</text><text x="712" y="164" fill="#2ad4ff">Recarga</text>
+      </g>
+    </svg>
+    <div class="evhud">
+      <div class="hudc"><small>Fluxo de energia</small><b id="evflow">Bateria → Inversor → Motor → Rodas</b></div>
+      <div class="hudc"><small id="evk1">Torque</small><b id="evv1">Máximo desde 0 km/h</b></div>
+      <div class="hudc"><small id="evk2">O que acontece</small><b id="evv2">A bateria entrega corrente contínua; o inversor transforma em alternada e controla a velocidade do motor.</b></div>
+    </div>
+  </div>
+
+  <div class="evparts" id="evparts">
+    <div class="evp" data-k="bat"><span style="background:#34d399"></span><h4>Bateria Blade</h4><p>A BYD usa células de lítio-ferro-fosfato (LFP) longas e finas, montadas direto no pacote. Fica no assoalho: centro de gravidade baixo e mais espaço na cabine.</p></div>
+    <div class="evp" data-k="inv"><span style="background:#f2a93b"></span><h4>Inversor</h4><p>O cérebro de potência. Converte a corrente contínua da bateria em alternada e muda a frequência milhares de vezes por segundo para controlar força e velocidade.</p></div>
+    <div class="evp" data-k="mot"><span style="background:#e3262f"></span><h4>Motor elétrico</h4><p>Ímãs e campos magnéticos giram o rotor sem explosão nem combustível. Poucas peças móveis, sem troca de óleo, e a maior parte da energia vira movimento.</p></div>
+    <div class="evp" data-k="port"><span style="background:#2ad4ff"></span><h4>Recarga AC e DC</h4><p>Na tomada ou wallbox (AC), o carregador de bordo converte a energia. No carregador rápido (DC), a energia vai direto para a bateria: por isso é tão mais rápido.</p></div>
+  </div>
+
+  <div class="evrow">
+    <div class="evchart">
+      <h3>Por que o elétrico arranca tão forte</h3>
+      <svg viewBox="0 0 360 200" role="img" aria-label="Torque do motor elétrico é máximo desde a partida; no motor a combustão cresce com a rotação">
+        <line x1="40" y1="170" x2="345" y2="170" stroke="#2a3a55"/><line x1="40" y1="20" x2="40" y2="170" stroke="#2a3a55"/>
+        <path class="tq ev" d="M40 50 H150 C200 52 250 85 340 120" stroke="#2ad4ff" stroke-width="4" fill="none" stroke-linecap="round" pathLength="100"/>
+        <path class="tq ic" d="M40 160 C90 140 130 100 190 88 C240 80 280 100 340 140" stroke="#8a97ab" stroke-width="3" stroke-dasharray="6 6" fill="none" pathLength="100"/>
+        <text x="48" y="40" fill="#2ad4ff" font-size="12.5" font-weight="700" font-family="Archivo">Elétrico: força total no 0</text>
+        <text x="150" y="150" fill="#a7b6c8" font-size="12" font-family="Archivo">Combustão</text>
+        <text x="40" y="190" fill="#7d8ca3" font-size="11.5" font-family="Archivo">Rotação →</text><text x="8" y="100" fill="#7d8ca3" font-size="11.5" font-family="Archivo" transform="rotate(-90 14 100)">Torque</text>
+      </svg>
+      <p class="note">Ilustrativo. O motor elétrico entrega torque máximo logo na partida, sem esperar rotação nem trocar marcha.</p>
+    </div>
+    <div class="evfacts">
+      <div class="ef"><b>~90%</b><span>da energia da bateria vira movimento num motor elétrico. Num motor a combustão, a maior parte vira calor.</span></div>
+      <div class="ef"><b>1</b><span>marcha só. Sem embreagem e sem câmbio: aceleração contínua, sem trancos.</span></div>
+      <div class="ef"><b>↺</b><span>Ao tirar o pé, o motor vira gerador e devolve energia para a bateria. Menos desgaste de freio.</span></div>
+      <div class="ef"><b>0</b><span>troca de óleo, vela ou filtro de combustível. Manutenção mais simples e barata.</span></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:22px">Conteúdo educativo com princípios gerais de veículos elétricos. Especificações de cada modelo BYD variam; consulte a ficha técnica oficial na concessionária.</p>
+</div></section>
+
 <section class="band" id="modelos"><div class="wrap split" style="align-items:start">
   <div>
     <h2>Rodar de BYD custa até 4 vezes menos que gasolina</h2>
@@ -258,6 +466,46 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     <p class="note">Consumo aproximado pelo PBEV/Inmetro. Gasolina a R$ 6,30/l num carro de 11 km/l. Energia em casa R$ 0,97/kWh, na rede R$ 2,30/kWh. Valores a conferir com a DVA.</p>
   </div>
   <div id="models"></div>
+</div></section>
+
+<section class="band dark appsec" id="app"><div class="wrap">
+  <div class="apphead">
+    <span class="soon"><i></i>Em desenvolvimento · LigaVolt App</span>
+    <h2>Agendamento de recarga: seu carro carrega sozinho</h2>
+    <p class="lead">O app conhece o seu carro, a sua rotina e a rede inteira. Ele avisa, recomenda, reserva o melhor horário e, se você quiser, manda buscar o carro parado, carrega e devolve. Você não precisa pensar em recarga.</p>
+  </div>
+  <div class="appgrid">
+    <div class="feats" role="tablist" aria-label="Recursos do app">
+      <button class="feat" role="tab" data-i="0"><b>01</b><span><strong>Agenda de recargas</strong>Casa, trabalho, shopping ou estrada: tudo num calendário, no horário mais barato.</span><em></em></button>
+      <button class="feat" role="tab" data-i="1"><b>02</b><span><strong>Alertas inteligentes</strong>Bateria baixa, carro parado, energia mais barata, carregador livre perto de você.</span><em></em></button>
+      <button class="feat" role="tab" data-i="2"><b>03</b><span><strong>Reserva automática</strong>O app escolhe o melhor ponto por preço, distância e horário, e reserva sozinho.</span><em></em></button>
+      <button class="feat" role="tab" data-i="3"><b>04</b><span><strong>LigaVolt Leva e Traz</strong>Carro parado? Um motorista busca, carrega e devolve no mesmo lugar.</span><em></em></button>
+      <button class="feat" role="tab" data-i="4"><b>05</b><span><strong>Painel do investidor</strong>Alertas dos seus carregadores: recargas do dia, receita, retorno e manutenção.</span><em></em></button>
+    </div>
+    <div class="phonewrap">
+      <div class="phone" aria-live="polite"><div class="notch"></div><div class="scr" id="scr"></div></div>
+      <div class="glow"></div>
+    </div>
+  </div>
+
+  <h3 class="flowh">Como funciona o Leva e Traz</h3>
+  <div class="flow4" id="flow4">
+    <div class="track"><i></i><span class="carmv"><svg viewBox="0 0 48 24"><path d="M3 18v-5l5-7h26l9 7v5z" fill="#2ad4ff"/><circle cx="13" cy="19" r="4" fill="#05080f" stroke="#2ad4ff" stroke-width="2"/><circle cx="35" cy="19" r="4" fill="#05080f" stroke="#2ad4ff" stroke-width="2"/></svg></span></div>
+    <div class="fs"><b>1</b><h4>O app percebe</h4><p>Carro parado com bateria baixa, em casa ou no trabalho.</p></div>
+    <div class="fs"><b>2</b><h4>Você aprova com um toque</h4><p>Ou deixa no automático. O app agenda a coleta no melhor horário.</p></div>
+    <div class="fs"><b>3</b><h4>Motorista leva e carrega</h4><p>No ponto LigaVolt mais barato e livre, com acompanhamento ao vivo.</p></div>
+    <div class="fs"><b>4</b><h4>Devolve carregado</h4><p>No mesmo lugar, com foto, nível de bateria e recibo no app.</p></div>
+  </div>
+
+  <div class="who3">
+    <div class="wc"><h4>Para quem tem BYD</h4><p>Nunca mais procurar carregador. Alertas antes de precisar, recarga no horário mais barato e o carro carregado quando você precisa.</p></div>
+    <div class="wc"><h4>Para anfitriões</h4><p>Vagas ocupadas nos horários vazios. O app manda clientes e reservas para o seu ponto, e a receita cresce sem esforço.</p></div>
+    <div class="wc"><h4>Para frotas e empresas</h4><p>Painel da frota, recarga noturna programada e Leva e Traz para os carros parados no pátio. Zero carro sem bateria.</p></div>
+  </div>
+  <div class="appcta">
+    <button class="btn" type="button" id="appAI">Quero esse serviço</button>
+    <p class="note">Serviço em desenvolvimento. Recursos, cidades atendidas e preços serão definidos na operação. Converse com o Volt para entrar na lista de espera.</p>
+  </div>
 </div></section>
 
 <section class="band" style="background:var(--card)" id="modelo"><div class="wrap split" style="align-items:start">
@@ -321,6 +569,24 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     <div class="card"><h3>Cliente que fica mais</h3><p>Quem dirige elétrico escolhe onde parar pelo carregador. Uma recarga rápida leva de 30 a 60 minutos: tempo de almoço, compra ou café.</p></div>
     <div class="card"><h3>Todo ponto é vitrine BYD</h3><p>Cada anfitrião pode receber um BYD em exposição e test-drive no estacionamento. O carregador vira ponto de venda.</p></div>
   </div>
+</div></section>
+
+<section class="band" id="localizacao"><div class="wrap">
+  <h2>Análise de localização: esse ponto é bom?</h2>
+  <p class="lead">Um carregador rende pelo lugar onde está. Estes são os fatores que usamos para avaliar um ponto. Escolha um exemplo ou mova os controles e veja a nota na hora.</p>
+  <div class="lpre" id="lpre" role="group" aria-label="Exemplos de local"></div>
+  <div class="lgrid">
+    <div class="lctl" id="lctl"></div>
+    <div class="lres">
+      <div class="gwrap"><svg viewBox="0 0 220 128" class="gauge" aria-hidden="true"><path d="M20 110a90 90 0 0 1 180 0" stroke="var(--line)" stroke-width="16" fill="none" stroke-linecap="round"/><path id="garc" d="M20 110a90 90 0 0 1 180 0" stroke="var(--cy)" stroke-width="16" fill="none" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/></svg><div class="gnum"><b id="lscore">0</b><span>de 100</span></div><span class="ltier" id="ltier">A</span></div>
+      <div class="lverd" id="lverd"></div>
+      <div class="lrec"><small>Configuração sugerida</small><b id="lsetup"></b><span id="lses"></span></div>
+      <div class="lsw"><div><small>Pontos fortes</small><ul id="lstr"></ul></div><div><small>Pontos de atenção</small><ul id="lwk"></ul></div></div>
+      <button class="btn" type="button" id="lgo">Levar para a simulação de retorno</button>
+      <p class="note" style="margin:10px 0 0">Nota = soma de cada fator (0 a 10) × seu peso. Classe A: 75 ou mais · B: 55 a 74 · C: abaixo de 55. Nota indicativa para conversa inicial. A análise real usa dados de tráfego, mapa da rede, carga elétrica do local e visita técnica.</p>
+    </div>
+  </div>
+  <div class="lrank"><h3>Ranking de locais</h3><p class="note" style="margin:0 0 12px">Seu local comparado com os perfis típicos. Ajuste os controles e veja ele subir ou cair.</p><ol id="lrank"></ol></div>
 </div></section>
 
 <section class="band dark" id="plano"><div class="wrap">
@@ -556,6 +822,70 @@ ids.forEach(k=>$(k).addEventListener("input",draw));
 $("reset").addEventListener("click",()=>{setBase();qtd=1;draw()});
 setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
 
+// ---- Análise de localização ----
+(()=>{const F=[
+ ["flx","Fluxo de carros","Veículos passando ou estacionando por dia",18],
+ ["per","Tempo de permanência","30 min a 3 h é o ideal para recarga rápida",14],
+ ["gap","Gap na rede","Distância até o carregador rápido mais próximo",14],
+ ["ene","Energia disponível","Capacidade do transformador e da rede elétrica",12],
+ ["rot","Rota e corredor","Avenida principal, estrada, saída de cidade",10],
+ ["seg","Segurança e conforto","Iluminação, câmeras, banheiro, café",10],
+ ["vag","Vagas e espaço","Vagas dedicadas, fácil manobra, expansão futura",8],
+ ["pub","Público elétrico","Concessionárias, frotas e BYD rodando na região",8],
+ ["ag","Horários para agendar","Aberto 24 h ou horários vazios para reservas no app",6]];
+ const P={"Shopping center":[9,9,6,8,7,9,8,8,6],"Posto na rodovia":[8,4,9,6,10,7,7,6,9],"Supermercado":[8,7,7,7,7,8,7,7,6],"Condomínio":[4,10,5,5,2,9,6,7,10],"Hotel":[5,10,7,6,6,9,6,6,8],"Estacionamento de rua":[7,3,6,4,6,3,3,5,5]};
+ const box=$("lctl"),pre=$("lpre");
+ box.innerHTML=F.map(([k,n,d,w])=>`<label class="lf"><span class="t">${n}<output id="lo_${k}"></output></span><p>${d}</p><input type="range" min="0" max="10" step="1" id="lf_${k}" value="6"><span class="w">peso ${w}%</span></label>`).join("");
+ pre.innerHTML=Object.keys(P).map(n=>`<button type="button" aria-pressed="false">${n}</button>`).join("");
+ const set=v=>{F.forEach(([k],i)=>$("lf_"+k).value=v[i]);upd()};
+ let ses=10;
+ function upd(){const v=F.map(([k])=>+$("lf_"+k).value);F.forEach(([k],i)=>$("lo_"+k).textContent=v[i]);
+  const s=Math.round(F.reduce((a,f,i)=>a+f[3]*v[i]/10,0));$("lscore").textContent=s;
+  $("garc").setAttribute("stroke-dasharray",`${s} 100`);$("garc").setAttribute("stroke",s>=75?"#16a34a":s>=55?"var(--cy)":"#e3262f");
+  $("lverd").textContent=s>=75?"Classe A: excelente ponto para recarga":s>=55?"Classe B: bom ponto, vale estudar":"Classe C: só com ajustes";
+  const tc=x=>x>=75?["A","#16a34a"]:x>=55?["B","#0284c7"]:["C","#e3262f"];const T=tc(s);$("ltier").textContent=T[0];$("ltier").style.background=T[1];
+  const sc=v2=>Math.round(F.reduce((a,f,i)=>a+f[3]*v2[i]/10,0));
+  const rk=[["Seu local",s,1],...Object.entries(P).map(([n,v2])=>[n,sc(v2),0])].sort((a,b)=>b[1]-a[1]||b[2]-a[2]);
+  $("lrank").innerHTML=rk.map((r,i)=>{const t=tc(r[1]);return `<li class="${r[2]?"me":""}"><span class="n">${i+1}</span><span class="tgr" style="background:${t[1]}">${t[0]}</span><b>${r[0]}</b><span class="bar"><i style="width:${r[1]}%"></i></span><span class="sc">${r[1]}</span></li>`}).join("");
+  const per=v[1],flx=v[0];let setup;
+  if(per>=8&&flx<6)setup="Carregadores AC 7 a 22 kW";else if(s>=75&&flx>=8)setup="Hub com 3 carregadores DC 60 kW";else if(s>=55)setup="1 a 2 carregadores DC 60 kW";else setup="Começar com AC e reavaliar";
+  ses=Math.max(2,Math.round(3+s/100*15));$("lsetup").textContent=setup;$("lses").textContent=`Estimativa inicial: cerca de ${ses} recargas por dia por ponto`;
+  const o=F.map((f,i)=>[f[1],v[i]]).sort((a,b)=>b[1]-a[1]);
+  $("lstr").innerHTML=o.slice(0,3).map(x=>`<li>${x[0]}</li>`).join("");$("lwk").innerHTML=o.slice(-3).reverse().map(x=>`<li>${x[0]}</li>`).join("")}
+ box.addEventListener("input",()=>{pre.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));upd()});
+ pre.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{pre.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));set(P[b.textContent])}));
+ $("lgo").addEventListener("click",()=>{const r=$("ses");r.value=Math.min(+r.max,ses);r.dispatchEvent(new Event("input",{bubbles:true}));$("calculadora").scrollIntoView({behavior:"smooth"})});
+ pre.querySelector("button").click();
+})();
+// ---- Como funciona um carro elétrico ----
+(()=>{const st=$("evstage"),M={
+ acel:["Bateria → Inversor → Motor → Rodas","Torque","Máximo desde 0 km/h","O que acontece","A bateria entrega corrente contínua; o inversor transforma em alternada e controla a velocidade do motor."],
+ regen:["Rodas → Motor → Inversor → Bateria","Freio","Regenerativo","O que acontece","Ao frear ou tirar o pé, o motor vira gerador: a inércia do carro volta para a bateria como energia."],
+ carga:["Carregador → Bateria","Recarga DC","Direto na bateria","O que acontece","No carregador rápido a energia contínua vai direto para a bateria. Em casa (AC), o carregador de bordo converte antes."]};
+ const ms=[...document.querySelectorAll(".evm")];
+ ms.forEach(b=>b.addEventListener("click",()=>{const m=b.dataset.m;st.dataset.m=m;ms.forEach(x=>x.setAttribute("aria-selected",x===b));const t=M[m];$("evflow").textContent=t[0];$("evk1").textContent=t[1];$("evv1").textContent=t[2];$("evk2").textContent=t[3];$("evv2").textContent=t[4]}));
+ const hl=k=>{st.classList.toggle("focus",!!k);document.querySelectorAll("#evstage .hot,.evp").forEach(e=>e.classList.toggle("on",e.dataset.k===k))};
+ document.querySelectorAll(".evp,#evstage .hot").forEach(e=>{e.addEventListener("mouseenter",()=>hl(e.dataset.k));e.addEventListener("mouseleave",()=>hl(null));e.addEventListener("click",()=>hl(e.dataset.k))});
+ const row=document.querySelector(".evrow");new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)row.classList.add("run")}),{threshold:.1}).observe(row);
+})();
+// ---- App: agendamento de recarga (mockup) ----
+(()=>{const S=$("scr"),F=[...document.querySelectorAll(".feat")],box=document.querySelector(".feats");
+  const ring=p=>`<svg class="ringb" viewBox="0 0 54 54"><circle cx="27" cy="27" r="22" stroke="rgba(255,255,255,.12)" stroke-width="6" fill="none"/><circle cx="27" cy="27" r="22" stroke="${p<25?'#ff5a62':'#2ad4ff'}" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="${(p/100*138.2).toFixed(1)} 200" transform="rotate(-90 27 27)"/><text x="27" y="31" text-anchor="middle" fill="#fff" font-size="12" font-weight="800" font-family="Archivo">${p}%</text></svg>`;
+  const it=(c,ic,t,s,tm)=>`<div class="it"><span class="ic ${c}">${ic}</span><div><b>${t}</b><small>${s}</small></div>${tm?`<span class="tm">${tm}</span>`:""}</div>`;
+  const head=(a,b,p)=>`<div class="sh1"><div><small>${a}</small><b>${b}</b></div>${ring(p)}</div>`;
+  const screens=[
+   ()=>head("Olá, Ana","BYD Dolphin · 312 km",34)+`<div class="sec">Próximas recargas</div>`+it("cy","⚡","Hoje 22:30 · Wallbox de casa","Tarifa fora de pico · 34% → 90%","R$ 12")+it("yl","◷","Qui 12:10 · Shopping","DC 60 kW · 25 min durante o almoço","R$ 46")+it("gn","↗","Sáb 07:40 · Rodovia, km 112","Antes da viagem · vaga reservada","R$ 58")+`<span class="pbtn">+ Agendar recarga</span>`,
+   ()=>head("Alertas","Hoje",18)+it("rd","!","Bateria em 18%","Ponto rápido livre a 1,2 km. Reservar?","agora")+it("cy","P","Carro parado há 3 h","No trabalho até 18h. Quer que a gente carregue?","10:42")+it("gn","$","Energia 30% mais barata","Depois das 22h. Reagendei sua recarga.","09:15")+it("yl","✓","Carregador liberou","Shopping · vaga 2 segura por 10 min","08:50")+it("cy","↗","Viagem amanhã: 280 km","Recomendo sair com 90%","ontem"),
+   ()=>head("Reserva automática","Melhor opção agora",41)+`<div class="best"><span class="sc">96<small>match</small></span><b style="font-size:14px">Supermercado · DC 60 kW</b><div style="color:#9fb0c7;font-size:11.5px;margin-top:2px">4 min de você · livre às 14:00</div><div class="chips"><span>R$ 2,19/kWh</span><span>25 min</span><span>Câmeras 24h</span></div></div><div class="sec">Suas regras</div><div class="tg">Reservar sozinho<i></i></div><div class="tg">Preferir fora de pico<i></i></div><div class="tg">Até R$ 60 por recarga<i></i></div><div class="ok">✓ Reservado: hoje 14:00 · vaga 3</div>`,
+   ()=>`<div class="sh1"><div><small>LigaVolt Leva e Traz</small><b>Seu carro está a caminho</b></div></div><div class="map"><svg viewBox="0 0 260 170"><path d="M0 40H260M0 110H260M70 0V170M190 0V170" stroke="#16294a" stroke-width="10"/><path id="rt" d="M40 140 C70 140 70 110 110 110 S190 90 190 40 L225 40" stroke="#2ad4ff" stroke-width="3" fill="none" stroke-dasharray="6 5"/><circle cx="40" cy="140" r="7" fill="#fff"/><g><rect x="214" y="26" width="24" height="28" rx="5" fill="#e3262f"/><path d="M227 31l-5 9h4l-2 7 6-10h-4z" fill="#fff"/></g><circle r="7" fill="#2ad4ff"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#rt"/></animateMotion></circle></svg></div><div class="tl"><div class="d"><b>Coleta feita · 14:05</b>Motorista Carlos, com fotos do carro</div><div class="n"><b>Carregando · 62% → 90%</b>Ponto LigaVolt Centro · R$ 2,19/kWh</div><div><b>Devolução · 15:10</b>No mesmo lugar, com recibo no app</div></div><span class="pbtn red">Acompanhar ao vivo</span>`,
+   ()=>`<div class="sh1"><div><small>Painel do investidor</small><b>Seus 2 carregadores</b></div>${ring(62)}</div><div class="best" style="padding:10px 12px"><div style="display:flex;justify-content:space-between"><div><small style="color:#9fb0c7;font-size:11px">Receita hoje</small><b style="display:block;font-size:20px">R$ 684</b></div><div style="text-align:right"><small style="color:#9fb0c7;font-size:11px">Recargas hoje</small><b style="display:block;font-size:20px">19</b></div></div><div style="color:#9feaff;font-size:11px;margin-top:4px">Retorno do investimento: 62% pago</div></div><div class="sec">Notificações</div>`+it("gn","$","Repasse do mês disponível","Extrato pronto no app","09:00")+it("yl","!","Manutenção preventiva","Ponto 2 · técnico agendado qui 8h","ontem")+it("cy","★","Novo local classe A perto de você","Shopping · nota 86. Quer investir?","seg")];
+  let i=0,t=null;const show=n=>{i=n;F.forEach((f,k)=>f.setAttribute("aria-selected",k===n));S.innerHTML=screens[n]()};
+  const auto=()=>{clearInterval(t);t=setInterval(()=>show((i+1)%screens.length),6000)};
+  F.forEach((f,k)=>f.addEventListener("click",()=>{show(k);box.classList.add("paused");clearInterval(t)}));
+  show(0);if(!matchMedia("(prefers-reduced-motion: reduce)").matches)auto();else box.classList.add("paused");
+  const fl=$("flow4");new IntersectionObserver(es=>es.forEach(e=>fl.classList.toggle("run",e.isIntersecting)),{threshold:.3}).observe(fl);
+})();
+
 // ---- Quanto custa e quanto rende ----
 (()=>{const e=CONFIG.equipamentos[2],b=CONFIG.base,ac=CONFIG.equipamentos[0];
   const mil=v=>"R$ "+Math.round(v/1000).toLocaleString("pt-BR")+" mil";
@@ -595,6 +925,7 @@ const bot=document.getElementById("voltBot");
 if(matchMedia("(hover:none)").matches){setTimeout(()=>{bot.classList.add("peek");setTimeout(()=>bot.classList.remove("peek"),6000)},1800)}
 bot.addEventListener("click",()=>{bot.classList.remove("peek");startVolt(false)});
 $("openAI").addEventListener("click",()=>startVolt(false));
+$("appAI").addEventListener("click",()=>startVolt(false));
 
 // ---- lead form ----
 $("lead").addEventListener("submit",ev=>{
