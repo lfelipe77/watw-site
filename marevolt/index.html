@@ -1,12 +1,12 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="/favicon.svg"><meta property="og:title" content="Maré Volt × BYD"><meta property="og:description" content="Rede de recarga para carros elétricos em Balneário Camboriú, em parceria com a concessionária BYD.">
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="/favicon.svg"><meta property="og:title" content="Maré Volt × BYD"><meta property="og:description" content="Rede de recarga para carros elétricos em todo o Brasil, em parceria com concessionárias BYD.">
 <title>Maré Volt</title>
-<meta name="description" content="Maré Volt: rede de recarga para carros elétricos em parceria com a BYD em Balneário Camboriú. Wallbox, eletropostos rápidos e retorno para investidores.">
+<meta name="description" content="Maré Volt: rede de recarga para carros elétricos em parceria com concessionárias BYD em todo o Brasil. Wallbox, eletropostos rápidos e retorno para investidores.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&display=swap" rel="stylesheet">
 <style>
 /* VOICE occasion: premium automotive launch, shown to the BYD dealer
-   IDEA Avenida Atlântica at night: BYD cars on the boulevard, every one plugged into the Maré Volt network
-   PICTURE animated night scene of BC skyline, light trails and a silver sedan charging; ecosystem wheel; car packages; cost-per-km bars
+   IDEA a Brazilian city at night: BYD cars on the road, every one plugged into the network
+   PICTURE animated night scene of a city skyline, light trails and a silver sedan charging; ecosystem wheel; car packages; cost-per-km bars
    COLOUR midnight #05080f for hero and dark bands, electric cyan #2ad4ff, BYD red #e3262f accent; light bands white/ice
    TYPE Archivo expanded 850-900 display + Archivo text
    LAYOUT hero title over the night sky top-left, car and charger beneath; phone stacks title then scene */
@@ -49,7 +49,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .tag i{width:8px;height:8px;border-radius:50%;background:#2ad4ff;box-shadow:0 0 10px #2ad4ff}
 .hero .lead{color:#c4d1e0;margin-top:18px;max-width:min(52ch,100%)}
 .ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
 .stat b{display:block;font-stretch:120%;font-weight:850;font-size:clamp(34px,3.8vw,52px);line-height:1;color:var(--cy);white-space:nowrap;margin-bottom:10px}
 .stat span{font-size:15px;color:var(--mute)}
 .note{font-size:13px;color:var(--mute)}
@@ -99,9 +99,8 @@ input[type=range]{width:100%;accent-color:var(--cy);height:28px}
 .fig{position:relative;min-height:320px;background:var(--card);border:1px solid var(--line);border-radius:20px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig text{font:13px Archivo,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
-.coast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:30px;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
-.zone{padding:20px 18px;background:var(--bg);border-right:1px solid var(--line)}
-.zone:last-child{border-right:0}
+.coast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);margin-top:30px;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.zone{padding:20px 18px;background:var(--bg)}
 .zone::before{content:"";display:block;height:6px;border-radius:3px;background:var(--cy);margin-bottom:14px;opacity:var(--o)}
 .zone h3{font-size:18px}
 .zone ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--mute)}
@@ -208,7 +207,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 .bob{animation:bob 2.6s ease-in-out infinite}
 .wave{transform-box:view-box;transform-origin:92px 84px;animation:wave 1.4s ease-in-out infinite}
 .eyes{transform-box:view-box;transform-origin:60px 46px;animation:eye 4s infinite}
-@media(max-width:1020px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}.coast{grid-template-columns:repeat(2,minmax(0,1fr))}.zone{border-bottom:1px solid var(--line)}.calc{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1020px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}.coast{grid-template-columns:repeat(2,minmax(0,1fr))}.calc{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.hero{min-height:0;padding-bottom:0}.hero .scene{position:relative;height:400px;margin:24px calc(-1*max(5vw,16px)) 0}.split,footer .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.grid3{grid-template-columns:minmax(0,1fr)}.links{display:none}.row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1;order:3}form{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.pk,.coast,.steps{grid-template-columns:minmax(0,1fr)}.stats{gap:22px 16px}.hero .scene{height:330px}.mrow{grid-template-columns:96px minmax(0,1fr) 66px}}
 @media(prefers-reduced-motion:reduce){.tR,.tL,.cable,.blink,.pulse,.drive,.bob,.wave,.eyes,.bubble{animation:none!important}}
@@ -223,12 +222,12 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 
 <header class="band hero" id="topo">
   <div class="txt">
-    <span class="tag"><i></i>Proposta de parceria · DVA BYD Balneário Camboriú</span>
-    <h1>Quem compra BYD em BC carrega em qualquer lugar</h1>
-    <p class="lead">Maré Volt é a rede de recarga que nasce junto com a concessionária BYD: wallbox na garagem de quem compra, eletropostos rápidos na orla e uma rede que cresce a cada carro vendido.</p>
+    <span class="tag"><i></i>Proposta de parceria · DVA BYD</span>
+    <h1>Quem compra BYD carrega em qualquer lugar do Brasil</h1>
+    <p class="lead">Maré Volt é a rede de recarga que nasce junto com a concessionária BYD: wallbox na garagem de quem compra, eletropostos rápidos nas cidades e estradas, e uma rede que cresce a cada carro vendido.</p>
     <div class="ctas"><a class="btn" href="#ecossistema">Ver como funciona</a><a class="btn ghost" href="#calculadora">Simular investimento</a></div>
   </div>
-  <div class="scene" aria-label="Orla de Balneário Camboriú à noite com um sedã elétrico carregando num eletroposto"><svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"></svg></div>
+  <div class="scene" aria-label="Cidade à noite com um sedã elétrico carregando num eletroposto"><svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"></svg></div>
 </header>
 
 <section class="band dark" style="padding-block:clamp(40px,5vw,72px)"><div class="wrap">
@@ -314,24 +313,24 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 </div></section>
 
 <section class="band" id="anfitrioes"><div class="wrap">
-  <h2>Onde os carregadores fazem sentido em BC</h2>
-  <p class="lead">Lugares onde o carro fica parado de 30 minutos a algumas horas. O anfitrião cede duas vagas, nós cuidamos de projeto, instalação, app e manutenção.</p>
+  <h2>Onde os carregadores fazem sentido</h2>
+  <p class="lead">Em qualquer cidade ou estrada do Brasil: lugares onde o carro fica parado de 30 minutos a algumas horas, com segurança, e onde a rede ainda tem buracos. O anfitrião cede as vagas; nós cuidamos de projeto, instalação, app e manutenção.</p>
   <div class="coast" id="coast"></div>
   <div class="grid3">
     <div class="card"><h3>Sem investimento do anfitrião</h3><p>No modelo de cessão de vaga, o equipamento é do investidor. O anfitrião recebe percentual da receita todo mês.</p></div>
     <div class="card"><h3>Cliente que fica mais</h3><p>Quem dirige elétrico escolhe onde parar pelo carregador. Uma recarga rápida leva de 30 a 60 minutos: tempo de almoço, compra ou café.</p></div>
-    <div class="card"><h3>Ponto DVA: vitrine BYD</h3><p>Cada anfitrião pode receber um BYD em exposição e test-drive no estacionamento. O carregador vira ponto de venda.</p></div>
+    <div class="card"><h3>Todo ponto é vitrine BYD</h3><p>Cada anfitrião pode receber um BYD em exposição e test-drive no estacionamento. O carregador vira ponto de venda.</p></div>
   </div>
 </div></section>
 
 <section class="band dark" id="plano"><div class="wrap">
-  <h2>De Balneário Camboriú para o Brasil</h2>
-  <p class="lead">BC é o laboratório: cidade compacta, renda alta e turismo o ano todo. O modelo que funcionar aqui se replica em cada cidade com uma concessionária BYD.</p>
+  <h2>Da primeira cidade para o Brasil</h2>
+  <p class="lead">Começa com uma concessionária BYD parceira e poucos pontos bem escolhidos. O modelo que funcionar na primeira cidade se replica em cada cidade com uma concessionária BYD.</p>
   <div class="steps">
-    <div class="step"><div class="when">Meses 1 a 3</div><h3>Piloto com 3 pontos</h3><ul><li>Hub de recarga rápida na DVA</li><li>Dois parceiros na orla</li><li>Primeiros pacotes BYD + wallbox</li></ul></div>
-    <div class="step"><div class="when">Meses 4 a 8</div><h3>10 pontos em BC</h3><ul><li>Hotéis, shoppings e supermercados</li><li>Condomínios com wallbox compartilhado</li><li>Frota BYD para motoristas de app</li></ul></div>
-    <div class="step"><div class="when">Meses 9 a 12</div><h3>Corredor do litoral</h3><ul><li>Itajaí, Itapema, Navegantes, Porto Belo, Bombinhas</li><li>BR-101 com recarga rápida</li><li>App próprio e mídia nos totens</li></ul></div>
-    <div class="step"><div class="when">Ano 2 em diante</div><h3>Rede nacional</h3><ul><li>Uma rede por concessionária BYD parceira</li><li>Floripa, Curitiba, Porto Alegre, litoral de SP</li><li>Plataforma pronta para outros países</li></ul></div>
+    <div class="step"><div class="when">Meses 1 a 3</div><h3>Piloto com 3 pontos</h3><ul><li>Hub de recarga rápida na concessionária</li><li>Dois anfitriões de alto fluxo</li><li>Primeiros pacotes BYD + wallbox</li></ul></div>
+    <div class="step"><div class="when">Meses 4 a 8</div><h3>10 pontos na cidade</h3><ul><li>Hotéis, shoppings e supermercados</li><li>Condomínios com wallbox compartilhado</li><li>Frota BYD para motoristas de app</li></ul></div>
+    <div class="step"><div class="when">Meses 9 a 12</div><h3>Estradas e cidades vizinhas</h3><ul><li>Rodovias com recarga rápida a cada 100 a 150 km</li><li>Cidades próximas ainda sem rede</li><li>App próprio e mídia nos totens</li></ul></div>
+    <div class="step"><div class="when">Ano 2 em diante</div><h3>Rede nacional</h3><ul><li>Uma rede por concessionária BYD parceira</li><li>Capitais e cidades médias com gaps na rede</li><li>Plataforma pronta para outros países</li></ul></div>
   </div>
 </div></section>
 
@@ -371,7 +370,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   <div class="vrow" style="margin-top:10px"><button class="btn red" type="button" id="vend">Encerrar</button><button class="btn ghost" type="button" id="vtextBtn" hidden>Conversar por texto</button><a class="btn ghost" href="https://weautomatetheworld.com/agendar" target="_blank" rel="noopener">Agendar</a></div>
 </div>
 <footer class="band dark" style="padding-block:44px"><div class="wrap">
-  <div><a class="logo" href="#topo">Maré Volt <span class="x">×</span> <span class="byd">BYD</span></a><p style="margin-top:12px;color:#a7b6c8">Rede de recarga para veículos elétricos. Balneário Camboriú, SC.</p><p style="color:#a7b6c8">Proposta de parceria comercial com a concessionária DVA BYD. BYD é marca registrada da BYD Company Ltd.; seu uso nesta página depende de aprovação da concessionária e da marca.</p></div>
+  <div><a class="logo" href="#topo">Maré Volt <span class="x">×</span> <span class="byd">BYD</span></a><p style="margin-top:12px;color:#a7b6c8">Rede de recarga para veículos elétricos em todo o Brasil.</p><p style="color:#a7b6c8">Proposta de parceria comercial com a concessionária DVA BYD. BYD é marca registrada da BYD Company Ltd.; seu uso nesta página depende de aprovação da concessionária e da marca.</p></div>
   <div><p><b>Consultoria Electrocharge</b></p><p id="footContact" style="color:#a7b6c8"></p><p style="color:#a7b6c8">Números desta página são estimativas para discussão.</p></div>
 </div></footer>
 
@@ -381,7 +380,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 const CONFIG={
   whatsapp:"",            // ex.: "5547999999999" (DDI + DDD, só números). Vazio = o WhatsApp pede o contato.
   email:"",
-  mercado:[["65%","dos carros 100% elétricos vendidos no Brasil são BYD"],["21","carros plug-in por ponto público no Brasil; a média mundial é cerca de 11"],["11","carregadores rápidos públicos em BC, para 3.927 eletrificados vendidos desde 2022"],["+77%","de pontos públicos no país em 12 meses, e ainda falta infraestrutura"]],
+  mercado:[["65%","dos carros 100% elétricos vendidos no Brasil são BYD"],["21","carros plug-in por ponto público no Brasil; a média mundial é cerca de 11"],["+77%","de pontos públicos no país em 12 meses, e ainda falta infraestrutura"]],
   // consumo em kWh/100 km e autonomia em km (aproximados, conferir com a DVA)
   modelos:[{n:"BYD Dolphin Mini",kwh:12.5,aut:"~280 km"},{n:"BYD Dolphin",kwh:15,aut:"~290 km"},{n:"BYD Seal",kwh:21,aut:"~370 km"}],
   gasolina:{litro:6.30,kmPorLitro:11},
@@ -468,7 +467,7 @@ function car(type,c1,c2,glow){
 $("mercado").innerHTML=CONFIG.mercado.map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
 // ---- ecosystem wheel ----
-const loop=[["Cliente compra BYD na DVA","Sai com wallbox instalado em casa e créditos de recarga na rede Maré Volt."],["Usa a rede na cidade","Carrega na orla, em shoppings e hotéis. Nas lojas DVA, parte de cada recarga fica com a concessionária."],["A rede cresce","Mais carros na rua pagam novos pontos. Investidores entram com o equipamento e ganham preço de frota BYD."],["Pontos viram vitrine BYD","Cada anfitrião pode ter um BYD em exposição e test-drive no estacionamento."],["Novos clientes para a DVA","Motoristas e anfitriões da rede voltam para a concessionária, e o ciclo recomeça mais forte."]];
+const loop=[["Cliente compra BYD na DVA","Sai com wallbox instalado em casa e créditos de recarga na rede Maré Volt."],["Usa a rede na cidade","Carrega em estradas, shoppings e hotéis. Nas lojas DVA, parte de cada recarga fica com a concessionária."],["A rede cresce","Mais carros na rua pagam novos pontos. Investidores entram com o equipamento e ganham preço de frota BYD."],["Pontos viram vitrine BYD","Cada anfitrião pode ter um BYD em exposição e test-drive no estacionamento."],["Novos clientes para a DVA","Motoristas e anfitriões da rede voltam para a concessionária, e o ciclo recomeça mais forte."]];
 $("loop").innerHTML=loop.map(([t,d],i)=>`<li><span class="n">${i+1}</span><div><b>${t}</b><span>${d}</span></div></li>`).join("");
 {
   const cx=280,cy=280,R=200;const icons=['<path d="M-22 6v-6l5-9h34l5 9v6zM-22 6h44" stroke="#fff" stroke-width="3" fill="none"/><circle cx="-12" cy="8" r="4" fill="#fff"/><circle cx="12" cy="8" r="4" fill="#fff"/>','<path d="M2-18-10 3h9l-3 15 13-21h-9z" fill="#fff"/>','<path d="M-16 12V-2M-4 12V-10M8 12V-4M20 12V-16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>','<path d="M-18-6h36v18h-36zM-14-6l4-10h20l4 10" stroke="#fff" stroke-width="3" fill="none"/>','<circle cx="-6" cy="-8" r="7" fill="#fff"/><path d="M-20 14c0-10 6-14 14-14s14 4 14 14" fill="#fff"/><path d="M12-2h12M18-8v12" stroke="#fff" stroke-width="3"/>'];
@@ -486,7 +485,7 @@ $("loop").innerHTML=loop.map(([t,d],i)=>`<li><span class="n">${i+1}</span><div><
 }
 
 // ---- packages ----
-const packs=[["hatch","#dfe6ee","#7d8896","Pacote Cidade","Para compactos como o Dolphin Mini",["Wallbox 7 kW instalado em casa","500 kWh de créditos na rede","Instalação agendada na entrega"],"argumento de fechamento para a DVA"],["hatch","#4b7bd8","#1f3f7a","Pacote Litoral","Para hatches como o Dolphin",["Wallbox instalado","12 meses com 20% off na rede","Prioridade nos pontos rápidos"],"cliente recorrente na rede desde o dia 1"],["sedan","#f4f6f9","#8792a0","Pacote Premium","Para sedãs como o Seal",["Wallbox 11 kW e projeto elétrico","Recarga rápida livre no 1º mês","Concierge de recarga"],"ticket alto e cliente fiel"],["suv","#3a3f48","#14171c","Pacote Frota","Para empresas, hotéis, investidores e motoristas de app",["Carros BYD com preço de frota","Carregador no pátio, aberto ao público","Gestão de energia e relatórios"],"venda em volume para a DVA e receita para a rede"]];
+const packs=[["hatch","#dfe6ee","#7d8896","Pacote Cidade","Para compactos como o Dolphin Mini",["Wallbox 7 kW instalado em casa","500 kWh de créditos na rede","Instalação agendada na entrega"],"argumento de fechamento para a DVA"],["hatch","#4b7bd8","#1f3f7a","Pacote Estrada","Para hatches como o Dolphin",["Wallbox instalado","12 meses com 20% off na rede","Prioridade nos pontos rápidos"],"cliente recorrente na rede desde o dia 1"],["sedan","#f4f6f9","#8792a0","Pacote Premium","Para sedãs como o Seal",["Wallbox 11 kW e projeto elétrico","Recarga rápida livre no 1º mês","Concierge de recarga"],"ticket alto e cliente fiel"],["suv","#3a3f48","#14171c","Pacote Frota","Para empresas, hotéis, investidores e motoristas de app",["Carros BYD com preço de frota","Carregador no pátio, aberto ao público","Gestão de energia e relatórios"],"venda em volume para a DVA e receita para a rede"]];
 $("pk").innerHTML=packs.map(([t,c1,c2,n,m,l,g])=>`<div class="pack"><svg viewBox="-10 0 ${BODY[t].len+20} 165" aria-hidden="true">${car(t,c1,c2,"#2ad4ff")}</svg><h3>${n}</h3><span class="model">${m}</span><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul><div class="gain"><b>Ganho:</b> ${g}</div></div>`).join("");
 
 // ---- cost per 1000 km ----
@@ -505,7 +504,7 @@ const ic={plug:'<path d="M16 6v10M32 6v10M10 16h28v8a14 14 0 0 1-28 0zM24 38v6" 
 const frentes=[["car","Venda de carros BYD","Comissão por indicação e pacotes BYD + wallbox vendidos junto com a concessionária."],["bolt","Venda de energia","Margem por kWh em cada recarga da rede, todos os dias."],["plug","Carregadores e instalação","Venda, projeto e obra de wallbox e eletropostos para casas, empresas e condomínios."],["coin","Cotas de investidor","Taxa de estruturação e gestão sobre os pontos financiados por investidores."],["cap","Formação e consultoria","Turmas e mentorias sobre o negócio de eletropostos, com parceiros do mercado."],["screen","Mídia no totem","Tela no carregador vendida para anunciantes locais e para a própria concessionária."]];
 $("frentesGrid").innerHTML=frentes.map(([k,t,d])=>`<div class="card"><svg viewBox="0 0 48 48">${ic[k]}</svg><h3>${t}</h3><p>${d}</p></div>`).join("");
 
-const zones=[["Concessionária DVA",1,"Hub principal",["Recarga rápida para clientes","Test-drive com recarga","Entrega de carros carregados"]],["Av. Atlântica",.9,"Prioridade alta",["Hotéis de frente para o mar","Restaurantes e cafés","Prédios residenciais"]],["Centro e Av. Brasil",.85,"Prioridade alta",["Shoppings e supermercados","Estacionamentos rotativos","Academias"]],["Barra Sul e Norte",.65,"Turismo e lazer",["Bares e restaurantes","Marina e passeios","Pousadas"]],["BR-101 e acessos",.55,"Recarga rápida",["Postos de combustível","Rota Itajaí–Itapema","Frotas e logística"]]];
+const zones=[["Estradas e corredores",1,"Recarga rápida",["Postos e pontos de parada","Restaurantes de estrada","Um ponto a cada 100 a 150 km"]],["Gaps na rede",1,"Maior potencial",["Cidades médias sem recarga rápida","Regiões turísticas","Quem chega primeiro fica com a demanda"]],["Concessionárias BYD",.95,"Hub principal",["Recarga para clientes","Test-drive com recarga","Entrega de carro carregado"]],["Shoppings e supermercados",.9,"Alto fluxo",["Recarga durante as compras","Estacionamento coberto","Público todo dia"]],["Hotéis, pousadas e restaurantes",.85,"Turismo",["Recarga de destino durante a noite","Atrai hóspede com elétrico","Almoço = recarga"]],["Estacionamentos com segurança",.85,"Seguro 24h",["Vigilância e câmeras","Boa iluminação","Garagens rotativas no centro"]],["Condomínios e prédios",.8,"Recarga em casa",["Wallbox compartilhado","Cobrança individual por app","Valoriza o imóvel"]],["Casa que vira ponto",.7,"Renda extra",["Garagem em rua movimentada","Recarga com agendamento pelo app","Morador recebe por recarga"]],["Academias, faculdades e hospitais",.7,"Tempo parado",["Carro fica 1 a 3 horas","Alunos, pacientes e equipes","Recarga AC de baixo custo"]],["Frotas e empresas",.75,"Volume garantido",["Motoristas de app e táxis","Logística e entregas","Locadoras e frotas corporativas"]]];
 $("coast").innerHTML=zones.map(([n,o,p,l])=>`<div class="zone" style="--o:${o}"><span class="pill">${p}</span><h3>${n}</h3><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
 
 const ct=CONFIG.whatsapp?`WhatsApp +${CONFIG.whatsapp}`:"";const contact=[ct,CONFIG.email].filter(Boolean).join(" · ")||"Assistente de IA 24 horas, em português";
