@@ -143,6 +143,18 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 @keyframes bub{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .bubble{animation:bub 1.8s ease-in-out infinite}
 [hidden]{display:none!important}
+.ivh{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--cy);margin:34px 0 12px}
+.ivrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.iv{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
+.iv .k{font-size:14.5px;color:var(--mute)}
+.iv .v{display:block;font-size:clamp(30px,3.4vw,46px);font-weight:900;line-height:1.05;margin:6px 0 4px;letter-spacing:-.02em}
+.iv .s{font-size:14.5px;color:var(--mute)}
+.iv.hot{border-color:#e3262f;box-shadow:inset 0 0 0 1px #e3262f}
+.iv.hot .v{color:#e3262f}
+.ivrow+.note{margin-top:10px}
+.ivwho{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ivwho .v{font-size:clamp(22px,2.2vw,30px)}
+@media(max-width:860px){.ivrow,.ivwho{grid-template-columns:minmax(0,1fr)}}
 .navbot{display:flex;align-items:center;gap:10px;background:none;border:0;color:#fff;cursor:pointer;padding:2px 4px 2px 2px;border-radius:999px;font:inherit;text-align:left}
 .nbav{position:relative;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#13284a,#070d18);border:1.5px solid rgba(42,212,255,.7);display:grid;place-items:center;flex:none;box-shadow:0 0 0 0 rgba(42,212,255,.5);animation:ring 2.4s ease-out infinite}
 .nbav svg{width:30px;height:auto;overflow:visible}
@@ -180,7 +192,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 
 <nav><div class="wrap">
   <a class="logo" href="#topo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M5 21c3-3 5-3 8 0s5 3 8 0 4-2 6-1" stroke="#2ad4ff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M17.5 5l-6 10h5l-2 7 7-11h-5z" fill="#fff"/></svg>Maré Volt <span class="x">×</span> <span class="byd">BYD</span></a>
-  <div class="links"><a href="#ecossistema">Ecossistema</a><a href="#pacotes">Pacotes BYD</a><a href="#calculadora">Investidor</a><a href="#anfitrioes">Anfitriões</a></div>
+  <div class="links"><a href="#ecossistema">Ecossistema</a><a href="#pacotes">Pacotes BYD</a><a href="#investimento">Investidor</a><a href="#anfitrioes">Anfitriões</a></div>
   <button class="navbot" id="voltBot" type="button" aria-label="Verifique sua elegibilidade com o Volt, assistente de IA"><span class="nbav"><svg viewBox="18 0 84 142" aria-hidden="true"><g class="bob"><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg></span><span class="nbt" id="vs1">Fale comigo!</span></button>
 </div></nav>
 
@@ -237,6 +249,20 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   <h2>Seis frentes de receita, uma operação</h2>
   <p class="lead">O negócio não depende só da tomada. Cada ponto instalado e cada carro vendido abrem mais de uma fonte de renda.</p>
   <div class="grid3" id="frentesGrid"></div>
+</div></section>
+
+<section class="band" id="investimento"><div class="wrap">
+  <h2>Quanto custa e quanto rende</h2>
+  <p class="lead">Resumo em 10 segundos. Carregador rápido de 60 kW, recarga média de 20 kWh a R$ 2,30.</p>
+  <h3 class="ivh">1 · Quanto custa</h3>
+  <div class="ivrow" id="ivCost"></div>
+  <p class="note" id="ivCostNote"></p>
+  <h3 class="ivh">2 · Quanto rende por carregador</h3>
+  <div class="ivrow" id="ivGain"></div>
+  <p class="note">Com 2 ou 3 carregadores, multiplique o lucro por 2 ou 3. O prazo de retorno é o mesmo.</p>
+  <h3 class="ivh">3 · Quem ganha o quê</h3>
+  <div class="ivrow ivwho" id="ivWho"></div>
+  <p class="note">Estimativas com dados de mercado de 2026, não são garantia de retorno. Use o simulador abaixo para testar outros cenários.</p>
 </div></section>
 
 <section class="band" style="background:var(--card)" id="calculadora"><div class="wrap">
@@ -493,6 +519,18 @@ eqSel.addEventListener("change",()=>{const e=CONFIG.equipamentos[+eqSel.value];$
 ids.forEach(k=>$(k).addEventListener("input",draw));
 $("reset").addEventListener("click",()=>{setBase();draw()});
 setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
+
+// ---- Quanto custa e quanto rende ----
+(()=>{const e=CONFIG.equipamentos[2],b=CONFIG.base,ac=CONFIG.equipamentos[0];
+  const mil=v=>"R$ "+Math.round(v/1000).toLocaleString("pt-BR")+" mil";
+  const lucroDe=(ses,eq)=>{const k=ses*eq.kwh*30,rec=k*b.pre;return rec-k*b.ene-rec*b.anf/100-(rec*.12+(eq.pot>30?900:250))};
+  const card=(k,v,sub,hot)=>`<div class="iv${hot?" hot":""}"><span class="k">${k}</span><b class="v">${v}</b><span class="s">${sub}</span></div>`;
+  $("ivCost").innerHTML=[1,2,3].map(n=>card(n+(n>1?" carregadores rápidos":" carregador rápido"),mil(e.inv*n),"investimento estimado",n===1)).join("");
+  $("ivCostNote").textContent="Opção de entrada: carregador AC de 22 kW (mais lento), a partir de "+mil(ac.inv)+" por ponto.";
+  $("ivGain").innerHTML=[2,5,10].map(d=>{const l=lucroDe(d,e),pay=l>0?Math.ceil(e.inv/l):0;
+    return card(d+" recargas por dia",l<300?"empata":brl(l)+"/mês",l<300?"cobre os custos, ainda sem lucro":"se paga em "+(pay>=24?(pay/12).toFixed(1).replace(".",",")+" anos":pay+" meses"),d===10)}).join("");
+  $("ivWho").innerHTML=[["Investidor","Maior fatia","é dono do carregador e fica com o lucro",1],["Anfitrião","~"+b.anf+"% da receita","cede a vaga, não investe nada"],["Operação Maré Volt","~12% da receita","opera a rede e ganha comissão na venda e instalação"],["DVA BYD","Mais carros vendidos","o ponto vira vitrine e test-drive"]].map(([k,v,sub,h])=>card(k,v,sub,h)).join("");
+})();
 
 // ---- Volt: conversa por voz/texto com o agente ElevenLabs (SDK do próprio site) ----
 const AGENT="agent_4001m8qqb83hfb1tm8h1xcpax6nn",SDK="/talk-ai-assets/elevenlabs-client.iife.js?v=1";
