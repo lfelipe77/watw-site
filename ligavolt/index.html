@@ -143,6 +143,13 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 @keyframes bub{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .bubble{animation:bub 1.8s ease-in-out infinite}
 [hidden]{display:none!important}
+.seg{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px}
+.seg span{font-size:14px;color:#a7b6c8;font-weight:600;margin-right:2px}
+.seg button{font:inherit;font-size:14px;font-weight:700;color:#eef4fb;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .2s,border-color .2s}
+.seg button:hover,.seg button[aria-pressed="true"]{background:#2ad4ff;border-color:#2ad4ff;color:#04101c}
+.seghl{animation:seghl 2.4s ease}
+@keyframes seghl{0%,60%{box-shadow:inset 0 0 0 3px #2ad4ff}100%{box-shadow:inset 0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.seghl{animation:none}}
 .pill.flag{display:inline-block;background:#e3262f;color:#fff;font-weight:800;font-size:13.5px;padding:6px 14px;border-radius:999px;margin-bottom:14px}
 .ltier{position:absolute;top:-6px;right:-8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;background:#16a34a}
 .lrank{margin-top:34px}.lrank h3{margin:0 0 4px;font-size:22px}
@@ -352,7 +359,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 
 <nav><div class="wrap">
   <a class="logo" href="#topo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt <span class="x">×</span> <span class="byd">BYD</span></a>
-  <div class="links"><a href="#calculadora">Investidor</a><a href="#localizacao">Localização</a><a href="#anfitrioes">Anfitriões</a><a href="#pacotes">Pacotes BYD</a><a href="#app">App</a><a href="#eletrico">Elétrico</a></div>
+  <div class="links"><a href="#pacotes">Pacotes BYD</a><a href="#calculadora">Investidor</a><a href="#anfitrioes">Anfitriões</a><a href="#localizacao">Localização</a><a href="#app">App</a><a href="#eletrico">Elétrico</a></div>
   <button class="navbot" id="voltBot" type="button" aria-label="Verifique sua elegibilidade com o Volt, assistente de IA"><span class="nbav"><svg viewBox="18 0 84 142" aria-hidden="true"><g class="bob"><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg></span><span class="nbt" id="vs1">Fale comigo!</span><span class="nbtip" role="tooltip"><b>Consultoria personalizada, grátis</b>Faça uma consultoria comigo. Em 2 minutos eu te ajudo a descobrir qual negócio de recarga é melhor para você: carro, casa ou condomínio, ceder espaço, investir ou ser parceiro.<span class="go">Toque para começar →</span></span></button>
 </div></nav>
 
@@ -361,7 +368,8 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     <span class="tag"><i></i>Proposta de parceria · DVA BYD</span>
     <h1>Quem compra BYD carrega em qualquer lugar do Brasil</h1>
     <p class="lead">LigaVolt é a rede de recarga que nasce junto com a concessionária BYD: wallbox na garagem de quem compra, eletropostos rápidos nas cidades e estradas, e uma rede que cresce a cada carro vendido.</p>
-    <div class="ctas"><a class="btn" href="#calculadora">Simular meu eletroposto</a><a class="btn ghost" href="#ecossistema">Ver o ecossistema</a></div>
+    <div class="ctas"><a class="btn" href="#pacotes">Ver pacotes BYD</a><a class="btn ghost" href="#calculadora">Simular meu eletroposto</a></div>
+    <div class="seg" role="group" aria-label="Escolha seu perfil"><span>Eu sou:</span><button type="button" data-s="byd" data-t="pacotes">Dono ou comprador de BYD</button><button type="button" data-s="inv" data-t="calculadora">Investidor</button><button type="button" data-s="anf" data-t="anfitrioes">Tenho um local</button><button type="button" data-s="frota" data-t="pacotes">Frota ou empresa</button></div>
   </div>
   <div class="scene" aria-label="Cidade à noite com um sedã elétrico carregando num eletroposto"><svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"></svg></div>
 </header>
@@ -369,6 +377,22 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 <section class="band dark" style="padding-block:clamp(40px,5vw,72px)"><div class="wrap">
   <div class="stats" id="mercado"></div>
   <p class="note" style="margin-top:22px">Dados públicos de 2026 (ABVE, IEA, operadoras e Celesc), arredondados.</p>
+</div></section>
+
+<section class="band dark" id="pacotes"><div class="wrap">
+  <h2>Compre seu BYD na DVA, ganhe recarga</h2>
+  <p class="lead">O cliente sai da loja com o carro, o carregador de casa instalado e créditos na rede. A objeção “onde eu carrego?” deixa de existir.</p>
+  <div class="pk" id="pk"></div>
+  <p class="note" style="margin-top:18px">Pacotes propostos para discussão com a DVA. Modelos, preços e créditos a definir com a concessionária. Ilustrações genéricas, não representam modelos oficiais.</p>
+</div></section>
+
+<section class="band" id="modelos"><div class="wrap split" style="align-items:start">
+  <div>
+    <h2>Rodar de BYD custa até 4 vezes menos que gasolina</h2>
+    <p class="lead">Custo de energia para rodar 1.000 km com cada modelo, carregando em casa ou na rede LigaVolt, comparado a um carro a gasolina.</p>
+    <p class="note">Consumo aproximado pelo PBEV/Inmetro. Gasolina a R$ 6,30/l num carro de 11 km/l. Energia em casa R$ 0,97/kWh, na rede R$ 2,30/kWh. Valores a conferir com a DVA.</p>
+  </div>
+  <div id="models"></div>
 </div></section>
 
 <section class="band" style="background:var(--card)" id="calculadora"><span id="investimento"></span><div class="wrap">
@@ -397,12 +421,6 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   <p class="note" id="ivScen" style="margin-top:4px"></p>
   <h3 class="ivh" style="margin-top:34px">Quem ganha o quê</h3>
   <div class="ivrow ivwho" id="ivWho"></div>
-</div></section>
-
-<section class="band" id="frentes"><div class="wrap">
-  <h2>Além do carregador: o ecossistema que valoriza seu investimento</h2>
-  <p class="lead">O eletroposto é o negócio principal. Em volta dele, outras frentes somam receita e trazem mais carros para cada ponto: anfitriões, pacotes BYD, o app, consultoria e mídia.</p>
-  <div class="grid3" id="frentesGrid"></div>
 </div></section>
 
 <section class="band" style="background:var(--card)" id="modelo"><div class="wrap split" style="align-items:start">
@@ -443,31 +461,6 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   <div class="lrank"><h3>Ranking de locais</h3><p class="note" style="margin:0 0 12px">Seu local comparado com os perfis típicos. Ajuste os controles e veja ele subir ou cair.</p><ol id="lrank"></ol></div>
 </div></section>
 
-<section class="band" id="ecossistema"><div class="wrap split">
-  <div>
-    <h2>Cada BYD vendido liga a rede. Cada recarga traz um novo cliente BYD.</h2>
-    <p class="lead">A concessionária e a rede de recarga se alimentam. O carro vende a tomada, a tomada vende o carro.</p>
-    <ol class="loop" id="loop"></ol>
-  </div>
-  <div class="wheel"><svg id="wheel" viewBox="0 0 560 560" role="img" aria-label="Ciclo entre venda de carros BYD e rede de recarga"></svg></div>
-</div></section>
-
-<section class="band dark" id="pacotes"><div class="wrap">
-  <h2>Compre seu BYD na DVA, ganhe recarga</h2>
-  <p class="lead">O cliente sai da loja com o carro, o carregador de casa instalado e créditos na rede. A objeção “onde eu carrego?” deixa de existir.</p>
-  <div class="pk" id="pk"></div>
-  <p class="note" style="margin-top:18px">Pacotes propostos para discussão com a DVA. Modelos, preços e créditos a definir com a concessionária. Ilustrações genéricas, não representam modelos oficiais.</p>
-</div></section>
-
-<section class="band" id="modelos"><div class="wrap split" style="align-items:start">
-  <div>
-    <h2>Rodar de BYD custa até 4 vezes menos que gasolina</h2>
-    <p class="lead">Custo de energia para rodar 1.000 km com cada modelo, carregando em casa ou na rede LigaVolt, comparado a um carro a gasolina.</p>
-    <p class="note">Consumo aproximado pelo PBEV/Inmetro. Gasolina a R$ 6,30/l num carro de 11 km/l. Energia em casa R$ 0,97/kWh, na rede R$ 2,30/kWh. Valores a conferir com a DVA.</p>
-  </div>
-  <div id="models"></div>
-</div></section>
-
 <section class="band dark appsec" id="app"><div class="wrap">
   <div class="apphead">
     <span class="soon"><i></i>Em desenvolvimento · LigaVolt App</span>
@@ -506,6 +499,21 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     <button class="btn" type="button" id="appAI">Quero esse serviço</button>
     <p class="note">Serviço em desenvolvimento. Recursos, cidades atendidas e preços serão definidos na operação. Converse com o Volt para entrar na lista de espera.</p>
   </div>
+</div></section>
+
+<section class="band" id="frentes"><div class="wrap">
+  <h2>Além do carregador: o ecossistema que valoriza seu investimento</h2>
+  <p class="lead">O eletroposto é o negócio principal. Em volta dele, outras frentes somam receita e trazem mais carros para cada ponto: anfitriões, pacotes BYD, o app, consultoria e mídia.</p>
+  <div class="grid3" id="frentesGrid"></div>
+</div></section>
+
+<section class="band" id="ecossistema"><div class="wrap split">
+  <div>
+    <h2>Cada BYD vendido liga a rede. Cada recarga traz um novo cliente BYD.</h2>
+    <p class="lead">A concessionária e a rede de recarga se alimentam. O carro vende a tomada, a tomada vende o carro.</p>
+    <ol class="loop" id="loop"></ol>
+  </div>
+  <div class="wheel"><svg id="wheel" viewBox="0 0 560 560" role="img" aria-label="Ciclo entre venda de carros BYD e rede de recarga"></svg></div>
 </div></section>
 
 <section class="band dark" id="plano"><div class="wrap">
@@ -816,6 +824,14 @@ ids.forEach(k=>$(k).addEventListener("input",draw));
 $("reset").addEventListener("click",()=>{setBase();qtd=1;draw()});
 setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
 
+// ---- Segmento do visitante ----
+(()=>{const L={byd:"dono ou comprador de BYD",inv:"investidor em eletroposto",anf:"tem um local para receber carregadores (anfitrião)",frota:"frota ou empresa"};
+ const bs=[...document.querySelectorAll(".seg button")];
+ const pick=b=>{bs.forEach(x=>x.setAttribute("aria-pressed",x===b));window.ligaSeg=L[b.dataset.s];try{localStorage.setItem("ligaSeg",b.dataset.s)}catch(e){}
+  const t=$(b.dataset.t);if(t){t.classList.remove("seghl");void t.offsetWidth;t.classList.add("seghl");t.scrollIntoView({behavior:"smooth"})}};
+ bs.forEach(b=>b.addEventListener("click",()=>pick(b)));
+ try{const v=localStorage.getItem("ligaSeg");if(v&&L[v]){window.ligaSeg=L[v];bs.forEach(x=>x.setAttribute("aria-pressed",x.dataset.s===v))}}catch(e){}
+})();
 // ---- Análise de localização ----
 (()=>{const F=[
  ["flx","Fluxo de carros","Veículos passando ou estacionando por dia",18],
@@ -905,7 +921,7 @@ function startVolt(text){
     onModeChange:o=>{if(!conv)return;const sp=o.mode==="speaking";st(sp?"Volt falando…":(textMode?"Sua vez":"Ouvindo… pode falar"));say(sp?"Falando…":"Estou ouvindo!")},
     onMessage:m=>{const t=String(m.message||"").trim();if(t)log(t,m.source==="user"||m.role==="user")},
     onError:e=>{if(window.console)console.warn("volt",e)}}))
-  .then(c=>{conv=c})
+  .then(c=>{conv=c;const sg=window.ligaSeg;if(sg&&c&&typeof c.sendContextualUpdate==="function"){try{c.sendContextualUpdate("Perfil escolhido pelo visitante no site: "+sg+". Use isso para pular a pergunta de perfil e ir direto ao caminho certo.")}catch(e){}}})
   .catch(err=>{conv=null;sayIdle();const denied=/permission|denied|NotAllowed|microphone/i.test(String(err&&(err.message||err.name||err)));
     if(denied){st("Sem acesso ao microfone");log("Não consegui usar o microfone. Quer conversar por texto?");$("vtextBtn").hidden=false}
     else{st("Não foi possível conectar aqui");log("A conversa com o Volt funciona no site publicado. Você também pode agendar direto com o Felipe.")}});
