@@ -1,0 +1,466 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="/favicon.svg"><meta property="og:title" content="Maré Volt × BYD"><meta property="og:description" content="Rede de recarga para carros elétricos em Balneário Camboriú, em parceria com a concessionária BYD.">
+<title>Maré Volt</title>
+<meta name="description" content="Maré Volt: rede de recarga para carros elétricos em parceria com a BYD em Balneário Camboriú. Wallbox, eletropostos rápidos e retorno para investidores.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: premium automotive launch, shown to the BYD dealer
+   IDEA Avenida Atlântica at night: BYD cars on the boulevard, every one plugged into the Maré Volt network
+   PICTURE animated night scene of BC skyline, light trails and a silver sedan charging; ecosystem wheel; car packages; cost-per-km bars
+   COLOUR midnight #05080f for hero and dark bands, electric cyan #2ad4ff, BYD red #e3262f accent; light bands white/ice
+   TYPE Archivo expanded 850-900 display + Archivo text
+   LAYOUT hero title over the night sky top-left, car and charger beneath; phone stacks title then scene */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070b14);--ink:light-dark(#0a0f1a,#eaf1f8);--mute:light-dark(#4d5a6b,#9aa9bb);--card:light-dark(#f2f5f9,#0e1522);--line:light-dark(#dde3ea,#1c2738);--cy:light-dark(#0077b3,#2ad4ff);--red:#e3262f;--night:#05080f;--night2:#0a1120}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-stretch:120%;font-weight:850;letter-spacing:-.02em;line-height:1.04;margin:0}
+h1{font-size:clamp(38px,5.4vw,74px);font-weight:900}
+h2{font-size:clamp(30px,4vw,52px);margin-bottom:14px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:clamp(17px,1.5vw,20px);color:var(--mute);max-width:62ch}
+.dark{background:var(--night);color:#eef4fb;--mute:#a7b6c8;--card:#0d1524;--line:#1d2a3d;--cy:#2ad4ff;--ink:#eef4fb}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgba(5,8,15,.82);backdrop-filter:blur(12px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08);padding:12px max(5vw,16px)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--night);z-index:10}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:850;font-stretch:120%;font-size:20px;text-decoration:none}
+.x{font-weight:400;opacity:.5}
+.byd{font-weight:900;font-stretch:125%;color:#fff;background:var(--red);border-radius:6px;padding:1px 8px;font-size:15px}
+.links{display:flex;gap:20px;margin-left:auto;font-size:15px;flex-wrap:wrap}
+.links a{text-decoration:none;color:#b9c6d6}.links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 24px;border-radius:999px;font:700 16px Archivo,sans-serif;text-decoration:none;border:2px solid var(--cy);background:var(--cy);color:#04101c;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:inherit;border-color:rgba(255,255,255,.4)}
+.btn.ghost:hover{border-color:#fff}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hero{position:relative;background:linear-gradient(#05080f,#0b1630 55%,#12213f);color:#fff;overflow:hidden;min-height:min(calc(100svh - 66px),860px)}
+.hero .scene{position:absolute;inset:0}
+.hero .scene svg{width:100%;height:100%;display:block}
+.hero .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,15,.92),rgba(5,8,15,.55) 45%,rgba(5,8,15,0) 70%);pointer-events:none}
+@media(max-width:860px){.hero .scene::after{display:none}}
+.hero .txt{position:relative;z-index:2;max-width:640px;margin-left:max(0px,calc((100% - 1240px)/2))}
+.tag{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 14px;font-size:14px;margin-bottom:20px}
+.tag i{width:8px;height:8px;border-radius:50%;background:#2ad4ff;box-shadow:0 0 10px #2ad4ff}
+.hero .lead{color:#c4d1e0;margin-top:18px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.stat b{display:block;font-stretch:120%;font-weight:850;font-size:clamp(34px,3.8vw,52px);line-height:1;color:var(--cy);white-space:nowrap;margin-bottom:10px}
+.stat span{font-size:15px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:56px;align-items:center}
+.wheel{position:relative;aspect-ratio:1/1;max-width:560px;width:100%;margin:0 auto}
+.wheel svg{width:100%;height:100%}
+.loop{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:14px}
+.loop li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.loop .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:850;background:var(--night);color:#2ad4ff;border:2px solid #2ad4ff}
+.loop b{display:block;font-size:17.5px}
+.loop span{color:var(--mute);font-size:15.5px}
+.pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:34px}
+.pack{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:6px;overflow:hidden}
+.pack svg{width:100%;height:auto;margin:-4px 0 8px}
+.pack .model{font-size:13.5px;color:var(--mute)}
+.pack ul{margin:8px 0 0;padding-left:18px;font-size:15px;color:var(--mute)}
+.pack .gain{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:14px}
+.pack .gain b{color:var(--cy)}
+.mblock{padding:16px 0;border-bottom:1px solid var(--line)}
+.mblock h3{font-size:19px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mblock h3 small{font-weight:500;font-size:14px;color:var(--mute);font-stretch:100%}
+.mrow{display:grid;grid-template-columns:118px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:14.5px;margin-top:8px}
+.mrow b{text-align:right;white-space:nowrap}
+.bar{height:14px;border-radius:7px;background:var(--cy)}
+.bar.r{background:var(--red)}
+.bar.n{background:color-mix(in srgb,var(--cy) 45%,transparent)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.card svg{width:46px;height:46px;margin-bottom:12px;color:var(--cy)}
+.card p{font-size:15.5px;color:var(--mute);margin:0}
+.flow{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:140px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 18px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.row b{font-stretch:115%}
+.row em{font-style:normal;font-weight:800;color:var(--cy);white-space:nowrap}
+.calc{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:26px;margin-top:28px}
+.ctl{display:grid;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px}
+.ctl label{display:grid;gap:6px;font-size:14.5px;font-weight:600}
+.ctl output{float:right;font-weight:800;color:var(--cy)}
+select{font:16px Archivo,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+input[type=range]{width:100%;accent-color:var(--cy);height:28px}
+.res{display:grid;grid-template-rows:auto 1fr;gap:16px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px}
+.num{border-radius:16px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
+.num span{display:block;font-size:13.5px;color:var(--mute)}
+.num b{font-stretch:115%;font-size:clamp(22px,2.4vw,30px);white-space:nowrap}
+.num.big{background:var(--night);border-color:#2ad4ff;color:#fff}.num.big span{color:#9fdcf3}.num.big b{color:#2ad4ff}
+.fig{position:relative;min-height:320px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{font:13px Archivo,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+.coast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:30px;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+.zone{padding:20px 18px;background:var(--bg);border-right:1px solid var(--line)}
+.zone:last-child{border-right:0}
+.zone::before{content:"";display:block;height:6px;border-radius:3px;background:var(--cy);margin-bottom:14px;opacity:var(--o)}
+.zone h3{font-size:18px}
+.zone ul{margin:8px 0 0;padding-left:18px;font-size:14.5px;color:var(--mute)}
+.pill{display:inline-block;font-size:13px;font-weight:700;color:var(--red);margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:30px}
+.step{border-top:3px solid var(--cy);padding-top:16px}
+.step .when{font-weight:700;color:var(--cy);font-size:15px}
+.step ul{padding-left:18px;margin:8px 0 0;color:var(--mute);font-size:15.5px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+form label{display:grid;gap:6px;font-size:14.5px;font-weight:600}
+form .full{grid-column:1/-1}
+input[type=text],input[type=tel],textarea{font:16px Archivo,sans-serif;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff}
+.dark select{border-color:rgba(255,255,255,.25);background:#0d1524;color:#fff}
+textarea{min-height:90px;resize:vertical}
+.ok{grid-column:1/-1;background:rgba(42,212,255,.12);border:1px solid rgba(42,212,255,.4);border-radius:12px;padding:14px 16px}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{font-weight:700;font-size:17.5px;cursor:pointer}
+details p{margin:10px 0 0;color:var(--mute)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px;font-size:14px}
+@keyframes trailR{from{transform:translateX(-300px)}to{transform:translateX(1500px)}}
+@keyframes trailL{from{transform:translateX(1500px)}to{transform:translateX(-300px)}}
+@keyframes flow{to{stroke-dashoffset:-40}}
+@keyframes blink{0%,100%{opacity:.9}50%{opacity:.2}}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes drive{from{transform:translateX(-260px)}to{transform:translateX(1460px)}}
+.tR{animation:trailR linear infinite}.tL{animation:trailL linear infinite}
+.cable{stroke-dasharray:6 14;animation:flow 1s linear infinite}
+.blink{animation:blink 3s ease-in-out infinite}
+.pulse{animation:pulse 2.2s ease-in-out infinite}
+.drive{animation:drive 11s linear infinite}
+@media(min-width:861px){.hero .txt{padding-top:clamp(40px,7vh,96px)}}
+@media(max-width:1020px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}.coast{grid-template-columns:repeat(2,minmax(0,1fr))}.zone{border-bottom:1px solid var(--line)}.calc{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero{min-height:0;padding-bottom:0}.hero .scene{position:relative;height:400px;margin:24px calc(-1*max(5vw,16px)) 0}.split,footer .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.grid3{grid-template-columns:minmax(0,1fr)}.links{display:none}.row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1;order:3}form{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.pk,.coast,.steps{grid-template-columns:minmax(0,1fr)}.stats{gap:22px 16px}.hero .scene{height:330px}.mrow{grid-template-columns:96px minmax(0,1fr) 66px}}
+@media(prefers-reduced-motion:reduce){.tR,.tL,.cable,.blink,.pulse,.drive{animation:none!important}}
+</style>
+</head><body>
+
+<nav><div class="wrap">
+  <a class="logo" href="#topo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M5 21c3-3 5-3 8 0s5 3 8 0 4-2 6-1" stroke="#2ad4ff" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M17.5 5l-6 10h5l-2 7 7-11h-5z" fill="#fff"/></svg>Maré Volt <span class="x">×</span> <span class="byd">BYD</span></a>
+  <div class="links"><a href="#ecossistema">Ecossistema</a><a href="#pacotes">Pacotes BYD</a><a href="#calculadora">Investidor</a><a href="#anfitrioes">Anfitriões</a></div>
+  <a class="btn red" href="#contato" style="min-height:42px;padding:0 18px">Fale conosco</a>
+</div></nav>
+
+<header class="band hero" id="topo">
+  <div class="txt">
+    <span class="tag"><i></i>Proposta de parceria · DVA BYD Balneário Camboriú</span>
+    <h1>Quem compra BYD em BC carrega em qualquer lugar</h1>
+    <p class="lead">Maré Volt é a rede de recarga que nasce junto com a concessionária BYD: wallbox na garagem de quem compra, eletropostos rápidos na orla e uma rede que cresce a cada carro vendido.</p>
+    <div class="ctas"><a class="btn" href="#ecossistema">Ver como funciona</a><a class="btn ghost" href="#calculadora">Simular investimento</a></div>
+  </div>
+  <div class="scene" aria-label="Orla de Balneário Camboriú à noite com um sedã elétrico carregando num eletroposto"><svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"></svg></div>
+</header>
+
+<section class="band dark" style="padding-block:clamp(40px,5vw,72px)"><div class="wrap">
+  <div class="stats" id="mercado"></div>
+  <p class="note" style="margin-top:22px">Dados públicos de 2026 (ABVE, IEA, operadoras e Celesc), arredondados.</p>
+</div></section>
+
+<section class="band" id="ecossistema"><div class="wrap split">
+  <div>
+    <h2>Cada BYD vendido liga a rede. Cada recarga traz um novo cliente BYD.</h2>
+    <p class="lead">A concessionária e a rede de recarga se alimentam. O carro vende a tomada, a tomada vende o carro.</p>
+    <ol class="loop" id="loop"></ol>
+  </div>
+  <div class="wheel"><svg id="wheel" viewBox="0 0 560 560" role="img" aria-label="Ciclo entre venda de carros BYD e rede de recarga"></svg></div>
+</div></section>
+
+<section class="band dark" id="pacotes"><div class="wrap">
+  <h2>Compre seu BYD na DVA, ganhe recarga</h2>
+  <p class="lead">O cliente sai da loja com o carro, o carregador de casa instalado e créditos na rede. A objeção “onde eu carrego?” deixa de existir.</p>
+  <div class="pk" id="pk"></div>
+  <p class="note" style="margin-top:18px">Pacotes propostos para discussão com a DVA. Modelos, preços e créditos a definir com a concessionária. Ilustrações genéricas, não representam modelos oficiais.</p>
+</div></section>
+
+<section class="band" id="modelos"><div class="wrap split" style="align-items:start">
+  <div>
+    <h2>Rodar de BYD custa até 4 vezes menos que gasolina</h2>
+    <p class="lead">Custo de energia para rodar 1.000 km com cada modelo, carregando em casa ou na rede Maré Volt, comparado a um carro a gasolina.</p>
+    <p class="note">Consumo aproximado pelo PBEV/Inmetro. Gasolina a R$ 6,30/l num carro de 11 km/l. Energia em casa R$ 0,97/kWh, na rede R$ 2,30/kWh. Valores a conferir com a DVA.</p>
+  </div>
+  <div id="models"></div>
+</div></section>
+
+<section class="band" style="background:var(--card)" id="modelo"><div class="wrap split" style="align-items:start">
+  <div>
+    <h2>Quem ganha com cada recarga</h2>
+    <p class="lead">Cada kWh vendido é dividido entre quem cede o espaço, quem investe no equipamento e quem opera a rede. Nos pontos da DVA, a concessionária é a anfitriã.</p>
+    <p class="note">Exemplo com recarga típica de 20 kWh a R$ 2,30/kWh. Percentuais ilustrativos, ajustáveis por contrato.</p>
+  </div>
+  <div class="flow" id="flow"></div>
+</div></section>
+
+<section class="band" id="frentes"><div class="wrap">
+  <h2>Seis frentes de receita, uma operação</h2>
+  <p class="lead">O negócio não depende só da tomada. Cada ponto instalado e cada carro vendido abrem mais de uma fonte de renda.</p>
+  <div class="grid3" id="frentesGrid"></div>
+</div></section>
+
+<section class="band" style="background:var(--card)" id="calculadora"><div class="wrap">
+  <h2>Simule o retorno de um eletroposto</h2>
+  <p class="lead">Mova os controles. O gráfico mostra o caixa acumulado do investidor mês a mês, até o ponto em que o equipamento se paga. Investidores da rede têm preço de frota BYD na DVA.</p>
+  <div class="calc">
+    <div class="ctl" style="background:var(--bg)">
+      <label>Equipamento<select id="eq"></select></label>
+      <label>Recargas por dia <output id="o_ses"></output><input type="range" id="ses" min="1" max="30" step="1"></label>
+      <label>kWh por recarga <output id="o_kwh"></output><input type="range" id="kwh" min="8" max="50" step="1"></label>
+      <label>Preço ao motorista (R$/kWh) <output id="o_pre"></output><input type="range" id="pre" min="1.2" max="3.5" step="0.05"></label>
+      <label>Custo da energia (R$/kWh) <output id="o_ene"></output><input type="range" id="ene" min="0.5" max="1.6" step="0.01"></label>
+      <label>Repasse ao anfitrião <output id="o_anf"></output><input type="range" id="anf" min="0" max="25" step="1"></label>
+      <button class="btn" type="button" id="reset" style="justify-self:start;background:transparent;color:var(--cy)">Voltar ao cenário base</button>
+    </div>
+    <div class="res">
+      <div class="nums" id="nums"></div>
+      <div class="fig" style="background:var(--bg)"><svg id="chart"></svg></div>
+    </div>
+  </div>
+  <p class="note" style="margin-top:14px">Projeção estimada para conversa inicial, não é promessa nem garantia de rentabilidade. Inclui manutenção, plataforma e impostos simplificados (cerca de 12% da receita). Um ponto DC empata a partir de cerca de 30 kWh por dia.</p>
+</div></section>
+
+<section class="band" id="anfitrioes"><div class="wrap">
+  <h2>Onde os carregadores fazem sentido em BC</h2>
+  <p class="lead">Lugares onde o carro fica parado de 30 minutos a algumas horas. O anfitrião cede duas vagas, nós cuidamos de projeto, instalação, app e manutenção.</p>
+  <div class="coast" id="coast"></div>
+  <div class="grid3">
+    <div class="card"><h3>Sem investimento do anfitrião</h3><p>No modelo de cessão de vaga, o equipamento é do investidor. O anfitrião recebe percentual da receita todo mês.</p></div>
+    <div class="card"><h3>Cliente que fica mais</h3><p>Quem dirige elétrico escolhe onde parar pelo carregador. Uma recarga rápida leva de 30 a 60 minutos: tempo de almoço, compra ou café.</p></div>
+    <div class="card"><h3>Ponto DVA: vitrine BYD</h3><p>Cada anfitrião pode receber um BYD em exposição e test-drive no estacionamento. O carregador vira ponto de venda.</p></div>
+  </div>
+</div></section>
+
+<section class="band dark" id="plano"><div class="wrap">
+  <h2>De Balneário Camboriú para o Brasil</h2>
+  <p class="lead">BC é o laboratório: cidade compacta, renda alta e turismo o ano todo. O modelo que funcionar aqui se replica em cada cidade com uma concessionária BYD.</p>
+  <div class="steps">
+    <div class="step"><div class="when">Meses 1 a 3</div><h3>Piloto com 3 pontos</h3><ul><li>Hub de recarga rápida na DVA</li><li>Dois parceiros na orla</li><li>Primeiros pacotes BYD + wallbox</li></ul></div>
+    <div class="step"><div class="when">Meses 4 a 8</div><h3>10 pontos em BC</h3><ul><li>Hotéis, shoppings e supermercados</li><li>Condomínios com wallbox compartilhado</li><li>Frota BYD para motoristas de app</li></ul></div>
+    <div class="step"><div class="when">Meses 9 a 12</div><h3>Corredor do litoral</h3><ul><li>Itajaí, Itapema, Navegantes, Porto Belo, Bombinhas</li><li>BR-101 com recarga rápida</li><li>App próprio e mídia nos totens</li></ul></div>
+    <div class="step"><div class="when">Ano 2 em diante</div><h3>Rede nacional</h3><ul><li>Uma rede por concessionária BYD parceira</li><li>Floripa, Curitiba, Porto Alegre, litoral de SP</li><li>Plataforma pronta para outros países</li></ul></div>
+  </div>
+</div></section>
+
+<section class="band dark" id="contato" style="background:var(--night2)"><div class="wrap split">
+  <div>
+    <span class="tag"><i></i>Consultoria Electrocharge</span>
+    <h2>Fale conosco</h2>
+    <p class="lead">Converse agora com a nossa assistente de IA, por voz ou texto, ou agende 20 minutos com o Felipe para avaliar o seu ponto, o seu investimento ou o seu BYD com carregador.</p>
+    <div class="ctas"><button class="btn" type="button" id="openAI">Falar com a assistente de IA</button><a class="btn ghost" href="https://weautomatetheworld.com/agendar" target="_blank" rel="noopener">Agendar consultoria</a></div>
+    <p class="note" id="contactLine" style="margin-top:16px"></p>
+  </div>
+  <form id="lead" novalidate>
+    <label>Nome<input type="text" id="f_nome" autocomplete="name"></label>
+    <label>WhatsApp<input type="tel" id="f_tel" autocomplete="tel" placeholder="(47) 9 9999-9999"></label>
+    <label class="full">Eu sou
+      <select id="f_perfil"><option>Quero comprar um BYD com carregador</option><option>Dono de estabelecimento (quero um eletroposto)</option><option>Investidor</option><option>Condomínio</option><option>Concessionária ou montadora</option></select></label>
+    <label class="full">Mensagem<textarea id="f_msg" placeholder="Endereço, número de vagas, modelo de interesse..."></textarea></label>
+    <button class="btn red" type="submit" style="justify-self:start">Enviar pelo WhatsApp</button>
+    <div class="ok" id="ok" hidden></div>
+  </form>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap split" style="align-items:start">
+  <h2>Perguntas frequentes</h2>
+  <div>
+    <details open><summary>Como a rede se liga à venda de carros BYD?</summary><p>Cada cliente da DVA pode sair com wallbox instalado e créditos na rede. Cada anfitrião, investidor e motorista da rede recebe condições BYD. A rede indica compradores para a concessionária, e a concessionária recebe parte das recargas feitas nas suas lojas.</p></details>
+    <details><summary>Quanto custa um eletroposto?</summary><p>Um carregador AC de 7 a 22 kW custa a partir de cerca de R$ 7 mil por ponto, mais instalação. Um DC de 40 a 60 kW instalado fica entre R$ 90 e 150 mil; um ultrarrápido de 120 kW, perto de R$ 275 mil.</p></details>
+    <details><summary>O anfitrião paga a energia?</summary><p>Não no modelo padrão. A energia é medida separadamente e paga pela operação; o anfitrião recebe o repasse combinado sobre a receita.</p></details>
+    <details><summary>Precisa de autorização para vender recarga?</summary><p>A recarga de veículos é atividade livre pela Resolução ANEEL 1.000/2021. A instalação segue as normas da Celesc e do corpo de bombeiros.</p></details>
+  </div>
+</div></section>
+
+<footer class="band dark" style="padding-block:44px"><div class="wrap">
+  <div><a class="logo" href="#topo">Maré Volt <span class="x">×</span> <span class="byd">BYD</span></a><p style="margin-top:12px;color:#a7b6c8">Rede de recarga para veículos elétricos. Balneário Camboriú, SC.</p><p style="color:#a7b6c8">Proposta de parceria comercial com a concessionária DVA BYD. BYD é marca registrada da BYD Company Ltd.; seu uso nesta página depende de aprovação da concessionária e da marca.</p></div>
+  <div><p><b>Consultoria Electrocharge</b></p><p id="footContact" style="color:#a7b6c8"></p><p style="color:#a7b6c8">Números desta página são estimativas para discussão.</p></div>
+</div></footer>
+
+<script>
+{
+// ====== Edite aqui: números e contatos ======
+const CONFIG={
+  whatsapp:"",            // ex.: "5547999999999" (DDI + DDD, só números). Vazio = o WhatsApp pede o contato.
+  email:"",
+  mercado:[["65%","dos carros 100% elétricos vendidos no Brasil são BYD"],["21","carros plug-in por ponto público no Brasil; a média mundial é cerca de 11"],["11","carregadores rápidos públicos em BC, para 3.927 eletrificados vendidos desde 2022"],["+77%","de pontos públicos no país em 12 meses, e ainda falta infraestrutura"]],
+  // consumo em kWh/100 km e autonomia em km (aproximados, conferir com a DVA)
+  modelos:[{n:"BYD Dolphin Mini",kwh:12.5,aut:"~280 km"},{n:"BYD Dolphin",kwh:15,aut:"~290 km"},{n:"BYD Seal",kwh:21,aut:"~370 km"}],
+  gasolina:{litro:6.30,kmPorLitro:11},
+  energiaCasa:0.97,energiaRede:2.30,
+  equipamentos:[{n:"AC 22 kW (destino)",inv:15000,ses:4,kwh:15,pot:22},{n:"DC 40 kW (rápido)",inv:100000,ses:6,kwh:20,pot:40},{n:"DC 60 kW (rápido)",inv:130000,ses:8,kwh:20,pot:60},{n:"DC 120 kW (ultrarrápido)",inv:275000,ses:12,kwh:25,pot:120}],
+  base:{eq:2,pre:2.3,ene:0.97,anf:10}
+};
+const $=id=>document.getElementById(id);
+const brl=v=>(v<0?"− ":"")+"R$ "+Math.abs(Math.round(v)).toLocaleString("pt-BR");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---- generic EV silhouettes, front facing right ----
+const BODY={
+ sedan:{d:"M20 110C20 92 30 84 52 80L150 70C190 42 240 30 300 30C352 30 392 42 432 66L480 74C502 78 512 90 512 106L512 118L20 118Z",w:"M170 70C202 48 244 38 296 38C338 38 368 48 396 68Z",p:290,wh:[112,420],r:31,len:532,cy:116},
+ hatch:{d:"M20 112C20 92 30 82 50 78L118 70C150 40 190 28 250 28L328 30C358 32 380 50 398 72L424 78C442 82 450 96 450 110L450 120L20 120Z",w:"M128 70C156 44 194 36 248 36L318 38C342 40 360 52 376 70Z",p:250,wh:[98,372],r:29,len:470,cy:116},
+ suv:{d:"M20 118C20 96 28 84 48 80L110 72C140 38 180 24 240 24L380 24C410 24 432 42 452 70L490 78C508 82 516 96 516 114L516 124L20 124Z",w:"M122 72C148 44 184 34 240 34L372 34C396 34 414 48 432 70Z",p:300,wh:[112,420],r:33,len:536,cy:120}
+};
+let gid=0;
+function car(type,c1,c2,glow){
+  const b=BODY[type],id="cg"+(gid++);
+  const wheel=x=>`<circle cx="${x}" cy="${b.cy}" r="${b.r}" fill="#0b0f16"/><circle cx="${x}" cy="${b.cy}" r="${b.r*.56}" fill="#3d4655"/><circle cx="${x}" cy="${b.cy}" r="${b.r*.56}" fill="none" stroke="#a9b3c1" stroke-width="2.5" stroke-dasharray="4 5"/><circle cx="${x}" cy="${b.cy}" r="5" fill="#d3dae3"/>`;
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>
+  <ellipse cx="${b.len/2}" cy="${b.cy+b.r+2}" rx="${b.len*.47}" ry="9" fill="${glow||'#000'}" opacity="${glow?.4:.25}"/>
+  <path d="${b.d}" fill="url(#${id})"/>
+  <path d="${b.w}" fill="#0d1726"/><path d="${b.w}" fill="#6fd8ff" opacity=".12"/>
+  <path d="M${b.p} 36V70" stroke="${c2}" stroke-width="5"/>
+  <path d="M44 92H${b.len-44}" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
+  <rect x="${b.len-56}" y="84" width="40" height="6" rx="3" fill="#e8fbff"/><rect x="${b.len-56}" y="84" width="40" height="6" rx="3" fill="#2ad4ff" opacity=".6"/>
+  <rect x="22" y="88" width="30" height="6" rx="3" fill="#e3262f"/>
+  ${wheel(b.wh[0])}${wheel(b.wh[1])}`;
+}
+
+// ---- night scene ----
+{
+  let seed=11;const r=()=>(seed=seed*16807%2147483647)/2147483647;
+  let towers="",win="";let x=-30;
+  while(x<1240){const w=40+r()*52;const h=x<600?150+r()*90:200+r()*240;const y=470-h;
+    towers+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${r()>.5?'#0e1a33':'#101f3d'}"/><rect x="${(x+w*.64).toFixed(1)}" y="${y.toFixed(1)}" width="${(w*.36).toFixed(1)}" height="${h.toFixed(1)}" fill="#0a1428"/>`;
+    for(let wy=y+10;wy<460;wy+=13)for(let wx=x+5;wx<x+w*.6-6;wx+=9){if(r()<.36){const warm=r()<.7;win+=`<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="5" height="6" fill="${warm?'#ffd58a':'#9fe8ff'}" ${r()<.05?'class="blink" style="animation-delay:'+(r()*3).toFixed(1)+'s"':''} opacity="${(.45+r()*.5).toFixed(2)}"/>`}}
+    if(h>330)towers+=`<rect x="${(x+w/2-1).toFixed(1)}" y="${(y-26).toFixed(1)}" width="2" height="26" fill="#3a4a66"/><circle cx="${(x+w/2).toFixed(1)}" cy="${(y-28).toFixed(1)}" r="3" fill="#e3262f" class="pulse"/>`;
+    x+=w+5+r()*12;}
+  let stars="";for(let i=0;i<70;i++)stars+=`<circle cx="${(r()*1200).toFixed(0)}" cy="${(r()*260).toFixed(0)}" r="${(r()*1.3+.3).toFixed(1)}" fill="#fff" opacity="${(r()*.6+.2).toFixed(2)}"/>`;
+  let trails="";for(let i=0;i<10;i++){const lane=i%2,y=lane?512:536,d=(2.5+r()*3).toFixed(1),dl=(-r()*6).toFixed(1),w=150+r()*120|0;
+    trails+=`<rect class="${lane?'tL':'tR'}" style="animation-duration:${d}s;animation-delay:${dl}s" x="0" y="${y}" width="${w}" height="3" rx="1.5" fill="url(#${lane?'tr':'tw'})"/>`}
+  let lamps="";for(let lx=40;lx<1200;lx+=170)lamps+=`<path d="M${lx} 560V488q0-8 10-8h16" stroke="#26324a" stroke-width="4" fill="none"/><ellipse cx="${lx+28}" cy="482" rx="10" ry="4" fill="#ffe2a8"/><path d="M${lx+18} 484L${lx-10} 560H${lx+66}L${lx+38} 484Z" fill="#ffe2a8" opacity=".07"/>`;
+  const cX=560;
+  $("scene").innerHTML=`<defs>
+    <linearGradient id="tw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#e8fbff"/></linearGradient>
+    <linearGradient id="tr" x1="0" x2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></linearGradient>
+    <radialGradient id="moon"><stop offset="0" stop-color="#fff6e0"/><stop offset=".5" stop-color="#ffe7b8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe7b8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="cglow"><stop offset="0" stop-color="#2ad4ff" stop-opacity=".55"/><stop offset="1" stop-color="#2ad4ff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a2a"/><stop offset="1" stop-color="#070b13"/></linearGradient>
+  </defs>
+  ${stars}
+  <circle cx="1010" cy="120" r="90" fill="url(#moon)"/><circle cx="1010" cy="120" r="26" fill="#fff3d6"/>
+  <path d="M720 470C800 330 900 270 1010 262s170 90 220 208z" fill="#0b1730"/>
+  ${towers}${win}
+  <rect y="470" width="1200" height="30" fill="#0b1222"/>
+  <rect y="500" width="1200" height="60" fill="url(#road)"/>
+  ${Array.from({length:16},(_,i)=>`<rect x="${i*80+10}" y="523" width="40" height="3" fill="#fff" opacity=".22"/>`).join("")}
+  <g class="drive"><g transform="translate(0 489) scale(.16)">${car("hatch","#c7ccd4","#6b7480")}</g></g>
+  ${trails}${lamps}
+  <rect y="560" width="1200" height="140" fill="#0a101c"/>
+  <path d="M0 560H1200" stroke="#2ad4ff" stroke-opacity=".25"/>
+  ${Array.from({length:9},(_,i)=>`<path d="M${i*150} 700L${i*150+60} 560" stroke="#fff" stroke-opacity=".07" stroke-width="3"/>`).join("")}
+  <ellipse cx="${cX+40}" cy="690" rx="140" ry="22" fill="url(#cglow)"/>
+  <g transform="translate(${cX} 470)">
+    <rect x="0" y="0" width="80" height="214" rx="14" fill="#111a2b" stroke="#2ad4ff" stroke-opacity=".6" stroke-width="2"/>
+    <rect x="12" y="20" width="56" height="70" rx="7" fill="#05080f"/><rect x="18" y="26" width="44" height="34" rx="4" fill="#0f3550"/>
+    <text x="40" y="49" fill="#2ad4ff" font-family="Archivo" font-weight="800" font-size="14" text-anchor="middle">82%</text>
+    <rect x="18" y="68" width="44" height="6" rx="3" fill="#1c2a40"/><rect x="18" y="68" width="36" height="6" rx="3" fill="#2ad4ff"/>
+    <path d="M43 104l-10 18h9l-4 14 13-20h-9z" fill="#fff"/>
+    <rect x="6" y="160" width="68" height="4" rx="2" fill="#2ad4ff" class="pulse"/>
+    <text x="40" y="196" fill="#9fb3c8" font-family="Archivo" font-size="11" text-anchor="middle">MARÉ VOLT</text>
+  </g>
+  <path d="M${cX+78} 600C${cX+120} 668 ${cX+160} 664 ${cX+176} 636" stroke="#0b0f16" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path class="cable" d="M${cX+78} 600C${cX+120} 668 ${cX+160} 664 ${cX+176} 636" stroke="#2ad4ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g transform="translate(${cX+150} 548) scale(.92)">${car("sedan","#f4f6f9","#8792a0","#2ad4ff")}</g>
+  <circle cx="${cX+176}" cy="636" r="16" fill="url(#cglow)" class="pulse"/>`;
+}
+
+$("mercado").innerHTML=CONFIG.mercado.map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+
+// ---- ecosystem wheel ----
+const loop=[["Cliente compra BYD na DVA","Sai com wallbox instalado em casa e créditos de recarga na rede Maré Volt."],["Usa a rede na cidade","Carrega na orla, em shoppings e hotéis. Nas lojas DVA, parte de cada recarga fica com a concessionária."],["A rede cresce","Mais carros na rua pagam novos pontos. Investidores entram com o equipamento e ganham preço de frota BYD."],["Pontos viram vitrine BYD","Cada anfitrião pode ter um BYD em exposição e test-drive no estacionamento."],["Novos clientes para a DVA","Motoristas e anfitriões da rede voltam para a concessionária, e o ciclo recomeça mais forte."]];
+$("loop").innerHTML=loop.map(([t,d],i)=>`<li><span class="n">${i+1}</span><div><b>${t}</b><span>${d}</span></div></li>`).join("");
+{
+  const cx=280,cy=280,R=200;const icons=['<path d="M-22 6v-6l5-9h34l5 9v6zM-22 6h44" stroke="#fff" stroke-width="3" fill="none"/><circle cx="-12" cy="8" r="4" fill="#fff"/><circle cx="12" cy="8" r="4" fill="#fff"/>','<path d="M2-18-10 3h9l-3 15 13-21h-9z" fill="#fff"/>','<path d="M-16 12V-2M-4 12V-10M8 12V-4M20 12V-16" stroke="#fff" stroke-width="5" stroke-linecap="round"/>','<path d="M-18-6h36v18h-36zM-14-6l4-10h20l4 10" stroke="#fff" stroke-width="3" fill="none"/>','<circle cx="-6" cy="-8" r="7" fill="#fff"/><path d="M-20 14c0-10 6-14 14-14s14 4 14 14" fill="#fff"/><path d="M12-2h12M18-8v12" stroke="#fff" stroke-width="3"/>'];
+  let s=`<defs><linearGradient id="ring" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ad4ff"/><stop offset="1" stop-color="#e3262f"/></linearGradient></defs>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)" stroke-width="26"/>
+  <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="url(#ring)" stroke-width="6" stroke-dasharray="14 10"/>
+  <path id="orbit" d="M${cx} ${cy-R}A${R} ${R} 0 1 1 ${cx-.1} ${cy-R}" fill="none"/>
+  <circle r="10" fill="#2ad4ff"><animateMotion dur="8s" repeatCount="indefinite"><mpath href="#orbit"/></animateMotion></circle>
+  <circle cx="${cx}" cy="${cy}" r="118" fill="#05080f"/>
+  <text x="${cx}" y="${cy-14}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="850" font-size="30">Maré Volt</text>
+  <text x="${cx}" y="${cy+18}" text-anchor="middle" fill="#9fb3c8" font-family="Archivo" font-size="17">rede de recarga</text>
+  <rect x="${cx-34}" y="${cy+36}" width="68" height="30" rx="6" fill="#e3262f"/><text x="${cx}" y="${cy+58}" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="900" font-size="19">BYD</text>`;
+  loop.forEach((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/5,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);s+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="40" fill="#0b1630" stroke="#2ad4ff" stroke-width="3"/>${icons[i]}<circle cx="28" cy="-28" r="14" fill="#e3262f"/><text x="28" y="-22" text-anchor="middle" fill="#fff" font-family="Archivo" font-weight="800" font-size="16">${i+1}</text></g>`});
+  $("wheel").innerHTML=s;
+}
+
+// ---- packages ----
+const packs=[["hatch","#dfe6ee","#7d8896","Pacote Cidade","Para compactos como o Dolphin Mini",["Wallbox 7 kW instalado em casa","500 kWh de créditos na rede","Instalação agendada na entrega"],"argumento de fechamento para a DVA"],["hatch","#4b7bd8","#1f3f7a","Pacote Litoral","Para hatches como o Dolphin",["Wallbox instalado","12 meses com 20% off na rede","Prioridade nos pontos rápidos"],"cliente recorrente na rede desde o dia 1"],["sedan","#f4f6f9","#8792a0","Pacote Premium","Para sedãs como o Seal",["Wallbox 11 kW e projeto elétrico","Recarga rápida livre no 1º mês","Concierge de recarga"],"ticket alto e cliente fiel"],["suv","#3a3f48","#14171c","Pacote Frota","Para empresas, hotéis, investidores e motoristas de app",["Carros BYD com preço de frota","Carregador no pátio, aberto ao público","Gestão de energia e relatórios"],"venda em volume para a DVA e receita para a rede"]];
+$("pk").innerHTML=packs.map(([t,c1,c2,n,m,l,g])=>`<div class="pack"><svg viewBox="-10 0 ${BODY[t].len+20} 165" aria-hidden="true">${car(t,c1,c2,"#2ad4ff")}</svg><h3>${n}</h3><span class="model">${m}</span><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul><div class="gain"><b>Ganho:</b> ${g}</div></div>`).join("");
+
+// ---- cost per 1000 km ----
+{
+  const G=CONFIG.gasolina,gas=1000/G.kmPorLitro*G.litro;
+  const rows=CONFIG.modelos.map(m=>({...m,casa:m.kwh*10*CONFIG.energiaCasa,rede:m.kwh*10*CONFIG.energiaRede}));
+  const mx=gas,bar=(lab,v,cls)=>`<div class="mrow"><span>${lab}</span><div class="bar ${cls}" style="width:${(v/mx*100).toFixed(1)}%"></div><b>${brl(v)}</b></div>`;
+  $("models").innerHTML=`<div class="mblock"><h3>Carro a gasolina <small>${G.kmPorLitro} km/l</small></h3>${bar("Posto",gas,"r")}</div>`+rows.map(m=>`<div class="mblock"><h3>${esc(m.n)} <small>autonomia ${esc(m.aut)}</small></h3>${bar("Em casa",m.casa,"")}${bar("Rede Maré Volt",m.rede,"n")}</div>`).join("");
+}
+
+// ---- who earns ----
+const flow=[["Motorista","Paga pela energia e carrega enquanto almoça ou faz compras.","R$ 46"],["Energia","Conta de luz do ponto, medida separadamente.","− R$ 19"],["Anfitrião","Repasse por ceder duas vagas. Nas lojas, é a DVA.","R$ 5"],["Operação","App, cobrança, manutenção e impostos.","R$ 6"],["Investidor","Fica com a margem que paga o equipamento.","R$ 16"]];
+$("flow").innerHTML=flow.map(([a,b,c],i)=>`<div class="row" style="background:var(--bg);${i==4?'border-color:var(--cy);border-width:2px':''}"><b>${a}</b><span style="color:var(--mute);font-size:15px">${b}</span><em>${c}</em></div>`).join("");
+
+const ic={plug:'<path d="M16 6v10M32 6v10M10 16h28v8a14 14 0 0 1-28 0zM24 38v6" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>',bolt:'<path d="M27 4 12 27h11l-3 17 16-24H25z" fill="currentColor"/>',car:'<path d="M6 32v-7l5-10h26l5 10v7zM6 32h36" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/><circle cx="14" cy="34" r="4" fill="currentColor"/><circle cx="34" cy="34" r="4" fill="currentColor"/>',coin:'<circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="3" fill="none"/><path d="M24 14v20M29 18h-7a3 3 0 0 0 0 6h4a3 3 0 0 1 0 6h-8" stroke="currentColor" stroke-width="3" fill="none"/>',cap:'<path d="M4 18 24 8l20 10-20 10zM12 22v10c6 5 18 5 24 0V22" stroke="currentColor" stroke-width="3" fill="none" stroke-linejoin="round"/>',screen:'<rect x="6" y="8" width="36" height="24" rx="3" stroke="currentColor" stroke-width="3" fill="none"/><path d="M18 40h12M24 32v8" stroke="currentColor" stroke-width="3"/>'};
+const frentes=[["car","Venda de carros BYD","Comissão por indicação e pacotes BYD + wallbox vendidos junto com a concessionária."],["bolt","Venda de energia","Margem por kWh em cada recarga da rede, todos os dias."],["plug","Carregadores e instalação","Venda, projeto e obra de wallbox e eletropostos para casas, empresas e condomínios."],["coin","Cotas de investidor","Taxa de estruturação e gestão sobre os pontos financiados por investidores."],["cap","Formação e consultoria","Turmas e mentorias sobre o negócio de eletropostos, com parceiros do mercado."],["screen","Mídia no totem","Tela no carregador vendida para anunciantes locais e para a própria concessionária."]];
+$("frentesGrid").innerHTML=frentes.map(([k,t,d])=>`<div class="card"><svg viewBox="0 0 48 48">${ic[k]}</svg><h3>${t}</h3><p>${d}</p></div>`).join("");
+
+const zones=[["Concessionária DVA",1,"Hub principal",["Recarga rápida para clientes","Test-drive com recarga","Entrega de carros carregados"]],["Av. Atlântica",.9,"Prioridade alta",["Hotéis de frente para o mar","Restaurantes e cafés","Prédios residenciais"]],["Centro e Av. Brasil",.85,"Prioridade alta",["Shoppings e supermercados","Estacionamentos rotativos","Academias"]],["Barra Sul e Norte",.65,"Turismo e lazer",["Bares e restaurantes","Marina e passeios","Pousadas"]],["BR-101 e acessos",.55,"Recarga rápida",["Postos de combustível","Rota Itajaí–Itapema","Frotas e logística"]]];
+$("coast").innerHTML=zones.map(([n,o,p,l])=>`<div class="zone" style="--o:${o}"><span class="pill">${p}</span><h3>${n}</h3><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
+
+const ct=CONFIG.whatsapp?`WhatsApp +${CONFIG.whatsapp}`:"";const contact=[ct,CONFIG.email].filter(Boolean).join(" · ")||"Assistente de IA 24 horas, em português";
+$("contactLine").textContent=contact;$("footContact").textContent=contact;
+
+// ---- calculator ----
+const eqSel=$("eq");eqSel.innerHTML=CONFIG.equipamentos.map((e,i)=>`<option value="${i}">${esc(e.n)} · ${brl(e.inv)}</option>`).join("");
+const ids=["ses","kwh","pre","ene","anf"];
+function setBase(){const b=CONFIG.base,e=CONFIG.equipamentos[b.eq];eqSel.value=b.eq;$("ses").value=e.ses;$("kwh").value=e.kwh;$("pre").value=b.pre;$("ene").value=b.ene;$("anf").value=b.anf}
+function calc(){
+  const e=CONFIG.equipamentos[+eqSel.value];const v=Object.fromEntries(ids.map(k=>[k,+$(k).value]));
+  $("o_ses").textContent=v.ses;$("o_kwh").textContent=v.kwh+" kWh";$("o_pre").textContent=v.pre.toFixed(2).replace(".",",");$("o_ene").textContent=v.ene.toFixed(2).replace(".",",");$("o_anf").textContent=v.anf+"%";
+  const kwhMes=v.ses*v.kwh*30,rec=kwhMes*v.pre,energia=kwhMes*v.ene,anf=rec*v.anf/100,op=rec*.12+(e.pot>30?900:250),lucro=rec-energia-anf-op;
+  const pay=lucro>0?Math.ceil(e.inv/lucro):Infinity;
+  $("nums").innerHTML=[["Receita por mês",brl(rec)],["Lucro do investidor/mês",brl(lucro),1],["Payback",pay<=120?pay+" meses":"acima de 10 anos"],["Anfitrião recebe/mês",brl(anf)]].map(([a,b,big])=>`<div class="num${big?" big":""}" style="${big?'':'background:var(--bg)'}"><span>${a}</span><b>${b}</b></div>`).join("");
+  return {inv:e.inv,lucro,pay};
+}
+const s=$("chart");
+function draw(){
+  const d=calc();const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const m={l:W<520?52:70,r:20,t:30,b:34},N=60;
+  const pts=Array.from({length:N+1},(_,i)=>-d.inv+d.lucro*i);
+  const lo=Math.min(...pts,0),hi=Math.max(...pts,0)+d.inv*.3;
+  const X=i=>m.l+i/N*(W-m.l-m.r),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+  const line=pts.map((v,i)=>`${i?"L":"M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
+  const area=line+`L${X(N)} ${Y(0)}L${X(0)} ${Y(0)}Z`;
+  const step=(hi-lo)/4,mag=10**Math.floor(Math.log10(step)),tick=Math.ceil(step/mag)*mag;
+  let g="";for(let v=Math.ceil(lo/tick)*tick;v<=hi;v+=tick){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${Math.abs(v)>=1e6?(v/1e6).toFixed(1)+" mi":Math.round(v/1000)+" mil"}</text>`}
+  const xt=(W<520?[0,24,48]:[0,12,24,36,48,60]).map(i=>`<text x="${X(i)}" y="${H-10}" text-anchor="${i==60?"end":"middle"}">${i?i+"º mês":"Início"}</text>`).join("");
+  let mark="";if(d.pay<=N){const px=X(d.pay);mark=`<line x1="${px}" x2="${px}" y1="${m.t}" y2="${Y(0)}" stroke="var(--red)" stroke-dasharray="4 4" stroke-width="2"/><circle cx="${px}" cy="${Y(0)}" r="7" fill="var(--red)"/><text x="${Math.max(m.l+4,Math.min(px+10,W-160))}" y="${m.t+14}" style="fill:var(--ink);font-weight:700">Se paga no ${d.pay}º mês</text>`}
+  s.innerHTML=`<defs><clipPath id="up"><rect x="0" y="0" width="${W}" height="${Y(0)}"/></clipPath><clipPath id="dn"><rect x="0" y="${Y(0)}" width="${W}" height="${H}"/></clipPath></defs>${g}
+  <path d="${area}" fill="var(--cy)" opacity=".22" clip-path="url(#up)"/><path d="${area}" fill="var(--red)" opacity=".14" clip-path="url(#dn)"/>
+  <line x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)" stroke-width="1.5"/>
+  <path d="${line}" fill="none" stroke="var(--cy)" stroke-width="3.5"/>${mark}${xt}
+  <text x="${W-m.r}" y="${Y(pts[N])-10}" text-anchor="end" style="fill:var(--cy);font-weight:700">${brl(pts[N])} em 5 anos</text>`;
+}
+eqSel.addEventListener("change",()=>{const e=CONFIG.equipamentos[+eqSel.value];$("ses").value=e.ses;$("kwh").value=e.kwh;draw()});
+ids.forEach(k=>$(k).addEventListener("input",draw));
+$("reset").addEventListener("click",()=>{setBase();draw()});
+setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
+
+// ---- AI assistant (ElevenLabs widget) ----
+$("openAI").addEventListener("click",()=>{const w=document.querySelector("elevenlabs-convai");const b=w&&w.shadowRoot&&w.shadowRoot.querySelector("button");if(b){b.click();}else{$("ok").hidden=false;$("ok").textContent="A assistente aparece no canto da tela assim que a página termina de carregar. Se não aparecer, use Agendar consultoria.";}});
+
+// ---- lead form ----
+$("lead").addEventListener("submit",ev=>{
+  ev.preventDefault();const nome=$("f_nome").value.trim();const ok=$("ok");ok.hidden=false;
+  if(!nome){ok.textContent="Escreva seu nome para continuarmos.";$("f_nome").focus();return}
+  const txt=`Olá! Sou ${nome} (${$("f_perfil").value}). ${$("f_tel").value?"WhatsApp: "+$("f_tel").value+". ":""}${$("f_msg").value}`.trim();
+  const url=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
+  ok.innerHTML=`Mensagem pronta. <a href="${esc(url)}" target="_blank" rel="noopener" style="font-weight:700;color:#2ad4ff">Toque aqui para abrir o WhatsApp</a> e enviar.`;
+});
+}
+</script>
+<elevenlabs-convai agent-id="agent_4001m8qqb83hfb1tm8h1xcpax6nn"></elevenlabs-convai>
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed@0.25.2" async></script>
+</body></html>
