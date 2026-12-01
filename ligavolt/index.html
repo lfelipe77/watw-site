@@ -351,7 +351,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 
 <nav><div class="wrap">
   <a class="logo" href="#topo"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt <span class="x">×</span> <span class="byd">BYD</span></a>
-  <div class="links"><a href="#investimento">Investidor</a><a href="#localizacao">Localização</a><a href="#anfitrioes">Anfitriões</a><a href="#pacotes">Pacotes BYD</a><a href="#app">App</a><a href="#eletrico">Elétrico</a></div>
+  <div class="links"><a href="#calculadora">Investidor</a><a href="#localizacao">Localização</a><a href="#anfitrioes">Anfitriões</a><a href="#pacotes">Pacotes BYD</a><a href="#app">App</a><a href="#eletrico">Elétrico</a></div>
   <button class="navbot" id="voltBot" type="button" aria-label="Verifique sua elegibilidade com o Volt, assistente de IA"><span class="nbav"><svg viewBox="18 0 84 142" aria-hidden="true"><g class="bob"><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg></span><span class="nbt" id="vs1">Fale comigo!</span><span class="nbtip" role="tooltip"><b>Consultoria personalizada, grátis</b>Faça uma consultoria comigo. Em 2 minutos eu te ajudo a descobrir qual negócio de recarga é melhor para você: carro, casa ou condomínio, ceder espaço, investir ou ser parceiro.<span class="go">Toque para começar →</span></span></button>
 </div></nav>
 
@@ -370,21 +370,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   <p class="note" style="margin-top:22px">Dados públicos de 2026 (ABVE, IEA, operadoras e Celesc), arredondados.</p>
 </div></section>
 
-<section class="band" id="investimento"><div class="wrap">
-  <h2>Quanto custa e quanto rende</h2>
-  <p class="lead">Resumo em 10 segundos. Carregador rápido de 60 kW, recarga média de 20 kWh a R$ 2,30.</p>
-  <h3 class="ivh">1 · Quanto custa</h3>
-  <div class="ivrow" id="ivCost"></div>
-  <p class="note" id="ivCostNote"></p>
-  <h3 class="ivh">2 · Quanto rende por carregador</h3>
-  <div class="ivrow" id="ivGain"></div>
-  <p class="note">Com 2 ou 3 carregadores, multiplique o lucro por 2 ou 3. O prazo de retorno é o mesmo.</p>
-  <h3 class="ivh">3 · Quem ganha o quê</h3>
-  <div class="ivrow ivwho" id="ivWho"></div>
-  <p class="note">Estimativas com dados de mercado de 2026, não são garantia de retorno. Use o simulador abaixo para testar outros cenários.</p>
-</div></section>
-
-<section class="band" style="background:var(--card)" id="calculadora"><div class="wrap">
+<section class="band" style="background:var(--card)" id="calculadora"><span id="investimento"></span><div class="wrap">
   <h2>Simule o retorno do seu eletroposto</h2>
   <p class="lead">Escolha o tamanho do investimento e mova os controles. O gráfico mostra o caixa acumulado do investidor mês a mês, até o ponto em que tudo se paga. Investidores da rede têm preço de frota BYD na DVA.</p>
   <div class="tiers" id="tiers" role="radiogroup" aria-label="Plano do investidor"></div>
@@ -405,6 +391,10 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     </div>
   </div>
   <p class="note" style="margin-top:14px">Projeção estimada para conversa inicial, não é promessa nem garantia de rentabilidade. Inclui manutenção, plataforma e impostos simplificados (cerca de 12% da receita). Um ponto DC empata a partir de cerca de 30 kWh por dia.</p>
+  <p class="note" id="ivCostNote"></p>
+  <p class="note" id="ivScen" style="margin-top:4px"></p>
+  <h3 class="ivh" style="margin-top:34px">Quem ganha o quê</h3>
+  <div class="ivrow ivwho" id="ivWho"></div>
 </div></section>
 
 <section class="band" id="frentes"><div class="wrap">
@@ -893,10 +883,8 @@ setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
   const mil=v=>"R$ "+Math.round(v/1000).toLocaleString("pt-BR")+" mil";
   const lucroDe=(ses,eq)=>{const k=ses*eq.kwh*30,rec=k*b.pre;return rec-k*b.ene-rec*b.anf/100-(rec*.12+(eq.pot>30?900:250))};
   const card=(k,v,sub,hot)=>`<div class="iv${hot?" hot":""}"><span class="k">${k}</span><b class="v">${v}</b><span class="s">${sub}</span></div>`;
-  $("ivCost").innerHTML=[1,2,3].map(n=>card(n+(n>1?" carregadores rápidos":" carregador rápido"),mil(e.inv*n),"investimento estimado",n===1)).join("");
   $("ivCostNote").textContent="Opção de entrada: carregador AC de 22 kW (mais lento), a partir de "+mil(ac.inv)+" por ponto.";
-  $("ivGain").innerHTML=[2,5,10].map(d=>{const l=lucroDe(d,e),pay=l>0?Math.ceil(e.inv/l):0;
-    return card(d+" recargas por dia",l<300?"empata":brl(l)+"/mês",l<300?"cobre os custos, ainda sem lucro":"se paga em "+(pay>=24?(pay/12).toFixed(1).replace(".",",")+" anos":pay+" meses"),d===10)}).join("");
+  $("ivScen").textContent="Cenário base por carregador DC 60 kW: "+[2,5,8,10].map(d=>{const l=lucroDe(d,e),pay=l>0?Math.ceil(e.inv/l):0;return d+" recargas/dia "+(l<300?"só empata":brl(l)+"/mês, retorno em "+(pay/12).toFixed(1).replace(".",",")+" anos")}).join(" · ")+".";
   $("ivWho").innerHTML=[["Investidor","Maior fatia","é dono do carregador e fica com o lucro",1],["Anfitrião","~"+b.anf+"% da receita","cede a vaga, não investe nada"],["Operação LigaVolt","~12% da receita","opera a rede e ganha comissão na venda e instalação"],["DVA BYD","Mais carros vendidos","o ponto vira vitrine e test-drive"]].map(([k,v,sub,h])=>card(k,v,sub,h)).join("");
 })();
 
