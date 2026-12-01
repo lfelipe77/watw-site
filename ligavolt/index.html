@@ -615,7 +615,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     <label class="full">Eu sou
       <select id="f_perfil"><option>Quero comprar um BYD com carregador</option><option>Dono de estabelecimento (quero um eletroposto)</option><option>Investidor</option><option>Condomínio</option><option>Concessionária ou montadora</option></select></label>
     <label class="full">Mensagem<textarea id="f_msg" placeholder="Endereço, número de vagas, modelo de interesse..."></textarea></label>
-    <button class="btn red" type="submit" style="justify-self:start">Enviar pelo WhatsApp</button>
+    <button class="btn red" type="submit" style="justify-self:start">Quero ser contatado</button>
     <div class="ok" id="ok" hidden></div>
   </form>
 </div></section>
@@ -937,11 +937,15 @@ $("appAI").addEventListener("click",()=>startVolt(false));
 
 // ---- lead form ----
 $("lead").addEventListener("submit",ev=>{
-  ev.preventDefault();const nome=$("f_nome").value.trim();const ok=$("ok");ok.hidden=false;
+  ev.preventDefault();const nome=$("f_nome").value.trim(),tel=$("f_tel").value.trim();const ok=$("ok");ok.hidden=false;
   if(!nome){ok.textContent="Escreva seu nome para continuarmos.";$("f_nome").focus();return}
-  const txt=`Olá! Sou ${nome} (${$("f_perfil").value}). ${$("f_tel").value?"WhatsApp: "+$("f_tel").value+". ":""}${$("f_msg").value}`.trim();
-  const url=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
-  ok.innerHTML=`Mensagem pronta. <a href="${esc(url)}" target="_blank" rel="noopener" style="font-weight:700;color:#2ad4ff">Toque aqui para abrir o WhatsApp</a> e enviar.`;
+  if(!tel){ok.textContent="Deixe seu WhatsApp para o Felipe te retornar.";$("f_tel").focus();return}
+  const txt=`Olá! Sou ${nome} (${$("f_perfil").value}). WhatsApp: ${tel}. ${$("f_msg").value}`.trim();
+  const wa=`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(txt)}`;
+  const fallback=()=>{ok.innerHTML=`Não consegui enviar daqui. <a href="${esc(wa)}" target="_blank" rel="noopener" style="font-weight:700;color:#2ad4ff">Toque aqui para mandar pelo WhatsApp</a>.`};
+  ok.textContent="Enviando…";
+  fetch("/api/lead",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({nome,escritorio:$("f_perfil").value,whatsapp:tel,tipo:"LigaVolt",obs:$("f_msg").value,pagina:"LigaVolt",url:location.href,ref:window.ligaSeg||""})})
+   .then(r=>r.json()).then(j=>{if(j&&j.ok){ok.textContent="Recebido! O Felipe te chama no WhatsApp em até 1 dia útil.";$("lead").reset()}else fallback()}).catch(fallback);
 });
 }
 </script>
