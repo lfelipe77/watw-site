@@ -42,7 +42,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .hero{position:relative;background:linear-gradient(#05080f,#0b1630 55%,#12213f);color:#fff;overflow:hidden;min-height:min(calc(100svh - 66px),860px)}
 .hero .scene{position:absolute;inset:0}
 .hero .scene svg{width:100%;height:100%;display:block}
-.hero .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,15,.92),rgba(5,8,15,.55) 45%,rgba(5,8,15,0) 70%);pointer-events:none}
+.hero .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,15,.9),rgba(5,8,15,.5) 33%,rgba(5,8,15,0) 48%);pointer-events:none}
 @media(max-width:860px){.hero .scene::after{display:none}}
 .hero .txt{position:relative;z-index:2;max-width:600px;margin-left:max(0px,calc((100% - 1240px)/2))}
 .tag{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 14px;font-size:14px;margin-bottom:20px}
@@ -140,6 +140,22 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 .botfig{background:none;border:0;padding:0;cursor:pointer;width:88px}
 .botfig svg{width:100%;height:auto;display:block}
 @media(min-width:1100px){.askbot{position:absolute;right:max(5vw,16px);top:clamp(24px,5vh,64px);width:380px;margin:0}}
+@keyframes bub{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.bubble{animation:bub 1.8s ease-in-out infinite}
+[hidden]{display:none!important}
+#voltBot:focus{outline:none}
+#voltBot:focus-visible .bubble rect{stroke:#2ad4ff;stroke-width:3}
+.vpanel{position:fixed;z-index:20;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 32px));background:#0a1120;color:#fff;border:1px solid rgba(42,212,255,.45);border-radius:20px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.vpanel .top{display:flex;align-items:center;gap:10px}
+.vpanel .top svg{width:42px;height:auto}
+.vpanel .st{font-size:13.5px;color:#9fdcf3}
+.vlog{max-height:180px;overflow:auto;display:grid;gap:8px;margin:12px 0;font-size:14.5px}
+.vlog div{padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07)}
+.vlog .u{background:rgba(42,212,255,.16);justify-self:end}
+.vrow{display:flex;gap:8px;flex-wrap:wrap}
+.vrow .btn{min-height:40px;padding:0 16px;font-size:14.5px}
+.vtxt{display:flex;gap:8px;margin-top:10px}
+.vtxt input{flex:1;font:16px Archivo,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff}
 @keyframes bob{50%{transform:translateY(-5px)}}
 @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
 @keyframes eye{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
@@ -149,7 +165,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 @media(max-width:1020px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}.coast{grid-template-columns:repeat(2,minmax(0,1fr))}.zone{border-bottom:1px solid var(--line)}.calc{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.hero{min-height:0;padding-bottom:0}.hero .scene{position:relative;height:400px;margin:24px calc(-1*max(5vw,16px)) 0}.split,footer .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.grid3{grid-template-columns:minmax(0,1fr)}.links{display:none}.row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1;order:3}form{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.pk,.coast,.steps{grid-template-columns:minmax(0,1fr)}.stats{gap:22px 16px}.hero .scene{height:330px}.mrow{grid-template-columns:96px minmax(0,1fr) 66px}}
-@media(prefers-reduced-motion:reduce){.tR,.tL,.cable,.blink,.pulse,.drive,.bob,.wave,.eyes{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.tR,.tL,.cable,.blink,.pulse,.drive,.bob,.wave,.eyes,.bubble{animation:none!important}}
 </style>
 </head><body>
 
@@ -166,7 +182,6 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     <p class="lead">Maré Volt é a rede de recarga que nasce junto com a concessionária BYD: wallbox na garagem de quem compra, eletropostos rápidos na orla e uma rede que cresce a cada carro vendido.</p>
     <div class="ctas"><a class="btn" href="#ecossistema">Ver como funciona</a><a class="btn ghost" href="#calculadora">Simular investimento</a></div>
   </div>
-  <div class="askbot"><button class="botfig" type="button" id="botBtn" aria-label="Falar com o Volt, assistente de IA"><svg viewBox="0 0 120 150"><g class="bob"><ellipse cx="60" cy="146" rx="26" ry="4" fill="#000" opacity=".3"/><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg></button><div><b>Oi, eu sou o Volt!</b><p>5 perguntas rápidas e eu te mostro o caminho: carro, casa, local, investimento ou parceria.</p><button class="btn red" type="button" id="botTalk">Fale conosco agora</button></div></div>
   <div class="scene" aria-label="Orla de Balneário Camboriú à noite com um sedã elétrico carregando num eletroposto"><svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"></svg></div>
 </header>
 
@@ -262,8 +277,8 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   <div>
     <span class="tag"><i></i>Consultoria Electrocharge</span>
     <h2>Fale conosco</h2>
-    <p class="lead">Converse agora com a nossa assistente de IA, por voz ou texto, ou agende 20 minutos com o Felipe para avaliar o seu ponto, o seu investimento ou o seu BYD com carregador.</p>
-    <div class="ctas"><button class="btn" type="button" id="openAI">Falar com a assistente de IA</button><a class="btn ghost" href="https://weautomatetheworld.com/agendar" target="_blank" rel="noopener">Agendar consultoria</a></div>
+    <p class="lead">Converse agora com o Volt, nosso robozinho de IA, por voz ou texto (ou toque nele lá no topo), ou agende 20 minutos com o Felipe para avaliar o seu ponto, o seu investimento ou o seu BYD com carregador.</p>
+    <div class="ctas"><button class="btn" type="button" id="openAI">Falar com o Volt</button><a class="btn ghost" href="https://weautomatetheworld.com/agendar" target="_blank" rel="noopener">Agendar consultoria</a></div>
     <p class="note" id="contactLine" style="margin-top:16px"></p>
   </div>
   <form id="lead" novalidate>
@@ -287,6 +302,12 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   </div>
 </div></section>
 
+<div class="vpanel" id="vpanel" hidden role="dialog" aria-label="Conversa com o Volt">
+  <div class="top"><svg viewBox="0 0 120 150" aria-hidden="true"><g class="bob"><ellipse cx="60" cy="146" rx="26" ry="4" fill="#000" opacity=".3"/><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg><div><b>Volt · Consultoria Electrocharge</b><div class="st" id="vst">Conectando…</div></div></div>
+  <div class="vlog" id="vlog" aria-live="polite"></div>
+  <form class="vtxt" id="vtxt" hidden><input id="vin" placeholder="Escreva sua resposta" autocomplete="off"><button class="btn" type="submit">Enviar</button></form>
+  <div class="vrow" style="margin-top:10px"><button class="btn red" type="button" id="vend">Encerrar</button><button class="btn ghost" type="button" id="vtextBtn" hidden>Conversar por texto</button><a class="btn ghost" href="https://weautomatetheworld.com/agendar" target="_blank" rel="noopener">Agendar</a></div>
+</div>
 <footer class="band dark" style="padding-block:44px"><div class="wrap">
   <div><a class="logo" href="#topo">Maré Volt <span class="x">×</span> <span class="byd">BYD</span></a><p style="margin-top:12px;color:#a7b6c8">Rede de recarga para veículos elétricos. Balneário Camboriú, SC.</p><p style="color:#a7b6c8">Proposta de parceria comercial com a concessionária DVA BYD. BYD é marca registrada da BYD Company Ltd.; seu uso nesta página depende de aprovação da concessionária e da marca.</p></div>
   <div><p><b>Consultoria Electrocharge</b></p><p id="footContact" style="color:#a7b6c8"></p><p style="color:#a7b6c8">Números desta página são estimativas para discussão.</p></div>
@@ -378,7 +399,7 @@ function car(type,c1,c2,glow){
   <path class="cable" d="M${cX+78} 600C${cX+100} 668 ${cX+135} 664 ${cX+152} 632" stroke="#2ad4ff" stroke-width="3" fill="none" stroke-linecap="round"/>
   <g transform="translate(${cX+130} 560) scale(.8)">${car("sedan","#f4f6f9","#8792a0","#2ad4ff")}</g>
   <circle cx="${cX+152}" cy="632" r="16" fill="url(#cglow)" class="pulse"/>
-  <g transform="translate(${cX-6} 372) scale(.78)"><g class="bob"><ellipse cx="60" cy="146" rx="26" ry="4" fill="#000" opacity=".3"/><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></g>`;
+  <g id="voltBot" role="button" tabindex="0" aria-label="Falar com o Volt, assistente de IA" style="cursor:pointer"><ellipse cx="${cX-80}" cy="688" rx="70" ry="12" fill="url(#cglow)" class="pulse"/><g transform="translate(${cX-140} 540)"><g class="bob"><ellipse cx="60" cy="146" rx="26" ry="4" fill="#000" opacity=".3"/><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></g><g class="bubble"><rect x="${cX-188}" y="482" width="186" height="44" rx="22" fill="#e3262f"/><path d="M${cX-96} 524l10 14 6-14z" fill="#e3262f"/><text id="voltSay" x="${cX-95}" y="511" fill="#fff" font-family="Archivo" font-weight="800" font-size="19" text-anchor="middle">Fale comigo!</text></g></g>`;
   const fit=()=>$("scene").setAttribute("preserveAspectRatio",innerWidth<861?"xMaxYMax slice":"xMidYMax slice");fit();addEventListener("resize",fit);
 }
 
@@ -464,9 +485,33 @@ ids.forEach(k=>$(k).addEventListener("input",draw));
 $("reset").addEventListener("click",()=>{setBase();draw()});
 setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
 
-// ---- AI assistant (ElevenLabs widget) ----
-const openBot=()=>{const w=document.querySelector("elevenlabs-convai");const b=w&&w.shadowRoot&&w.shadowRoot.querySelector("button");if(b){b.click();}else{$("ok").hidden=false;$("ok").textContent="A assistente aparece no canto da tela assim que a página termina de carregar. Se não aparecer, use Agendar consultoria.";$("contato").scrollIntoView();}};
-["openAI","botBtn","botTalk"].forEach(id=>$(id).addEventListener("click",openBot));
+// ---- Volt: conversa por voz/texto com o agente ElevenLabs (SDK do próprio site) ----
+const AGENT="agent_4001m8qqb83hfb1tm8h1xcpax6nn",SDK="/talk-ai-assets/elevenlabs-client.iife.js?v=1";
+let conv=null,sdkP=null,textMode=false;
+const say=t=>{const el=document.getElementById("voltSay");if(el)el.textContent=t};
+const st=t=>{$("vst").textContent=t};
+const log=(t,u)=>{const d=document.createElement("div");if(u)d.className="u";d.textContent=t;$("vlog").appendChild(d);$("vlog").scrollTop=1e6};
+const loadSdk=()=>window.ElevenLabsClient?Promise.resolve():(sdkP||(sdkP=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=SDK;sc.onload=res;sc.onerror=()=>{sdkP=null;rej(new Error("sdk"))};document.head.appendChild(sc)})));
+function startVolt(text){
+  if(conv)return;textMode=!!text;$("vpanel").hidden=false;$("vlog").innerHTML="";$("vtxt").hidden=!textMode;$("vtextBtn").hidden=true;st("Conectando…");say("Conectando…");
+  loadSdk().then(()=>ElevenLabsClient.Conversation.startSession({agentId:AGENT,connectionType:textMode?"websocket":"webrtc",overrides:{conversation:{textOnly:textMode}},
+    onConnect:()=>{st(textMode?"Conversa por texto":"Ouvindo… pode falar");say("Estou ouvindo!")},
+    onDisconnect:()=>{conv=null;st("Conversa encerrada");say("Fale comigo!")},
+    onModeChange:o=>{if(!conv)return;const sp=o.mode==="speaking";st(sp?"Volt falando…":(textMode?"Sua vez":"Ouvindo… pode falar"));say(sp?"Falando…":"Estou ouvindo!")},
+    onMessage:m=>{const t=String(m.message||"").trim();if(t)log(t,m.source==="user"||m.role==="user")},
+    onError:e=>{if(window.console)console.warn("volt",e)}}))
+  .then(c=>{conv=c})
+  .catch(err=>{conv=null;say("Fale comigo!");const denied=/permission|denied|NotAllowed|microphone/i.test(String(err&&(err.message||err.name||err)));
+    if(denied){st("Sem acesso ao microfone");log("Não consegui usar o microfone. Quer conversar por texto?");$("vtextBtn").hidden=false}
+    else{st("Não foi possível conectar aqui");log("A conversa com o Volt funciona no site publicado. Você também pode agendar direto com o Felipe.")}});
+}
+$("vend").addEventListener("click",()=>{if(conv){try{conv.endSession()}catch(e){}}conv=null;$("vpanel").hidden=true;say("Fale comigo!")});
+$("vtextBtn").addEventListener("click",()=>startVolt(true));
+$("vtxt").addEventListener("submit",e=>{e.preventDefault();const v=$("vin").value.trim();if(!v||!conv)return;try{conv.sendUserMessage(v)}catch(x){}log(v,1);$("vin").value=""});
+const bot=document.getElementById("voltBot");
+bot.addEventListener("click",()=>startVolt(false));
+bot.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();startVolt(false)}});
+$("openAI").addEventListener("click",()=>startVolt(false));
 
 // ---- lead form ----
 $("lead").addEventListener("submit",ev=>{
@@ -478,6 +523,4 @@ $("lead").addEventListener("submit",ev=>{
 });
 }
 </script>
-<elevenlabs-convai agent-id="agent_4001m8qqb83hfb1tm8h1xcpax6nn"></elevenlabs-convai>
-<script src="https://unpkg.com/@elevenlabs/convai-widget-embed@0.25.2" async></script>
 </body></html>
