@@ -17,7 +17,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
 a{color:inherit}
 h1,h2,h3{font-stretch:120%;font-weight:850;letter-spacing:-.02em;line-height:1.04;margin:0}
-h1{font-size:clamp(38px,5.4vw,74px);font-weight:900}
+h1{font-size:clamp(36px,4.4vw,64px);font-weight:900}
 h2{font-size:clamp(30px,4vw,52px);margin-bottom:14px}
 h3{font-size:20px;margin-bottom:6px}
 p{margin:0 0 12px}
@@ -44,7 +44,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .hero .scene svg{width:100%;height:100%;display:block}
 .hero .scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,8,15,.92),rgba(5,8,15,.55) 45%,rgba(5,8,15,0) 70%);pointer-events:none}
 @media(max-width:860px){.hero .scene::after{display:none}}
-.hero .txt{position:relative;z-index:2;max-width:640px;margin-left:max(0px,calc((100% - 1240px)/2))}
+.hero .txt{position:relative;z-index:2;max-width:600px;margin-left:max(0px,calc((100% - 1240px)/2))}
 .tag{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);border-radius:999px;padding:6px 14px;font-size:14px;margin-bottom:20px}
 .tag i{width:8px;height:8px;border-radius:50%;background:#2ad4ff;box-shadow:0 0 10px #2ad4ff}
 .hero .lead{color:#c4d1e0;margin-top:18px}
@@ -132,11 +132,24 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 .blink{animation:blink 3s ease-in-out infinite}
 .pulse{animation:pulse 2.2s ease-in-out infinite}
 .drive{animation:drive 11s linear infinite}
-@media(min-width:861px){.hero .txt{padding-top:clamp(40px,7vh,96px)}}
+@media(min-width:861px){.hero .txt{padding-top:clamp(28px,5vh,72px)}.hero .scene{top:auto;height:60%;-webkit-mask-image:linear-gradient(transparent,#000 30%);mask-image:linear-gradient(transparent,#000 30%)}}
+.askbot{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;padding:16px;border-radius:20px;background:rgba(10,17,32,.8);border:1px solid rgba(42,212,255,.35);backdrop-filter:blur(8px);color:#fff;margin-top:26px;max-width:420px;position:relative;z-index:3}
+.askbot b{font-stretch:115%;font-size:18px}
+.askbot p{font-size:14.5px;color:#c4d1e0;margin:4px 0 10px}
+.askbot .btn{min-height:44px;padding:0 18px}
+.botfig{background:none;border:0;padding:0;cursor:pointer;width:88px}
+.botfig svg{width:100%;height:auto;display:block}
+@media(min-width:1100px){.askbot{position:absolute;right:max(5vw,16px);top:clamp(24px,5vh,64px);width:380px;margin:0}}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
+@keyframes eye{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.bob{animation:bob 2.6s ease-in-out infinite}
+.wave{transform-box:view-box;transform-origin:92px 84px;animation:wave 1.4s ease-in-out infinite}
+.eyes{transform-box:view-box;transform-origin:60px 46px;animation:eye 4s infinite}
 @media(max-width:1020px){.pk{grid-template-columns:repeat(2,minmax(0,1fr))}.coast{grid-template-columns:repeat(2,minmax(0,1fr))}.zone{border-bottom:1px solid var(--line)}.calc{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:860px){.hero{min-height:0;padding-bottom:0}.hero .scene{position:relative;height:400px;margin:24px calc(-1*max(5vw,16px)) 0}.split,footer .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.grid3{grid-template-columns:minmax(0,1fr)}.links{display:none}.row{grid-template-columns:minmax(0,1fr) auto}.row span{grid-column:1/-1;order:3}form{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.pk,.coast,.steps{grid-template-columns:minmax(0,1fr)}.stats{gap:22px 16px}.hero .scene{height:330px}.mrow{grid-template-columns:96px minmax(0,1fr) 66px}}
-@media(prefers-reduced-motion:reduce){.tR,.tL,.cable,.blink,.pulse,.drive{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.tR,.tL,.cable,.blink,.pulse,.drive,.bob,.wave,.eyes{animation:none!important}}
 </style>
 </head><body>
 
@@ -153,6 +166,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     <p class="lead">Maré Volt é a rede de recarga que nasce junto com a concessionária BYD: wallbox na garagem de quem compra, eletropostos rápidos na orla e uma rede que cresce a cada carro vendido.</p>
     <div class="ctas"><a class="btn" href="#ecossistema">Ver como funciona</a><a class="btn ghost" href="#calculadora">Simular investimento</a></div>
   </div>
+  <div class="askbot"><button class="botfig" type="button" id="botBtn" aria-label="Falar com o Volt, assistente de IA"><svg viewBox="0 0 120 150"><g class="bob"><ellipse cx="60" cy="146" rx="26" ry="4" fill="#000" opacity=".3"/><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></svg></button><div><b>Oi, eu sou o Volt!</b><p>5 perguntas rápidas e eu te mostro o caminho: carro, casa, local, investimento ou parceria.</p><button class="btn red" type="button" id="botTalk">Fale conosco agora</button></div></div>
   <div class="scene" aria-label="Orla de Balneário Camboriú à noite com um sedã elétrico carregando num eletroposto"><svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"></svg></div>
 </header>
 
@@ -330,7 +344,7 @@ function car(type,c1,c2,glow){
   let trails="";for(let i=0;i<10;i++){const lane=i%2,y=lane?512:536,d=(2.5+r()*3).toFixed(1),dl=(-r()*6).toFixed(1),w=150+r()*120|0;
     trails+=`<rect class="${lane?'tL':'tR'}" style="animation-duration:${d}s;animation-delay:${dl}s" x="0" y="${y}" width="${w}" height="3" rx="1.5" fill="url(#${lane?'tr':'tw'})"/>`}
   let lamps="";for(let lx=40;lx<1200;lx+=170)lamps+=`<path d="M${lx} 560V488q0-8 10-8h16" stroke="#26324a" stroke-width="4" fill="none"/><ellipse cx="${lx+28}" cy="482" rx="10" ry="4" fill="#ffe2a8"/><path d="M${lx+18} 484L${lx-10} 560H${lx+66}L${lx+38} 484Z" fill="#ffe2a8" opacity=".07"/>`;
-  const cX=560;
+  const cX=680;
   $("scene").innerHTML=`<defs>
     <linearGradient id="tw" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#e8fbff"/></linearGradient>
     <linearGradient id="tr" x1="0" x2="1"><stop offset="0" stop-color="#ff3b3b"/><stop offset="1" stop-color="#ff3b3b" stop-opacity="0"/></linearGradient>
@@ -339,7 +353,7 @@ function car(type,c1,c2,glow){
     <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121a2a"/><stop offset="1" stop-color="#070b13"/></linearGradient>
   </defs>
   ${stars}
-  <circle cx="1010" cy="120" r="90" fill="url(#moon)"/><circle cx="1010" cy="120" r="26" fill="#fff3d6"/>
+  <circle cx="760" cy="150" r="90" fill="url(#moon)"/><circle cx="760" cy="150" r="26" fill="#fff3d6"/>
   <path d="M720 470C800 330 900 270 1010 262s170 90 220 208z" fill="#0b1730"/>
   ${towers}${win}
   <rect y="470" width="1200" height="30" fill="#0b1222"/>
@@ -360,10 +374,12 @@ function car(type,c1,c2,glow){
     <rect x="6" y="160" width="68" height="4" rx="2" fill="#2ad4ff" class="pulse"/>
     <text x="40" y="196" fill="#9fb3c8" font-family="Archivo" font-size="11" text-anchor="middle">MARÉ VOLT</text>
   </g>
-  <path d="M${cX+78} 600C${cX+120} 668 ${cX+160} 664 ${cX+176} 636" stroke="#0b0f16" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <path class="cable" d="M${cX+78} 600C${cX+120} 668 ${cX+160} 664 ${cX+176} 636" stroke="#2ad4ff" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <g transform="translate(${cX+150} 548) scale(.92)">${car("sedan","#f4f6f9","#8792a0","#2ad4ff")}</g>
-  <circle cx="${cX+176}" cy="636" r="16" fill="url(#cglow)" class="pulse"/>`;
+  <path d="M${cX+78} 600C${cX+100} 668 ${cX+135} 664 ${cX+152} 632" stroke="#0b0f16" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <path class="cable" d="M${cX+78} 600C${cX+100} 668 ${cX+135} 664 ${cX+152} 632" stroke="#2ad4ff" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g transform="translate(${cX+130} 560) scale(.8)">${car("sedan","#f4f6f9","#8792a0","#2ad4ff")}</g>
+  <circle cx="${cX+152}" cy="632" r="16" fill="url(#cglow)" class="pulse"/>
+  <g transform="translate(${cX-6} 372) scale(.78)"><g class="bob"><ellipse cx="60" cy="146" rx="26" ry="4" fill="#000" opacity=".3"/><line x1="60" y1="10" x2="60" y2="26" stroke="#9fb3c8" stroke-width="3"/><circle cx="60" cy="9" r="6" fill="#2ad4ff" class="pulse"/><rect x="22" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="90" y="40" width="8" height="16" rx="4" fill="#e3262f"/><rect x="28" y="24" width="64" height="48" rx="18" fill="#f4f7fb"/><rect x="36" y="34" width="48" height="26" rx="12" fill="#0b1630"/><g class="eyes"><rect x="46" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/><rect x="66" y="41" width="8" height="11" rx="4" fill="#2ad4ff"/></g><path d="M53 55q7 4 14 0" stroke="#2ad4ff" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="22" y="80" width="12" height="30" rx="6" fill="#dfe6ee"/><g class="wave"><rect x="86" y="50" width="12" height="34" rx="6" fill="#dfe6ee"/><circle cx="92" cy="48" r="7" fill="#f4f7fb"/></g><rect x="36" y="76" width="48" height="44" rx="14" fill="#f4f7fb"/><rect x="36" y="100" width="48" height="20" rx="10" fill="#dfe6ee"/><path d="M63 83l-9 15h7l-3 11 10-16h-7z" fill="#e3262f"/><rect x="44" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><rect x="64" y="118" width="12" height="20" rx="5" fill="#c9d1db"/><ellipse cx="50" cy="139" rx="9" ry="5" fill="#9aa5b4"/><ellipse cx="70" cy="139" rx="9" ry="5" fill="#9aa5b4"/></g></g>`;
+  const fit=()=>$("scene").setAttribute("preserveAspectRatio",innerWidth<861?"xMaxYMax slice":"xMidYMax slice");fit();addEventListener("resize",fit);
 }
 
 $("mercado").innerHTML=CONFIG.mercado.map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
@@ -449,7 +465,8 @@ $("reset").addEventListener("click",()=>{setBase();draw()});
 setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
 
 // ---- AI assistant (ElevenLabs widget) ----
-$("openAI").addEventListener("click",()=>{const w=document.querySelector("elevenlabs-convai");const b=w&&w.shadowRoot&&w.shadowRoot.querySelector("button");if(b){b.click();}else{$("ok").hidden=false;$("ok").textContent="A assistente aparece no canto da tela assim que a página termina de carregar. Se não aparecer, use Agendar consultoria.";}});
+const openBot=()=>{const w=document.querySelector("elevenlabs-convai");const b=w&&w.shadowRoot&&w.shadowRoot.querySelector("button");if(b){b.click();}else{$("ok").hidden=false;$("ok").textContent="A assistente aparece no canto da tela assim que a página termina de carregar. Se não aparecer, use Agendar consultoria.";$("contato").scrollIntoView();}};
+["openAI","botBtn","botTalk"].forEach(id=>$(id).addEventListener("click",openBot));
 
 // ---- lead form ----
 $("lead").addEventListener("submit",ev=>{
