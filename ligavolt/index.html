@@ -143,6 +143,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 @keyframes bub{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 .bubble{animation:bub 1.8s ease-in-out infinite}
 [hidden]{display:none!important}
+.pill.flag{display:inline-block;background:#e3262f;color:#fff;font-weight:800;font-size:13.5px;padding:6px 14px;border-radius:999px;margin-bottom:14px}
 .ltier{position:absolute;top:-6px;right:-8px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#fff;background:#16a34a}
 .lrank{margin-top:34px}.lrank h3{margin:0 0 4px;font-size:22px}
 .lrank ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -360,7 +361,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
     <span class="tag"><i></i>Proposta de parceria · DVA BYD</span>
     <h1>Quem compra BYD carrega em qualquer lugar do Brasil</h1>
     <p class="lead">LigaVolt é a rede de recarga que nasce junto com a concessionária BYD: wallbox na garagem de quem compra, eletropostos rápidos nas cidades e estradas, e uma rede que cresce a cada carro vendido.</p>
-    <div class="ctas"><a class="btn" href="#ecossistema">Ver como funciona</a><a class="btn ghost" href="#calculadora">Simular investimento</a></div>
+    <div class="ctas"><a class="btn" href="#calculadora">Simular meu eletroposto</a><a class="btn ghost" href="#ecossistema">Ver o ecossistema</a></div>
   </div>
   <div class="scene" aria-label="Cidade à noite com um sedã elétrico carregando num eletroposto"><svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice"></svg></div>
 </header>
@@ -371,7 +372,8 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 </div></section>
 
 <section class="band" style="background:var(--card)" id="calculadora"><span id="investimento"></span><div class="wrap">
-  <h2>Simule o retorno do seu eletroposto</h2>
+  <span class="pill flag">⚡ Carro-chefe · Para investidores</span>
+  <h2>Invista em eletropostos: simule o retorno</h2>
   <p class="lead">Escolha o tamanho do investimento e mova os controles. O gráfico mostra o caixa acumulado do investidor mês a mês, até o ponto em que tudo se paga. Investidores da rede têm preço de frota BYD na DVA.</p>
   <div class="tiers" id="tiers" role="radiogroup" aria-label="Plano do investidor"></div>
   <div class="calc">
@@ -398,8 +400,8 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 </div></section>
 
 <section class="band" id="frentes"><div class="wrap">
-  <h2>Seis frentes de receita, uma operação</h2>
-  <p class="lead">O negócio não depende só da tomada. Cada ponto instalado e cada carro vendido abrem mais de uma fonte de renda.</p>
+  <h2>Além do carregador: o ecossistema que valoriza seu investimento</h2>
+  <p class="lead">O eletroposto é o negócio principal. Em volta dele, outras frentes somam receita e trazem mais carros para cada ponto: anfitriões, pacotes BYD, o app, consultoria e mídia.</p>
   <div class="grid3" id="frentesGrid"></div>
 </div></section>
 
