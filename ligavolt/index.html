@@ -624,7 +624,7 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
   <h2>Perguntas frequentes</h2>
   <div>
     <details open><summary>Como a rede se liga à venda de carros BYD?</summary><p>Cada cliente da DVA pode sair com wallbox instalado e créditos na rede. Cada anfitrião, investidor e motorista da rede recebe condições BYD. A rede indica compradores para a concessionária, e a concessionária recebe parte das recargas feitas nas suas lojas.</p></details>
-    <details><summary>Quanto custa um eletroposto?</summary><p>Um carregador AC de 7 a 22 kW custa a partir de cerca de R$ 7 mil por ponto, mais instalação. Um DC de 40 a 60 kW instalado fica entre R$ 90 e 150 mil; um ultrarrápido de 120 kW, perto de R$ 275 mil.</p></details>
+    <details><summary>Quanto custa um eletroposto?</summary><p>Um carregador AC de 7 a 22 kW custa a partir de cerca de R$ 7 mil por ponto, mais instalação. Um DC de 40 a 60 kW instalado fica entre R$ 90 e 150 mil; um DC de 80 kW, perto de R$ 175 mil; um ultrarrápido de 120 kW, perto de R$ 275 mil.</p></details>
     <details><summary>O anfitrião paga a energia?</summary><p>Não no modelo padrão. A energia é medida separadamente e paga pela operação; o anfitrião recebe o repasse combinado sobre a receita.</p></details>
     <details><summary>Precisa de autorização para vender recarga?</summary><p>A recarga de veículos é atividade livre pela Resolução ANEEL 1.000/2021. A instalação segue as normas da Celesc e do corpo de bombeiros.</p></details>
   </div>
@@ -652,7 +652,7 @@ const CONFIG={
   modelos:[{n:"BYD Dolphin Mini",kwh:12.5,aut:"~280 km"},{n:"BYD Dolphin",kwh:15,aut:"~290 km"},{n:"BYD Seal",kwh:21,aut:"~370 km"}],
   gasolina:{litro:6.30,kmPorLitro:11},
   energiaCasa:0.97,energiaRede:2.30,
-  equipamentos:[{n:"AC 22 kW (destino)",inv:15000,ses:4,kwh:15,pot:22},{n:"DC 40 kW (rápido)",inv:100000,ses:6,kwh:20,pot:40},{n:"DC 60 kW (rápido)",inv:130000,ses:8,kwh:20,pot:60},{n:"DC 120 kW (ultrarrápido)",inv:275000,ses:12,kwh:25,pot:120}],
+  equipamentos:[{n:"AC 22 kW (destino)",inv:15000,ses:4,kwh:15,pot:22},{n:"DC 40 kW (rápido)",inv:100000,ses:6,kwh:20,pot:40},{n:"DC 60 kW (rápido)",inv:130000,ses:8,kwh:20,pot:60},{n:"DC 80 kW (rápido)",inv:175000,ses:10,kwh:22,pot:80},{n:"DC 120 kW (ultrarrápido)",inv:275000,ses:12,kwh:25,pot:120}],
   base:{eq:2,pre:2.3,ene:0.97,anf:10}
 };
 const $=id=>document.getElementById(id);
@@ -783,13 +783,13 @@ const eqSel=$("eq");eqSel.innerHTML=CONFIG.equipamentos.map((e,i)=>`<option valu
 const ids=["ses","kwh","pre","ene","anf"];let qtd=1;
 const TIERS=[[1,"Start"],[2,"Rede"],[3,"Hub"]];const mil=v=>(v<0?"− ":"")+"R$ "+Math.round(Math.abs(v)/1000).toLocaleString("pt-BR")+" mil";
 function tierCalc(n){const e=CONFIG.equipamentos[+eqSel.value],ses=+$("ses").value,kwh=+$("kwh").value,pre=+$("pre").value,ene=+$("ene").value,an=+$("anf").value;
-  const k=ses*kwh*30,rec=k*pre,l=rec-k*ene-rec*an/100-(rec*.12+(e.pot>30?900:250));return {inv:e.inv*n,lucro:l*n,pay:l>0?Math.ceil(e.inv/l):Infinity}}
-function drawTiers(){$("tiers").innerHTML=TIERS.map(([n,nm])=>{const t=tierCalc(n),q=n+" × "+CONFIG.equipamentos[+eqSel.value].n;return `<button type="button" class="tier" role="radio" aria-checked="${n===qtd}" data-n="${n}">${n===2?'<span class="badge">recomendado</span>':''}<span class="tn">Plano ${nm}</span><span class="tq">${q}</span><b class="ti">${mil(t.inv)}</b><span class="tl">lucro estimado <b>${brl(t.lucro)}/mês</b></span></button>`}).join("")}
+  const k=ses*kwh*30,rec=k*pre,l=rec-k*ene-rec*an/100-(rec*.12+(e.pot>30?900:250));return {inv:e.inv*n,lucro:l*n,kwh:k*n,pay:l>0?Math.ceil(e.inv/l):Infinity}}
+function drawTiers(){$("tiers").innerHTML=TIERS.map(([n,nm])=>{const t=tierCalc(n),q=n+" × "+CONFIG.equipamentos[+eqSel.value].n;return `<button type="button" class="tier" role="radio" aria-checked="${n===qtd}" data-n="${n}">${n===2?'<span class="badge">recomendado</span>':''}<span class="tn">Plano ${nm}</span><span class="tq">${q}</span><b class="ti">${mil(t.inv)}</b><span class="tl">lucro estimado <b>${brl(t.lucro)}/mês</b></span><span class="tl" style="display:block;margin-top:2px"><b>${Math.round(t.kwh).toLocaleString("pt-BR")} kWh</b>/mês</span></button>`}).join("")}
 $("tiers").addEventListener("click",ev=>{const b=ev.target.closest(".tier");if(!b)return;qtd=+b.dataset.n;draw()});
 function setBase(){const b=CONFIG.base,e=CONFIG.equipamentos[b.eq];eqSel.value=b.eq;$("ses").value=e.ses;$("kwh").value=e.kwh;$("pre").value=b.pre;$("ene").value=b.ene;$("anf").value=b.anf}
 function calc(){
   const e=CONFIG.equipamentos[+eqSel.value];const v=Object.fromEntries(ids.map(k=>[k,+$(k).value]));
-  $("o_ses").textContent=v.ses;$("o_kwh").textContent=v.kwh+" kWh";$("o_pre").textContent=v.pre.toFixed(2).replace(".",",");$("o_ene").textContent=v.ene.toFixed(2).replace(".",",");$("o_anf").textContent=v.anf+"%";
+  $("o_ses").textContent=v.ses;$("o_kwh").textContent=v.kwh+" kWh · "+Math.round(v.ses*v.kwh*30).toLocaleString("pt-BR")+" kWh/mês";$("o_pre").textContent=v.pre.toFixed(2).replace(".",",");$("o_ene").textContent=v.ene.toFixed(2).replace(".",",");$("o_anf").textContent=v.anf+"%";
   const kwhMes=v.ses*v.kwh*30,rec=kwhMes*v.pre,energia=kwhMes*v.ene,anf=rec*v.anf/100,op=rec*.12+(e.pot>30?900:250),lucro=rec-energia-anf-op;
   const n=qtd,pay=lucro>0?Math.ceil(e.inv/lucro):Infinity;
   drawTiers();
@@ -797,7 +797,7 @@ function calc(){
   $("sbar").innerHTML=parts.map(([k,v,c])=>`<i style="flex-grow:${v};background:${c}${k==="Investidor"?";color:#05080f":""}" title="${k}">${v/tot>.09?Math.round(v/tot*100)+"%":""}</i>`).join("");
   $("slg").innerHTML=parts.map(([k,v,c])=>`<div><em style="background:${c}"></em>${k}<b>${brl(v*n)}/mês</b></div>`).join("");
   $("splitTot").textContent=(n>1?n+" carregadores · ":"")+"receita de "+brl(rec*n)+"/mês";
-  $("nums").innerHTML=[["Investimento total",mil(e.inv*n)],["Lucro do investidor/mês",brl(lucro*n),1],["Payback",pay<=120?pay+" meses":"acima de 10 anos"],["Saldo em 5 anos",mil(lucro*n*60-e.inv*n)]].map(([a,b,big])=>`<div class="num${big?" big":""}" style="${big?'':'background:var(--bg)'}"><span>${a}</span><b>${b}</b></div>`).join("");
+  $("nums").innerHTML=[["kWh vendidos por mês"+(n>1?" · "+n+" carregadores":""),Math.round(kwhMes*n).toLocaleString("pt-BR")+'<small style="font-size:.5em;margin-left:.3em">kWh/mês</small>',1,1],["Investimento total",mil(e.inv*n)],["Lucro do investidor/mês",brl(lucro*n),1],["Payback",pay<=120?pay+" meses":"acima de 10 anos"],["Saldo em 5 anos",mil(lucro*n*60-e.inv*n)]].map(([a,b,big,wide])=>`<div class="num${big?" big":""}" style="${big?'':'background:var(--bg)'}${wide?';grid-column:1/-1':''}"><span>${a}</span><b>${b}</b></div>`).join("");
   return {inv:e.inv*n,lucro:lucro*n,pay};
 }
 const s=$("chart");
