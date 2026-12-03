@@ -91,11 +91,11 @@ nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .ctl output{float:right;font-weight:800;color:var(--cy)}
 select{font:16px Archivo,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
 input[type=range]{width:100%;accent-color:var(--cy);height:28px}
-.res{display:grid;grid-template-rows:auto auto 1fr;gap:16px}
-.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px}
+.res{display:grid;grid-template-rows:auto auto auto 1fr;gap:16px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .num{border-radius:16px;padding:14px 16px;background:var(--card);border:1px solid var(--line)}
 .num span{display:block;font-size:13.5px;color:var(--mute)}
-.num b{font-stretch:115%;font-size:clamp(22px,2.4vw,30px);white-space:nowrap}
+.num b{display:block;font-stretch:115%;font-size:clamp(20px,2.1vw,28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.num b small{font-size:.55em;margin-left:.25em;font-weight:700}
 .num.big{background:var(--night);border-color:#2ad4ff;color:#fff}.num.big span{color:#9fdcf3}.num.big b{color:#2ad4ff}
 .fig{position:relative;min-height:320px;background:var(--card);border:1px solid var(--line);border-radius:20px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -299,10 +299,11 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
 .sh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14.5px}.sh span{color:var(--mute)}
 .sbar{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:12px 0 10px}
 .sbar i{display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:#fff;transition:flex-grow .35s;min-width:0;overflow:hidden;white-space:nowrap}
-.slg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;font-size:13.5px;color:var(--mute)}
+.slg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;font-size:13.5px;color:var(--mute)}
+.opx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.opx h4{margin:0 0 6px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.opx div p{display:flex;justify-content:space-between;gap:8px;margin:0;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--mute)}.opx div p b{color:var(--ink);white-space:nowrap}.opx div p.t{border:0;color:var(--ink);font-weight:800}.opx div p.t b{color:var(--cy)}.opx div p.wait{display:block;border:0;font-size:12.5px;margin-top:4px}
 .slg b{display:block;color:var(--ink);font-size:15px}
 .slg em{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:6px;font-style:normal}
-@media(max-width:860px){.tiers{grid-template-columns:minmax(0,1fr)}.slg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.tiers{grid-template-columns:minmax(0,1fr)}.slg{grid-template-columns:repeat(2,minmax(0,1fr))}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.opx{grid-template-columns:minmax(0,1fr)}}
 .ivh{font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--cy);margin:34px 0 12px}
 .ivrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .iv{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px 22px}
@@ -408,15 +409,17 @@ footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);ga
       <label>Preço ao motorista (R$/kWh) <output id="o_pre"></output><input type="range" id="pre" min="1.2" max="3.5" step="0.05"></label>
       <label>Custo da energia (R$/kWh) <output id="o_ene"></output><input type="range" id="ene" min="0.5" max="1.6" step="0.01"></label>
       <label>Repasse ao anfitrião <output id="o_anf"></output><input type="range" id="anf" min="0" max="25" step="1"></label>
+      <label>OPEX variável (% da receita) <output id="o_opv"></output><input type="range" id="opv" min="0" max="25" step="1"></label>
       <button class="btn" type="button" id="reset" style="justify-self:start;background:transparent;color:var(--cy)">Voltar ao cenário base</button>
     </div>
     <div class="res">
       <div class="nums" id="nums"></div>
       <div class="split3" style="background:var(--bg)"><div class="sh"><b>Para onde vai cada R$ 100 de recarga</b><span id="splitTot"></span></div><div class="sbar" id="sbar"></div><div class="slg" id="slg"></div></div>
+      <div class="split3" style="background:var(--bg)"><div class="sh"><b>Custo operacional (OPEX) por mês</b><span id="opxTot"></span></div><div class="opx" id="opx"></div></div>
       <div class="fig" style="background:var(--bg)"><svg id="chart"></svg></div>
     </div>
   </div>
-  <p class="note" style="margin-top:14px">Projeção estimada para conversa inicial, não é promessa nem garantia de rentabilidade. Inclui manutenção, plataforma e impostos simplificados (cerca de 12% da receita). Um ponto DC empata a partir de cerca de 30 kWh por dia.</p>
+  <p class="note" style="margin-top:14px">Projeção estimada para conversa inicial, não é promessa nem garantia de rentabilidade. OPEX fixo por carregador: manutenção, contabilidade, seguro (cerca de 1,4% ao ano do valor do equipamento) e monitoramento e internet. OPEX variável provisório: 12% da receita (aplicativo, impostos e taxas), ajustável no controle.</p>
   <p class="note" id="ivCostNote"></p>
   <p class="note" id="ivScen" style="margin-top:4px"></p>
   <h3 class="ivh" style="margin-top:34px">Quem ganha o quê</h3>
@@ -653,7 +656,9 @@ const CONFIG={
   gasolina:{litro:6.30,kmPorLitro:11},
   energiaCasa:0.97,energiaRede:2.30,
   equipamentos:[{n:"AC 22 kW (destino)",inv:15000,ses:4,kwh:15,pot:22},{n:"DC 40 kW (rápido)",inv:100000,ses:6,kwh:20,pot:40},{n:"DC 60 kW (rápido)",inv:130000,ses:8,kwh:20,pot:60},{n:"DC 80 kW (rápido)",inv:175000,ses:10,kwh:22,pot:80},{n:"DC 120 kW (ultrarrápido)",inv:275000,ses:12,kwh:25,pot:120}],
-  base:{eq:2,pre:2.3,ene:0.97,anf:10}
+  // OPEX fixo mensal por carregador (R$). Seguro = % ao ano do valor do equipamento.
+  opexFixo:{manutencao:200,contabilidade:200,monitoramento:400,seguroAnual:0.014},
+  base:{eq:2,pre:2.3,ene:0.97,anf:10,opv:12}
 };
 const $=id=>document.getElementById(id);
 const brl=v=>(v<0?"− ":"")+"R$ "+Math.abs(Math.round(v)).toLocaleString("pt-BR");
@@ -778,26 +783,31 @@ $("coast").innerHTML=zones.map(([n,o,p,l])=>`<div class="zone" style="--o:${o}">
 const ct=CONFIG.whatsapp?`WhatsApp +${CONFIG.whatsapp}`:"";const contact=[ct,CONFIG.email].filter(Boolean).join(" · ")||"Assistente de IA 24 horas, em português";
 $("contactLine").textContent=contact;$("footContact").textContent=contact;
 
+// ---- OPEX ----
+const opexFixoDe=e=>{const o=CONFIG.opexFixo,seg=Math.round(e.inv*o.seguroAnual/12);return {itens:[["Manutenção",o.manutencao],["Contabilidade",o.contabilidade],["Seguro",seg],["Monitoramento e internet",o.monitoramento]],total:o.manutencao+o.contabilidade+seg+o.monitoramento}};
 // ---- calculator ----
 const eqSel=$("eq");eqSel.innerHTML=CONFIG.equipamentos.map((e,i)=>`<option value="${i}">${esc(e.n)} · ${brl(e.inv)}</option>`).join("");
-const ids=["ses","kwh","pre","ene","anf"];let qtd=1;
+const ids=["ses","kwh","pre","ene","anf","opv"];let qtd=1;
 const TIERS=[[1,"Start"],[2,"Rede"],[3,"Hub"]];const mil=v=>(v<0?"− ":"")+"R$ "+Math.round(Math.abs(v)/1000).toLocaleString("pt-BR")+" mil";
-function tierCalc(n){const e=CONFIG.equipamentos[+eqSel.value],ses=+$("ses").value,kwh=+$("kwh").value,pre=+$("pre").value,ene=+$("ene").value,an=+$("anf").value;
-  const k=ses*kwh*30,rec=k*pre,l=rec-k*ene-rec*an/100-(rec*.12+(e.pot>30?900:250));return {inv:e.inv*n,lucro:l*n,kwh:k*n,pay:l>0?Math.ceil(e.inv/l):Infinity}}
+function tierCalc(n){const e=CONFIG.equipamentos[+eqSel.value],ses=+$("ses").value,kwh=+$("kwh").value,pre=+$("pre").value,ene=+$("ene").value,an=+$("anf").value,opv=+$("opv").value;
+  const k=ses*kwh*30,rec=k*pre,l=rec-k*ene-rec*an/100-rec*opv/100-opexFixoDe(e).total;return {inv:e.inv*n,lucro:l*n,kwh:k*n,pay:l>0?Math.ceil(e.inv/l):Infinity}}
 function drawTiers(){$("tiers").innerHTML=TIERS.map(([n,nm])=>{const t=tierCalc(n),q=n+" × "+CONFIG.equipamentos[+eqSel.value].n;return `<button type="button" class="tier" role="radio" aria-checked="${n===qtd}" data-n="${n}">${n===2?'<span class="badge">recomendado</span>':''}<span class="tn">Plano ${nm}</span><span class="tq">${q}</span><b class="ti">${mil(t.inv)}</b><span class="tl">lucro estimado <b>${brl(t.lucro)}/mês</b></span><span class="tl" style="display:block;margin-top:2px"><b>${Math.round(t.kwh).toLocaleString("pt-BR")} kWh</b>/mês</span></button>`}).join("")}
 $("tiers").addEventListener("click",ev=>{const b=ev.target.closest(".tier");if(!b)return;qtd=+b.dataset.n;draw()});
-function setBase(){const b=CONFIG.base,e=CONFIG.equipamentos[b.eq];eqSel.value=b.eq;$("ses").value=e.ses;$("kwh").value=e.kwh;$("pre").value=b.pre;$("ene").value=b.ene;$("anf").value=b.anf}
+function setBase(){const b=CONFIG.base,e=CONFIG.equipamentos[b.eq];eqSel.value=b.eq;$("ses").value=e.ses;$("kwh").value=e.kwh;$("pre").value=b.pre;$("ene").value=b.ene;$("anf").value=b.anf;$("opv").value=b.opv}
 function calc(){
   const e=CONFIG.equipamentos[+eqSel.value];const v=Object.fromEntries(ids.map(k=>[k,+$(k).value]));
-  $("o_ses").textContent=v.ses;$("o_kwh").textContent=v.kwh+" kWh · "+Math.round(v.ses*v.kwh*30).toLocaleString("pt-BR")+" kWh/mês";$("o_pre").textContent=v.pre.toFixed(2).replace(".",",");$("o_ene").textContent=v.ene.toFixed(2).replace(".",",");$("o_anf").textContent=v.anf+"%";
-  const kwhMes=v.ses*v.kwh*30,rec=kwhMes*v.pre,energia=kwhMes*v.ene,anf=rec*v.anf/100,op=rec*.12+(e.pot>30?900:250),lucro=rec-energia-anf-op;
+  $("o_ses").textContent=v.ses;$("o_kwh").textContent=v.kwh+" kWh · "+Math.round(v.ses*v.kwh*30).toLocaleString("pt-BR")+" kWh/mês";$("o_pre").textContent=v.pre.toFixed(2).replace(".",",");$("o_ene").textContent=v.ene.toFixed(2).replace(".",",");$("o_anf").textContent=v.anf+"%";$("o_opv").textContent=v.opv+"%";
+  const kwhMes=v.ses*v.kwh*30,rec=kwhMes*v.pre,energia=kwhMes*v.ene,anf=rec*v.anf/100,fx=opexFixoDe(e),opF=fx.total,opV=rec*v.opv/100,lucro=rec-energia-anf-opF-opV;
   const n=qtd,pay=lucro>0?Math.ceil(e.inv/lucro):Infinity;
   drawTiers();
-  const parts=[["Energia",energia,"#5b6b82"],["Anfitrião",anf,"#f2a93b"],["Operação",op,"#8a63d2"],["Investidor",Math.max(lucro,0),"#2ad4ff"]],tot=parts.reduce((a,p)=>a+p[1],0)||1;
+  const parts=[["Energia",energia,"#5b6b82"],["Anfitrião",anf,"#f2a93b"],["OPEX fixo",opF,"#8a63d2"],["OPEX variável",opV,"#c56bd6"],["Investidor",Math.max(lucro,0),"#2ad4ff"]],tot=parts.reduce((a,p)=>a+p[1],0)||1;
   $("sbar").innerHTML=parts.map(([k,v,c])=>`<i style="flex-grow:${v};background:${c}${k==="Investidor"?";color:#05080f":""}" title="${k}">${v/tot>.09?Math.round(v/tot*100)+"%":""}</i>`).join("");
   $("slg").innerHTML=parts.map(([k,v,c])=>`<div><em style="background:${c}"></em>${k}<b>${brl(v*n)}/mês</b></div>`).join("");
   $("splitTot").textContent=(n>1?n+" carregadores · ":"")+"receita de "+brl(rec*n)+"/mês";
-  $("nums").innerHTML=[["kWh vendidos por mês"+(n>1?" · "+n+" carregadores":""),Math.round(kwhMes*n).toLocaleString("pt-BR")+'<small style="font-size:.5em;margin-left:.3em">kWh/mês</small>',1,1],["Investimento total",mil(e.inv*n)],["Lucro do investidor/mês",brl(lucro*n),1],["Payback",pay<=120?pay+" meses":"acima de 10 anos"],["Saldo em 5 anos",mil(lucro*n*60-e.inv*n)]].map(([a,b,big,wide])=>`<div class="num${big?" big":""}" style="${big?'':'background:var(--bg)'}${wide?';grid-column:1/-1':''}"><span>${a}</span><b>${b}</b></div>`).join("");
+  const row=(k,v,c)=>`<p${c?' class="t"':""}><span>${k}</span><b>${brl(v)}</b></p>`;
+  $("opxTot").textContent=(n>1?n+" carregadores · ":"")+"total "+brl((opF+opV)*n)+"/mês";
+  $("opx").innerHTML=`<div><h4>Fixo</h4>${fx.itens.map(([k,x])=>row(k,x*n)).join("")}${row("Total fixo",opF*n,1)}</div><div><h4>Variável</h4>${row("Aplicativo, impostos e taxas ("+v.opv+"%)",opV*n)}${row("Total variável",opV*n,1)}<p class="wait">Detalhamento do OPEX variável em breve.</p></div>`;
+  $("nums").innerHTML=[["Lucro do investidor/mês",brl(lucro*n),1],["kWh vendidos/mês",Math.round(kwhMes*n).toLocaleString("pt-BR")+"<small>kWh</small>"],["OPEX/mês",brl((opF+opV)*n)],["Investimento total",mil(e.inv*n)],["Payback",pay<=120?pay+" meses":"acima de 10 anos"],["Saldo em 5 anos",mil(lucro*n*60-e.inv*n)]].map(([a,b,big])=>`<div class="num${big?" big":""}" style="${big?'':'background:var(--bg)'}"><span>${a}</span><b>${b}</b></div>`).join("");
   return {inv:e.inv*n,lucro:lucro*n,pay};
 }
 const s=$("chart");
@@ -899,7 +909,7 @@ setBase();const chartRO=new ResizeObserver(draw);chartRO.observe(s);draw();
 // ---- Quanto custa e quanto rende ----
 (()=>{const e=CONFIG.equipamentos[2],b=CONFIG.base,ac=CONFIG.equipamentos[0];
   const mil=v=>"R$ "+Math.round(v/1000).toLocaleString("pt-BR")+" mil";
-  const lucroDe=(ses,eq)=>{const k=ses*eq.kwh*30,rec=k*b.pre;return rec-k*b.ene-rec*b.anf/100-(rec*.12+(eq.pot>30?900:250))};
+  const lucroDe=(ses,eq)=>{const k=ses*eq.kwh*30,rec=k*b.pre;return rec-k*b.ene-rec*b.anf/100-rec*b.opv/100-opexFixoDe(eq).total};
   const card=(k,v,sub,hot)=>`<div class="iv${hot?" hot":""}"><span class="k">${k}</span><b class="v">${v}</b><span class="s">${sub}</span></div>`;
   $("ivCostNote").textContent="Opção de entrada: carregador AC de 22 kW (mais lento), a partir de "+mil(ac.inv)+" por ponto.";
   $("ivScen").textContent="Cenário base por carregador DC 60 kW: "+[2,5,8,10].map(d=>{const l=lucroDe(d,e),pay=l>0?Math.ceil(e.inv/l):0;return d+" recargas/dia "+(l<300?"só empata":brl(l)+"/mês, retorno em "+(pay/12).toFixed(1).replace(".",",")+" anos")}).join(" · ")+".";
