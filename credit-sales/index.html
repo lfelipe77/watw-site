@@ -60,7 +60,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);bo
 .li{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid transparent;border-radius:12px;background:none;color:var(--ink);padding:10px;cursor:pointer;font:15px var(--fb)}
 .li:hover{background:var(--surface)}.li.sel{background:var(--surface);border-color:var(--accent)}
 .li .b{flex:1}.li .n{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.li .p{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
+.li .p{font-size:13px;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%;white-space:pre-line}
 .li.needs .n::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mint);flex:none}
 .bd{font:600 11px var(--fm);padding:2px 8px;border-radius:10px;background:var(--panel);color:var(--mute);white-space:nowrap}
 .bd.new{background:rgba(124,240,197,.16);color:var(--mint)}.bd.hot{background:var(--blueBg);color:var(--blue)}.bd.bad{background:var(--redBg);color:var(--red)}
@@ -72,7 +72,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);bo
 .qual h3{margin:0 0 6px;font:700 13px var(--fm);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .kv{display:flex;flex-wrap:wrap;gap:6px}.kv span{background:var(--panel);border-radius:10px;padding:3px 10px;font-size:14px}.kv b{color:var(--mute);font-weight:500}
 .miss{color:#ffd37a}
-.chat{display:grid;gap:6px;padding:12px;background:var(--panel);border-radius:14px;max-height:46vh;overflow-y:auto;margin:12px 0}
+.chat{display:grid;gap:6px;padding:12px;background:var(--panel);border-radius:14px;max-height:64vh;overflow-y:auto;margin:12px 0}
 .m{max-width:82%;padding:7px 11px;border-radius:12px 12px 12px 4px;font-size:15px;background:var(--surface);white-space:pre-wrap}
 .m.out{justify-self:end;background:var(--blueBg);border-radius:12px 12px 4px 12px}.m.in{justify-self:start}
 .m small{display:block;font-size:11px;color:var(--mute);margin-bottom:1px}
@@ -121,10 +121,10 @@ const isPh=t=>/^\+?\d[\d\s().-]{7,}$/.test(String(t||'').trim());
 const phone=l=>isPh(l.phone)?l.phone.trim():isPh(l.wa_chat_id)?l.wa_chat_id.trim():isPh(l.display_name)?l.display_name.trim():'';
 const fmt=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||''):d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
 const day=iso=>String(iso||'').length<=10?String(iso||'').split('-').reverse().slice(0,2).join('/'):fmt(iso);
-const ERR={generic_needs_edit:'Esta resposta é genérica. Edite o texto antes de aprovar.',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Texto vazio ou longo demais.'};
+const ERR={generic_needs_edit:'Esta resposta é genérica. Edite o texto antes de aprovar.',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Texto vazio ou longo demais.',already_queued:'Já existe uma mensagem na fila para este contato. Espere ela ser enviada.'};
 const SK='cs-pins';let PINS=new Set();try{PINS=new Set(JSON.parse(localStorage.getItem(SK))||[])}catch(e){}
 const isTest=l=>/teste/i.test(l.label||'')||/luiz felipe/i.test(l.display_name||'')||/7188$/.test(String(l.wa_chat_id||l.phone||l.display_name||'').replace(/\D/g,''));
-let S={items:[],sel:null,q:'',f:'need',editing:null,busy:{},hint:{},txt:{},mobile:false};
+let S={cf:null,items:[],sel:null,q:'',f:'need',editing:null,busy:{},hint:{},txt:{},mobile:false};
 let last=null;
 
 function derive(l,msgs,ob){
@@ -146,13 +146,13 @@ function ingest(d){
   const first=String(l.display_name||'').split(/\s+/)[0]||'';
   return {id:l.id,l,name:l.display_name||'Sem nome',phone:phone(l),ms,ex,ob,st:dv.st,label:dv.label,lastIn:dv.lastIn,
    at:ms.length?ms[ms.length-1].at:(l.last_contact_at||''),
-   preview:ms.length?ms[ms.length-1].text:(ex.length?ex[ex.length-1].text:(l.summary||'')),
+   preview:ms.length?ms.slice(-2).map(m=>(m.dir==='out'?'Você: ':'')+m.text).join('\n'):(ex.length?ex[ex.length-1].text:(l.summary||'')),
    reply:l.draft_reply||`Oi ${first}, tudo bem? Aqui é a Ana 😊 Como posso te ajudar?`,generic:!l.draft_reply&&!l.draft_safe,
    safe:!!l.draft_safe&&!!l.draft_reply&&!l.opted_out&&l.draft_handoff!==true&&l.status!=='check',
    handoff:l.draft_handoff===true||l.status==='check',action:l.draft_action||'Abrir a conversa e conferir antes de responder',
    qual:l.qual&&typeof l.qual==='object'?l.qual:null,slots:Array.isArray(l.draft_slots)?l.draft_slots:[]};});
  if(!S.sel||!S.items.some(x=>x.id===S.sel))S.sel=(vis()[0]||{}).id||null;
- render();
+ render.poll=true;try{render()}finally{render.poll=false}
 }
 const needs=x=>x.st==='new'||x.st==='failed';
 const pinned=x=>isTest(x.l)||PINS.has(x.id);
@@ -176,7 +176,7 @@ function detHtml(x){
  else actions=`${x.st==='failed'?`<div class="alert">Falhou: ${esc((x.ob&&x.ob.send_error)||'erro ao enviar')}. Você pode tentar de novo.</div>`:''}
   ${ed?`<label class="small" for="ta">Sua resposta</label><textarea id="ta">${esc(txt)}</textarea>`:`<div class="bubble"><small>Resposta sugerida${x.safe?' · segura':''}</small>${esc(txt)}</div>`}
   <div class="hint" role="status">${esc(S.hint[x.id]||'')}</div>
-  <div class="acts">${ed?'<button class="btn pri" data-a="saveok">Salvar e enviar</button><button class="btn" data-a="cancel">Cancelar</button>':`<button class="btn pri" data-a="ok"${busy||(x.generic&&txt===x.reply)?' disabled':''}>Aprovar e enviar</button><button class="btn" data-a="edit">Editar</button><button class="btn" data-a="skip"${busy?' disabled':''}>Pular</button>`}<button class="btn" data-a="pin">${PINS.has(x.id)?'Desafixar':'Fixar no topo'}</button></div>
+  <div class="acts">${ed?'<button class="btn pri" data-a="saveok">Salvar e enviar</button><button class="btn" data-a="cancel">Cancelar</button>':S.cf===x.id?`<div class="alert" style="background:rgba(124,240,197,.12);color:var(--mint)">Enviar agora para ${esc(x.name)}${x.phone?' ('+esc(x.phone)+')':''}?</div><button class="btn pri" data-a="yes"${busy?' disabled':''}>Sim, enviar</button><button class="btn" data-a="no">Voltar</button>`:`<button class="btn pri" data-a="ok"${busy?' disabled':''}>Aprovar e enviar</button><button class="btn" data-a="edit">Editar</button><button class="btn" data-a="skip"${busy?' disabled':''}>Pular</button>`}${S.cf===x.id?'':`<button class="btn" data-a="pin">${PINS.has(x.id)?'Desafixar':'Fixar no topo'}</button>`}</div>
   ${x.generic?'<p class="note">Resposta genérica: edite o texto antes de aprovar.</p>':''}
   ${x.slots.length?`<div class="slots"><span class="note">Horários (sugestão, sem calendário conectado):</span>${x.slots.map(s=>`<button data-slot="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}`;
  return `<button class="btn back" data-a="back">‹ Conversas</button>
@@ -190,10 +190,10 @@ function detHtml(x){
 function render(){
  const need=S.items.filter(needs).length,wait=S.items.filter(x=>x.st==='waiting'||x.st==='sending').length,safe=S.items.filter(x=>x.st==='new'&&x.safe).length;
  $('cn').innerHTML=`<b>${need}</b> precisam de você · <b>${wait}</b> aguardando cliente`;
- const bt=$('batch');bt.hidden=!safe;bt.textContent=`Aprovar todas as seguras (${safe})`;
+ const bt=$('batch');bt.hidden=!safe;bt.textContent=`Aprovar todas as seguras (${safe})`;delete bt.dataset.c;
  $('fl').innerHTML=[['need','Precisam de você'],['wait','Aguardando'],['all','Todos']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l}</button>`).join('');
  $('list').innerHTML=listHtml(vis());
- if(S.editing)return;
+ if(S.editing&&render.poll)return;
  const x=S.items.find(i=>i.id===S.sel);const keep=document.getElementById('chat');const nearEnd=!keep||keep.scrollHeight-keep.scrollTop-keep.clientHeight<60;
  $('det').innerHTML=detHtml(x);const c=document.getElementById('chat');if(c&&nearEnd)c.scrollTop=c.scrollHeight;
 }
@@ -206,14 +206,15 @@ function act(a){
  if(a==='pin'){PINS.has(id)?PINS.delete(id):PINS.add(id);try{localStorage.setItem(SK,JSON.stringify([...PINS]))}catch(e){}render();return}
  if(a==='edit'){S.editing=id;S.txt[id]=S.txt[id]??x.reply;render();const t=$('ta');t&&(t.focus(),t.setSelectionRange(t.value.length,t.value.length));return}
  if(a==='compose'){S.editing=id;S.txt[id]='';render();const t=$('ta');t&&t.focus();return}
- if(a==='cancel'){S.editing=null;render();return}
+ if(a==='cancel'){S.editing=null;S.cf=null;render();return}
+ if(a==='no'){S.cf=null;render();return}
  if(S.busy[id])return;
  if(a==='skip'){S.busy[id]=1;csFeed(pwd(),{action:'skip',lead_id:id,idem_key:'s'+Date.now()+Math.random()}).then(r=>{delete S.busy[id];ingest(r);toast(`${x.name} pulado`,null)}).catch(()=>{delete S.busy[id];S.hint[id]='Não consegui pular. Tente de novo.';render()});return}
- if(a==='ok'||a==='saveok'){
+ if(a==='ok'||a==='saveok'||a==='yes'){
   let txt=S.txt[id]??x.reply;if(a==='saveok'){const t=$('ta');txt=t?t.value.trim():'';if(!txt){t&&t.focus();return}}
-  if(x.generic&&txt===x.reply){S.editing=id;S.hint[id]='Resposta genérica: edite o texto antes de aprovar.';render();return}
-  if(!confirm(`Enviar esta mensagem para ${x.name}${x.phone?' ('+x.phone+')':''}?\n\n${txt}`))return;
-  S.busy[id]=1;S.editing=null;S.txt[id]=txt;
+  if(x.generic&&txt===x.reply){S.editing=id;S.cf=null;S.hint[id]='Este botão está esperando você editar: a resposta é genérica. Escreva ou ajuste o texto e toque em Salvar e enviar.';render();const t=$('ta');t&&t.focus();return}
+  if(a!=='yes'&&S.cf!==id){S.cf=id;S.txt[id]=txt;S.editing=null;S.hint[id]='';render();return}
+  S.cf=null;S.busy[id]=1;S.editing=null;S.txt[id]=txt;
   const key=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
   csFeed(pwd(),{action:'approve',lead_id:id,text:txt,idem_key:key}).then(r=>{delete S.busy[id];delete S.txt[id];ingest(r);toast(`Na fila para enviar: ${x.name}`,()=>csFeed(pwd(),{action:'cancel',lead_id:id}).then(ingest).catch(()=>{}))})
   .catch(e=>{delete S.busy[id];S.hint[id]=(e&&e.rej&&ERR[e.rej])||'Não consegui aprovar. Tente de novo.';render()});
@@ -229,7 +230,8 @@ document.addEventListener('input',e=>{if(e.target.id==='ta')S.txt[S.sel]=e.targe
 $('q').addEventListener('input',e=>{S.q=e.target.value;render()});
 $('batch').addEventListener('click',()=>{
  const v=S.items.filter(x=>x.st==='new'&&x.safe);if(!v.length)return;
- if(!confirm(`Enviar ${v.length} resposta(s) seguras sem editar?\n\n${v.map(x=>'• '+x.name).join('\n')}`))return;
+ const bt=$('batch');if(!bt.dataset.c){bt.dataset.c='1';bt.textContent=`Toque de novo para enviar ${v.length}: ${v.map(x=>x.name).slice(0,4).join(', ')}${v.length>4?'…':''}`;clearTimeout(bt._t);bt._t=setTimeout(()=>{delete bt.dataset.c;render()},6000);return}
+ delete bt.dataset.c;
  csFeed(pwd(),{action:'approve_many',items:v.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random()}))}).then(r=>{ingest(r);const b=r.batch||{};toast(`${b.queued||0} na fila${b.skipped?`, ${b.skipped} ignoradas`:''}`,null)}).catch(()=>toast('Não consegui enviar o lote. Tente de novo.',null));
 });
 let POLL=null;
