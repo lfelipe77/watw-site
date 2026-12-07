@@ -91,13 +91,17 @@ details summary{cursor:pointer;font-weight:600;min-height:36px}
 #gate form{width:min(380px,100%);border:1px solid var(--rule);border-radius:16px;padding:24px;background:var(--panel)}
 #gate input{width:100%;font:16px Literata,serif;min-height:46px;border-radius:10px;border:1px solid var(--rule);padding:0 12px;background:var(--bg);color:var(--ink);margin:10px 0}
 #gate .btn{width:100%}
+#gate .pw{position:relative}#gate .pw input{padding-right:48px}
+#gate .eye{position:absolute;right:2px;top:12px;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;border-radius:10px}
+#gate .eye[aria-pressed=true]{color:var(--blue)}
+#gate .eye:focus-visible{outline:3px solid var(--blue);outline-offset:-2px}
 .locked header,.locked nav.tabs,.locked main,.locked footer.f{display:none}
 .unlocked #gate{display:none}
 footer.f{padding:20px max(5vw,16px);color:var(--mute);font-size:13px;border-top:1px solid var(--rule)}
 </style>
 </head>
 <body class="locked">
-<div id="gate"><form id="gf" autocomplete="off"><label for="gp" class="small">Senha</label><input id="gp" type="password" autocomplete="current-password"><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
+<div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 <header class="band" style="padding-bottom:16px"><div class="wrap">
 <h1>Fila de aprovação</h1>
 <p class="small" id="sub">Respostas prontas para revisar. Leia, ajuste se quiser, e aprove.</p>
@@ -159,6 +163,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font-size:13px;border-top:
 <script>
 {const H="97d9b6ca4b70b042c1fcd0ae0cef564bb3dad6f99e8c8af933062245fea312a2";const ok=()=>{document.body.className='unlocked'};
 try{if(sessionStorage.getItem('cs-ok')===H)ok()}catch(e){}
+document.getElementById('ge2').addEventListener('click',e=>{const i=document.getElementById('gp'),b=e.currentTarget,show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');b.querySelector('.slash').style.display=show?'':'none';});
 document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();
  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(document.getElementById('gp').value.trim()));
  const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');
