@@ -48,8 +48,9 @@ body{overflow:hidden;background:var(--bg)}
 .sb{padding:8px 12px}
 .sb input{width:100%;font:15px var(--fb);color:var(--ink);background:var(--surface);border:0;border-radius:10px;padding:0 14px;min-height:40px}
 .sb input:focus-visible,textarea:focus-visible,.ib:focus-visible,.row:focus-visible,.sn:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
-.chips{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
 .chip{flex:none;font:13px var(--fb);border:0;background:var(--surface);color:var(--mute);border-radius:16px;padding:0 13px;min-height:32px;cursor:pointer}
+.chip b{font-weight:600;opacity:.75;margin-left:3px}
 .chip[aria-pressed=true]{background:rgba(124,240,197,.18);color:var(--mint)}
 .cl{flex:1;overflow-y:auto}
 .row{display:flex;gap:12px;padding:10px 14px;cursor:pointer;border:0;background:none;color:var(--ink);width:100%;text-align:left;font:inherit;border-bottom:1px solid rgba(34,52,84,.5)}
@@ -176,11 +177,13 @@ function ingest(d){
 const needs=x=>x.st==='new'||x.st==='failed';
 const pinned=x=>S.pins.has(x.id)||/teste/i.test(x.l.label||'')||/7188$/.test(String(x.l.wa_chat_id||x.phone||'').replace(/\D/g,''));
 function match(x){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(/\D/g,'');return norm(x.name).includes(q)||(dq.length>=3&&x.phone.replace(/\D/g,'').includes(dq))||norm(x.hist.length?x.hist[x.hist.length-1].text:'').includes(q)}
-function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(S.f==='all'&&!x.notLead)||(S.f==='need'&&needs(x)&&!x.notLead)||(S.f==='hot'&&x.temp==='hot'&&!x.notLead)||(S.f==='wait'&&(x.st==='waiting'||x.st==='sending'))||(S.f==='out'&&x.notLead)))
+const FIL={all:x=>!x.notLead,need:x=>needs(x)&&x.hist.length&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,out:x=>x.notLead};
+const FLAB=[['all','Todas'],['need','Não atendidas'],['done','Atendidas'],['fresh','Sem abrir'],['hot','Quentes'],['out','Não leads']];
+function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(FIL[S.f]||FIL.all)(x)))
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||new Date(b.at||0)-new Date(a.at||0))}
 function renderList(){
  const v=vis();
- $('fl').innerHTML=[['all','Todas'],['need','Precisa de você'],['hot','Quentes'],['wait','Aguardando'],['out','Não leads']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l}</button>`).join('');
+ $('fl').innerHTML=FLAB.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`).join('');
  $('cl').innerHTML=v.length?v.map(x=>{const lm=x.hist.length?x.hist[x.hist.length-1]:null;
   return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
  const safe=S.items.filter(x=>x.st==='new'&&x.safe).length;const bt=$('batch');bt.hidden=!safe;bt.textContent=safe?'✓✓ Aprovar '+safe+' seguras':'';delete bt.dataset.c;
