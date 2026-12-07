@@ -143,7 +143,7 @@ const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString('pt
 const dkey=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||''):d.toLocaleDateString('pt-BR')};
 const dlabel=iso=>{const d=new Date(iso);if(isNaN(d))return String(iso||'').split('-').reverse().join('/');const t=new Date().toLocaleDateString('pt-BR'),y=new Date(Date.now()-864e5).toLocaleDateString('pt-BR'),k=d.toLocaleDateString('pt-BR');return k===t?'Hoje':k===y?'Ontem':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})};
 const lt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso).split('-').reverse().slice(0,2).join('/');return d.toLocaleDateString('pt-BR')===new Date().toLocaleDateString('pt-BR')?hm(iso):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
-const ERR={generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Já existe uma mensagem na fila para este contato. Espere ela ser enviada.'};
+const ERR={generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Já enviada: esta mensagem já foi enviada (ou está na fila) para este contato.'};
 const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
 let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,panel:!matchMedia('(max-width:900px)').matches,pins:new Set()};
 let last=null;
@@ -246,7 +246,7 @@ function send(){
  call({action:'approve',lead_id:x.id,text:txt,idem_key:key}).then(r=>{delete S.busy[x.id];S.dirty[x.id]=false;delete S.txt[x.id];S.hint[x.id]='';ingest(r);
    toast('Na fila para enviar: '+x.name,()=>call({action:'cancel',lead_id:x.id}).then(ingest).catch(()=>{}));
    if(nxt&&S.sel===x.id)select(nxt.id)})
- .catch(e=>{delete S.busy[x.id];hint((e&&e.rej&&ERR[e.rej])||'Não consegui enviar. Tente de novo.');updSend(x)});
+ .catch(e=>{delete S.busy[x.id];hint((e&&e.rej&&ERR[e.rej])||'Não consegui enviar. Tente de novo.');updSend(x);if(e&&e.rej==='already_queued')refresh()});
 }
 function act(a){
  const x=S.items.find(i=>i.id===S.sel);
