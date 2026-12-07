@@ -97,7 +97,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font-size:13px;border-top:
 </style>
 </head>
 <body class="locked">
-<div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><p class="small">Demonstração com leads fictícios. Digite a senha que você recebeu.</p><label for="gp" class="small">Senha</label><input id="gp" type="password" autocomplete="current-password"><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
+<div id="gate"><form id="gf" autocomplete="off"><label for="gp" class="small">Senha</label><input id="gp" type="password" autocomplete="current-password"><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 <header class="band" style="padding-bottom:16px"><div class="wrap">
 <h1>Fila de aprovação</h1>
 <p class="small" id="sub">Respostas prontas para revisar. Leia, ajuste se quiser, e aprove.</p>
@@ -107,7 +107,6 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font-size:13px;border-top:
 <div class="ct" style="--c:var(--ink)"><b id="cCall">0</b><span>prontos para ligação</span></div>
 <div class="ct" style="--c:var(--ok)"><b id="cOk">0</b><span>aprovadas</span></div>
 </div>
-<p class="note">Exemplo com leads fictícios e números inventados. Esta página não envia nada ao WhatsApp: as aprovadas ficam numa fila que o envio lê depois.</p>
 </div></header>
 
 <nav class="tabs" role="tablist" aria-label="Seções">
@@ -128,14 +127,14 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font-size:13px;border-top:
 <h2>Aprovadas, aguardando envio</h2>
 <p class="small">Quem envia (Claude no navegador agora, a API oficial depois) lê só esta lista, um contato por vez.</p>
 <div id="okList"></div>
-<div class="acts"><button class="btn" id="copyQueue">Copiar fila de envio (JSON)</button><button class="btn" id="resetDemo">Recomeçar exemplo</button></div>
+<div class="acts"><button class="btn" id="copyQueue">Copiar fila de envio (JSON)</button><button class="btn" id="resetDemo">Restaurar lista inicial</button></div>
 </section>
 
 <section id="v-imp" hidden>
 <h2>Colar o resultado do ChatGPT</h2>
 <p>O ChatGPT lê as conversas no WhatsApp Web e devolve um bloco JSON. Cole aqui: cada lead vira um cartão na fila, sempre como rascunho.</p>
 <textarea id="impTxt" spellcheck="false" placeholder='{"source":"chatgpt","leads":[ ... ]}'></textarea>
-<div class="acts"><button class="btn pri" id="impBtn">Adicionar à fila</button><button class="btn" id="impEx">Colar um exemplo</button></div>
+<div class="acts"><button class="btn pri" id="impBtn">Adicionar à fila</button><button class="btn" id="impEx">Colar modelo</button></div>
 <p class="err" id="impErr" role="status"></p>
 <details><summary>Formato esperado</summary>
 <pre id="fmt"></pre>
@@ -397,12 +396,12 @@ TABS.forEach(k=>$('t-'+k).addEventListener('click',()=>tab(k)));
 const H={'#aprovadas':'ok','#importar':'imp','#como-funciona':'como'};
 window.addEventListener('hashchange',()=>tab(H[location.hash]||'fila'));
 $('impBtn').addEventListener('click',importJSON);
-$('impEx').addEventListener('click',()=>{$('impTxt').value=JSON.stringify(FMT,null,2);$('impErr').textContent='Exemplo colado. Toque em Adicionar à fila.'});
+$('impEx').addEventListener('click',()=>{$('impTxt').value=JSON.stringify(FMT,null,2);$('impErr').textContent='Modelo colado. Toque em Adicionar à fila.'});
 $('copyQueue').addEventListener('click',async e=>{
  const q=S.items.filter(d=>d.status==='approved').map(d=>({chat_id:d.chat_id,name:d.name,text:d.final_text??d.reply,approved_at:d.approved_at,optout_after:!!d.optout}));
  try{await navigator.clipboard.writeText(JSON.stringify({queue:q},null,2));e.target.textContent='Copiado'}catch(err){e.target.textContent='Não deu para copiar'}
  setTimeout(()=>e.target.textContent='Copiar fila de envio (JSON)',1600);});
-$('resetDemo').addEventListener('click',()=>{S.items=SAMPLE.map(d=>({...d,status:'pending'}));S.filter='all';S.cur=0;save();render();tab('fila');toast('Exemplo recomeçado',null);});
+$('resetDemo').addEventListener('click',()=>{S.items=SAMPLE.map(d=>({...d,status:'pending'}));S.filter='all';S.cur=0;save();render();tab('fila');toast('Lista restaurada',null);});
 document.addEventListener('keydown',e=>{
  if(S.tab!=='fila'||e.target.closest('textarea,input')||e.metaKey||e.ctrlKey||e.altKey)return;
  const v=vis();if(!v.length)return;const k=e.key.toLowerCase();
@@ -414,6 +413,6 @@ document.addEventListener('keydown',e=>{
 load();render();tab(H[location.hash]||'fila');
 }
 </script>
-<footer class="f">WATW · demonstração com dados fictícios · 11816 Inwood Rd #1358, Dallas, TX 75244</footer>
+<footer class="f">WATW · 11816 Inwood Rd #1358, Dallas, TX 75244</footer>
 </body>
 </html>
