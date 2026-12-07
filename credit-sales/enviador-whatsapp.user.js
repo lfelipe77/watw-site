@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.1.4
+// @version      1.1.5
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e lê as mensagens novas dos leads, sem abrir nem marcar conversas como lidas.
@@ -247,7 +247,10 @@
         (r.results || []).forEach((x) => { newIn += (x && x.new_in) || 0; });
       }
       if (ok) {
-        changed.forEach((c) => { seen[c.id._serialized] = c.t || 0; });
+        // remember only up to the newest message actually sent: WhatsApp can bump chat.t a moment before the message lands in chat.msgs
+        const sentMax = {};
+        toSend.forEach((x) => { sentMax[x.lid] = Math.max(0, ...x.msgs.map((m) => m.t || 0)); });
+        changed.forEach((c) => { const k = c.id._serialized; seen[k] = (k in sentMax) ? Math.min(c.t || 0, sentMax[k]) : (c.t || 0); });
         GM_setValue('seen3', seen);
         if (newIn) show('📥 ' + newIn + ' mensagem(ns) nova(s) de lead');
       }
