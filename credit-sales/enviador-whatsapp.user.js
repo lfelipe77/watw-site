@@ -1,15 +1,16 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.0.1
+// @version      1.1.0
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
-// @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/. Uma mensagem por aprovação, nunca reenvia.
+// @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e lê as mensagens novas dos leads, sem abrir nem marcar conversas como lidas.
 // @match        https://web.whatsapp.com/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @grant        unsafeWindow
 // @connect      olxwhjfcyfljqqjhpiaa.supabase.co
 // @run-at       document-idle
 // @noframes
@@ -176,6 +177,82 @@
     return seen ? null : null; // sent either way once the composer emptied; never resend
   }
 
+
+  // ---------- READER: new messages + phone numbers, straight from WhatsApp Web's memory ----------
+  // Reads the in-page data store, so it never opens a chat and never marks anything as read.
+  const READ_MS = 60000;
+  let reading = false, lastRead = 0;
+  const SKIP_TYPES = new Set(['e2e_notification', 'notification_template', 'gp2', 'protocol', 'ciphertext', 'call_log', 'notification', 'broadcast_notification']);
+  const mmss = (s) => { s = Math.round(Number(s) || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+  function store() {
+    try { const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : window); return W.require('WAWebCollections'); } catch (_) { return null; }
+  }
+  function msgOut(m) {
+    const t = m.type;
+    let body;
+    if (t === 'chat') body = m.body || '';
+    else if (t === 'ptt' || t === 'audio') body = '[áudio ' + mmss(m.duration) + ']';
+    else if (t === 'image') body = '[imagem]' + (m.caption ? ' ' + m.caption : '');
+    else if (t === 'video' || t === 'ptv') body = '[vídeo]' + (m.caption ? ' ' + m.caption : '');
+    else if (t === 'document') body = '[documento] ' + (m.filename || m.caption || '');
+    else if (t === 'revoked') body = '[mensagem apagada]';
+    else if (t === 'sticker') body = '[figurinha]';
+    else if (t === 'location') body = '[localização]';
+    else if (t === 'vcard' || t === 'multi_vcard') body = '[contato]';
+    else body = '[' + t + ']';
+    return { wid: m.id._serialized, from_me: !!m.id.fromMe, t: m.t, type: t, body, secs: (t === 'ptt' || t === 'audio') ? Math.round(Number(m.duration) || 0) : null };
+  }
+  function chatInfo(C, c) {
+    const ct = C.Contact.get(c.id);
+    const pn = ct && ct.phoneNumber && ct.phoneNumber.user ? ct.phoneNumber.user : (c.id.server === 'c.us' ? c.id.user : '');
+    return {
+      key: c.id._serialized,
+      title: norm(c.formattedTitle || (ct && (ct.name || ct.pushname)) || ''),
+      phone: pn ? '+' + pn : '',
+      lid: c.id._serialized,
+      is_contact: !!(ct && (ct.isMyContact || ct.isAddressBookContact)),
+      t: c.t || 0,
+    };
+  }
+  async function readTick() {
+    if (reading || busy || paused) return;
+    if (Date.now() - lastRead < READ_MS) return;
+    const C = store(); if (!C || !C.Chat) return;
+    reading = true; lastRead = Date.now();
+    try {
+      const seen = GM_getValue('seen', null) || {};
+      const firstRun = !GM_getValue('known', null);
+      if (firstRun) GM_setValue('known', Object.fromEntries(C.Chat.getModelsArray().map((c) => [c.id._serialized, 1])));
+      const known = GM_getValue('known', {});
+      const chats = C.Chat.getModelsArray().filter((c) => c.id && !['g.us', 'broadcast', 'newsletter'].includes(c.id.server) && !(c.id.user === 'status'));
+      const changed = chats.filter((c) => (c.t || 0) > (seen[c.id._serialized] || 0));
+      if (!changed.length) return;
+      const probe = changed.map((c) => ({ ...chatInfo(C, c), is_new: !known[c.id._serialized] }));
+      const sel = await api({ action: 'reader_select', chats: probe });
+      if (sel.status !== 200) return show('leitura: sem conexão');
+      const want = new Set(sel.keys || []);
+      const toSend = probe.filter((p) => want.has(p.key)).map((p) => {
+        const c = C.Chat.get(p.key);
+        const msgs = c ? c.msgs.getModelsArray().filter((m) => !SKIP_TYPES.has(m.type)).slice(-80).map(msgOut) : [];
+        return { title: p.title, phone: p.phone, lid: p.lid, is_contact: p.is_contact, msgs };
+      });
+      let ok = true, drafting = 0, newIn = 0;
+      for (let i = 0; i < toSend.length; i += 20) {
+        const r = await api({ action: 'reader_ingest', chats: toSend.slice(i, i + 20) });
+        if (r.status !== 200) { ok = false; break; }
+        drafting += r.drafting || 0;
+        (r.results || []).forEach((x) => { newIn += (x && x.new_in) || 0; });
+      }
+      if (ok) {
+        changed.forEach((c) => { seen[c.id._serialized] = c.t || 0; });
+        GM_setValue('seen', seen);
+        if (newIn) show('📥 ' + newIn + ' mensagem(ns) nova(s) de lead');
+      }
+    } catch (e) {
+      show('leitura: ' + (e && e.message || e));
+    } finally { reading = false; }
+  }
+
   async function tick() {
     if (paused || busy) return show();
     if (!searchInput()) return show('aguardando o WhatsApp carregar');
@@ -205,4 +282,5 @@
   show('iniciando');
   setTimeout(() => { mountBadge(); tick(); }, 8000);
   setInterval(tick, POLL_MS);
+  setInterval(() => { if (GM_getValue('pw', '')) readTick(); }, 15000);
 })();
