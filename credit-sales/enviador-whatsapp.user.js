@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.1.1
+// @version      1.1.2
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e lê as mensagens novas dos leads, sem abrir nem marcar conversas como lidas.
@@ -14,6 +14,7 @@
 // @connect      olxwhjfcyfljqqjhpiaa.supabase.co
 // @run-at       document-idle
 // @noframes
+// @sandbox      JavaScript
 // ==/UserScript==
 
 (function () {
@@ -217,7 +218,7 @@
   async function readTick() {
     if (reading || busy || paused) return;
     if (Date.now() - lastRead < READ_MS) return;
-    const C = store(); if (!C || !C.Chat) return;
+    const C = store(); if (!C || !C.Chat) { show('leitura: sem acesso à memória do WhatsApp'); console.warn('[CreditSales] reader: no WAWebCollections', typeof unsafeWindow, typeof (typeof unsafeWindow !== 'undefined' ? unsafeWindow.require : undefined)); return; }
     reading = true; lastRead = Date.now();
     try {
       const seen = GM_getValue('seen', null) || {};
@@ -226,10 +227,12 @@
       const known = GM_getValue('known', {});
       const chats = C.Chat.getModelsArray().filter((c) => c.id && !['g.us', 'broadcast', 'newsletter'].includes(c.id.server) && !(c.id.user === 'status'));
       const changed = chats.filter((c) => (c.t || 0) > (seen[c.id._serialized] || 0));
+      console.log('[CreditSales] reader: chats', chats.length, 'changed', changed.length);
       if (!changed.length) return;
       const probe = changed.map((c) => ({ ...chatInfo(C, c), is_new: !known[c.id._serialized] }));
       const sel = await api({ action: 'reader_select', chats: probe });
-      if (sel.status !== 200) return show('leitura: sem conexão');
+      if (sel.status !== 200) { console.warn('[CreditSales] reader_select', sel.status, sel.error, sel.detail); return show('leitura: sem conexão (' + sel.status + ')'); }
+      console.log('[CreditSales] reader: selected', (sel.keys || []).length);
       const want = new Set(sel.keys || []);
       const toSend = probe.filter((p) => want.has(p.key)).map((p) => {
         const c = C.Chat.get(p.key);
@@ -239,7 +242,7 @@
       let ok = true, drafting = 0, newIn = 0;
       for (let i = 0; i < toSend.length; i += 20) {
         const r = await api({ action: 'reader_ingest', chats: toSend.slice(i, i + 20) });
-        if (r.status !== 200) { ok = false; break; }
+        if (r.status !== 200) { console.warn('[CreditSales] reader_ingest', r.status, r.error, r.detail); ok = false; break; }
         drafting += r.drafting || 0;
         (r.results || []).forEach((x) => { newIn += (x && x.new_in) || 0; });
       }
