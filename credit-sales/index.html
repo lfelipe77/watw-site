@@ -171,8 +171,8 @@ function detHtml(x){
  const busy=S.busy[x.id];
  let actions='';
  if(x.st==='sending')actions='<p class="note">Na fila para enviar pelo WhatsApp…</p>';
- else if(x.st==='waiting')actions=`<p class="note">Enviada ${esc(fmt(x.ob.sent_at||x.ob.approved_at))}. Aguardando resposta do cliente. Quando ele responder, esta conversa volta para o topo.</p>`;
- else if(x.st==='skipped')actions='<p class="note">Você pulou este contato. Ele volta se o cliente responder.</p>';
+ else if(x.st==='waiting'&&!ed)actions=`<button class="btn" data-a="compose">Escrever outra mensagem</button><p class="note">Enviada ${esc(fmt(x.ob.sent_at||x.ob.approved_at))}. Aguardando resposta do cliente. Quando ele responder, esta conversa volta para o topo.</p>`;
+ else if(x.st==='skipped'&&!ed)actions='<button class="btn" data-a="compose">Escrever mensagem</button><p class="note">Você pulou este contato. Ele volta se o cliente responder.</p>';
  else actions=`${x.st==='failed'?`<div class="alert">Falhou: ${esc((x.ob&&x.ob.send_error)||'erro ao enviar')}. Você pode tentar de novo.</div>`:''}
   ${ed?`<label class="small" for="ta">Sua resposta</label><textarea id="ta">${esc(txt)}</textarea>`:`<div class="bubble"><small>Resposta sugerida${x.safe?' · segura':''}</small>${esc(txt)}</div>`}
   <div class="hint" role="status">${esc(S.hint[x.id]||'')}</div>
@@ -205,6 +205,7 @@ function act(a){
  if(a==='back'){S.mobile=false;$('app').classList.remove('dv');return}
  if(a==='pin'){PINS.has(id)?PINS.delete(id):PINS.add(id);try{localStorage.setItem(SK,JSON.stringify([...PINS]))}catch(e){}render();return}
  if(a==='edit'){S.editing=id;S.txt[id]=S.txt[id]??x.reply;render();const t=$('ta');t&&(t.focus(),t.setSelectionRange(t.value.length,t.value.length));return}
+ if(a==='compose'){S.editing=id;S.txt[id]='';render();const t=$('ta');t&&t.focus();return}
  if(a==='cancel'){S.editing=null;render();return}
  if(S.busy[id])return;
  if(a==='skip'){S.busy[id]=1;csFeed(pwd(),{action:'skip',lead_id:id,idem_key:'s'+Date.now()+Math.random()}).then(r=>{delete S.busy[id];ingest(r);toast(`${x.name} pulado`,null)}).catch(()=>{delete S.busy[id];S.hint[id]='Não consegui pular. Tente de novo.';render()});return}
