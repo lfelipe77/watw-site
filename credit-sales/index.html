@@ -30,7 +30,7 @@ p{margin:0 0 10px;max-width:68ch}
 .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);padding:0 max(5vw,16px);position:sticky;top:0;background:rgba(11,21,38,.86);backdrop-filter:blur(10px);z-index:4}
 .tabs button{flex:none;font:600 15px var(--fb);background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:12px 12px;min-height:46px;cursor:pointer}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--mint)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.search{width:100%;font:16px var(--fb);min-height:46px;border-radius:10px;border:1px solid var(--rule);padding:0 14px;background:var(--panel);color:var(--ink);margin:0 0 12px}.search:focus-visible{outline:3px solid var(--blue);outline-offset:1px}.tag.pin{background:rgba(124,240,197,.15);color:var(--mint)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .chip{font:14px var(--fb);border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:20px;padding:0 13px;min-height:38px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 button:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -119,6 +119,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);bo
 
 <main class="band"><div class="wrap">
 <section id="v-fila">
+<input id="q" class="search" type="search" placeholder="Buscar por nome ou telefone" aria-label="Buscar lead por nome ou telefone" autocomplete="off">
 <div class="chips" id="chips"></div>
 <div id="list"></div>
 <p class="small" id="keys">Atalhos no computador: J/K para navegar, A aprova, E edita, P pula.</p>
@@ -226,7 +227,10 @@ d8:[['in','Quero simular um carro de 60 mil',8700],['out','Oi Patrícia! Mandei 
 const PROD={imovel:'Imóvel',auto:'Auto',credito:'Crédito',servicos:'Serviços',outro:'Outro'};
 const STAGE={novo:'Novo',qualificando:'Qualificando',quente:'Quente',agendar:'Agendar',humano:'Precisa de você',frio:'Frio'};
 const FILTERS=[['all','Todos'],['hand','Precisam de você'],['call','Para ligar'],['novo','Novos'],['frio','Frios']];
-let S={items:[],filter:'all',cur:0,editing:null,tab:'fila',ask:{},open:{},busy:{},hint:{}};
+let PINS=new Set();try{PINS=new Set(JSON.parse(localStorage.getItem('cs-pins'))||[])}catch(e){}
+const isTest=d=>/teste/i.test(d.label||'')||/luiz felipe/i.test(d.name||'');
+const pinned=d=>isTest(d)||PINS.has(d.id);
+let S={q:'',items:[],filter:'all',cur:0,editing:null,tab:'fila',ask:{},open:{},busy:{},hint:{}};
 let SAMPLER=null,DICT=null,dictFor=null;
 let last=null;
 
@@ -244,7 +248,7 @@ function ingest(d){
    reply:l.draft_reply||`Oi ${first}, tudo bem? Aqui é a Ana 😊 Como posso te ajudar?`,next_step:l.next_step||'',
    slots:Array.isArray(l.draft_slots)?l.draft_slots:[],handoff:st.handoff!==undefined?st.handoff:(l.draft_handoff!==null&&l.draft_handoff!==undefined?l.draft_handoff:l.status==='check'),
    handoff_reason:'conferir a conversa antes de enviar',history:ex.length>1?ex.map(m=>({dir:'in',text:m.text,at:m.date})):null,
-   generic:!l.draft_reply,send:ob.status,send_error:ob.send_error,status:({queued:'approved',sending:'approved',sent:'approved',failed:'approved',skipped:'skipped'})[ob.status]||'pending',
+   label:l.label||'',generic:!l.draft_reply,send:ob.status,send_error:ob.send_error,status:({queued:'approved',sending:'approved',sent:'approved',failed:'approved',skipped:'skipped'})[ob.status]||'pending',
    final_text:ob.text&&ob.status!=='skipped'&&ob.status!=='cancelled'?ob.text:(o.final_text??st.final_text),approved_at:ob.approved_at};});
  if(!S.editing)render();else counts();}
 let POLL=null;
@@ -254,8 +258,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){let pw=''
 function hist(d){if(Array.isArray(d.history)&&d.history.length)return d.history;const h=HIST[d.id];return h?h.map(([dir,text,m])=>({dir,text,at:ago(m)})):[];}
 function save(){S.items.forEach(d=>{STATE[d.id]={status:d.status,final_text:d.final_text,approved_at:d.approved_at,handoff:d.handoff}});try{localStorage.setItem(SK,JSON.stringify(STATE))}catch(e){}}
 const pend=()=>S.items.filter(d=>d.status==='pending');
-function vis(){return pend().filter(d=>S.filter==='all'||(S.filter==='hand'&&d.handoff)||(S.filter==='call'&&['quente','agendar'].includes(d.stage))||d.stage===S.filter)
- .sort((a,b)=>(b.handoff?1:0)-(a.handoff?1:0)||new Date(b.last_message_at)-new Date(a.last_message_at));}
+const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function match(d){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(/\D/g,'');
+ return norm(d.name).includes(q)||norm(d.label).includes(q)||norm(d.question).includes(q)||(dq.length>=3&&String(d.chat_id||'').replace(/\D/g,'').includes(dq));}
+function vis(){const q=S.q.trim();return pend().filter(d=>match(d)&&(q||S.filter==='all'||(S.filter==='hand'&&d.handoff)||(S.filter==='call'&&['quente','agendar'].includes(d.stage))||d.stage===S.filter))
+ .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||(b.handoff?1:0)-(a.handoff?1:0)||new Date(b.last_message_at)-new Date(a.last_message_at));}
 function since(iso){const m=Math.max(1,Math.round((Date.now()-new Date(iso))/60000));return m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`;}
 const mask=p=>{const d=String(p||'').replace(/\D/g,'');return d.length>=6?`(${d.slice(2,4)}) 9····-${d.slice(-4)}`:'número oculto'};
 const ini=n=>String(n||'?').replace(/^(Seu|Dona|Sr\.?|Sra\.?)\s+/i,'').trim().slice(0,1).toUpperCase();
@@ -268,7 +275,7 @@ function slip(d,i){
  return `<article class="slip${d.handoff?' hand':''}${i===S.cur?' cur':''}" data-id="${esc(d.id)}" tabindex="-1">
  <div class="hd"><div class="av" aria-hidden="true">${esc(ini(d.name))}</div>
  <div style="flex:1 1 10em"><div class="nm">${esc(d.name||'Sem nome')}</div><div class="meta">${esc(mask(d.chat_id))} · ${esc(since(d.last_message_at))}</div></div>
- <span class="tag">${esc(PROD[d.product]||'Outro')}</span><span class="tag st-${esc(d.stage)}">${esc(STAGE[d.stage]||d.stage)}</span></div>
+ ${isTest(d)?'<span class="tag pin">Teste</span>':PINS.has(d.id)?'<span class="tag pin">Fixado</span>':''}<span class="tag">${esc(PROD[d.product]||'Outro')}</span><span class="tag st-${esc(d.stage)}">${esc(STAGE[d.stage]||d.stage)}</span></div>
  ${d.handoff?`<div class="alert">Precisa de você: ${esc(d.handoff_reason||'assunto sensível')}</div>`:''}
  ${d.optout?`<div class="alert">Pedido para parar: depois desta resposta, o contato fica bloqueado.</div>`:''}
  <div class="q">“${esc(d.last_message)}”</div>
@@ -288,14 +295,14 @@ function slip(d,i){
  <div class="acts">
  ${ed?`<button class="btn pri" data-a="saveok">Salvar e enviar</button><button class="btn" data-a="cancel">Cancelar</button>`
  :`<button class="btn pri" data-a="ok"${d.generic&&(d.final_text??d.reply)===d.reply?' disabled title="Resposta genérica: edite o texto antes de aprovar"':''}>Aprovar e enviar<kbd>A</kbd></button><button class="btn" data-a="edit">Editar<kbd>E</kbd></button><button class="btn" data-a="skip">Pular<kbd>P</kbd></button>`}
- <button class="btn warn" data-a="hand">${d.handoff?'Tirar alerta':'Eu respondo'}</button>
+ <button class="btn" data-a="pin">${PINS.has(d.id)?'Desafixar':'Fixar no topo'}</button><button class="btn warn" data-a="hand">${d.handoff?'Tirar alerta':'Eu respondo'}</button>
  </div></article>`;}
 
 function render(){
  counts();
  $('chips').innerHTML=FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('');
  const v=vis();if(S.cur>=v.length)S.cur=Math.max(0,v.length-1);
- $('list').innerHTML=v.length?v.map(slip).join(''):`<div class="empty"><b>Tudo em dia ✓</b>${pend().length?'Nada neste filtro.':'Nenhuma resposta esperando aprovação.'}</div>`;
+ $('list').innerHTML=v.length?v.map(slip).join(''):`<div class="empty"><b>Tudo em dia ✓</b>${pend().length?'Nada encontrado.':'Nenhuma resposta esperando aprovação.'}</div>`;
  const ok=S.items.filter(d=>d.status==='approved');
  $('okList').innerHTML=ok.length?ok.map(d=>`<div class="done"><div class="hd"><b>${esc(d.name)}</b><span class="meta">${esc(mask(d.chat_id))}</span><span class="st" style="color:${d.send==='failed'?'var(--red)':'var(--ok)'}">${({queued:'Na fila',sending:'Enviando',sent:'Enviada',failed:'Falhou'})[d.send]||'Na fila'}${d.send==='failed'&&d.send_error?': '+esc(d.send_error):''}</span></div><div class="bubble" style="margin-left:0">${esc(d.final_text??d.reply)}</div></div>`).join(''):'<p class="small">Nenhuma aprovada ainda.</p>';
  const sk=S.items.filter(d=>d.status==='skipped').length;
@@ -324,6 +331,7 @@ function act(id,a){
  if(a==='cancel'){S.editing=null;render();return}
  if(a==='ai'){rewrite(id);return}
  if(a==='mic'){mic(id);return}
+ if(a==='pin'){PINS.has(id)?PINS.delete(id):PINS.add(id);try{localStorage.setItem('cs-pins',JSON.stringify([...PINS]))}catch(e){}S.cur=0;render();return}
  if(a==='hand'){d.handoff=!d.handoff;if(d.handoff&&!d.handoff_reason)d.handoff_reason='Você vai responder pessoalmente';save();render();}
 }
 function out(id,fn){const el=document.querySelector(`.slip[data-id="${CSS.escape(id)}"]`);if(el&&!matchMedia('(prefers-reduced-motion: reduce)').matches){el.classList.add('out');setTimeout(fn,180)}else fn();}
@@ -424,6 +432,7 @@ TABS.forEach(k=>$('t-'+k).addEventListener('click',()=>tab(k)));
 const H={'#aprovadas':'ok','#importar':'imp','#como-funciona':'como'};
 window.addEventListener('hashchange',()=>tab(H[location.hash]||'fila'));
 $('impBtn').addEventListener('click',importJSON);
+$('q').addEventListener('input',e=>{S.q=e.target.value;S.cur=0;render()});
 $('impEx').addEventListener('click',()=>{$('impTxt').value=JSON.stringify(FMT,null,2);$('impErr').textContent='Modelo colado. Toque em Adicionar à fila.'});
 $('copyQueue').addEventListener('click',async e=>{
  const q=S.items.filter(d=>d.status==='approved').map(d=>({chat_id:d.chat_id,name:d.name,text:d.final_text??d.reply,approved_at:d.approved_at,optout_after:!!d.optout}));
