@@ -248,7 +248,7 @@ function ingest(d){
    question:l.summary||'',action_needed:l.draft_action||'Abrir a conversa e conferir antes de responder',
    reply:l.draft_reply||`Oi ${first}, tudo bem? Aqui é a Ana 😊 Como posso te ajudar?`,next_step:l.next_step||'',
    slots:Array.isArray(l.draft_slots)?l.draft_slots:[],handoff:st.handoff!==undefined?st.handoff:(l.draft_handoff!==null&&l.draft_handoff!==undefined?l.draft_handoff:l.status==='check'),
-   handoff_reason:'conferir a conversa antes de enviar',history:ms.length?ms:ex.length>1?ex.map(m=>({dir:'in',text:m.text,at:m.date})):null,
+   handoff_reason:'conferir a conversa antes de enviar',history:ms.length?ms:ex.length?ex.map(m=>({dir:'in',text:m.text,at:m.date})):null,
    label:l.label||'',generic:!l.draft_reply,send:ob.status,send_error:ob.send_error,status:({queued:'approved',sending:'approved',sent:'approved',failed:'approved',skipped:'skipped'})[ob.status]||'pending',
    final_text:ob.text&&ob.status!=='skipped'&&ob.status!=='cancelled'?ob.text:(o.final_text??st.final_text),approved_at:ob.approved_at};});
  if(!S.editing)render();else counts();}
@@ -265,6 +265,7 @@ function match(d){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(
 function vis(){const q=S.q.trim();return pend().filter(d=>match(d)&&(q||S.filter==='all'||(S.filter==='hand'&&d.handoff)||(S.filter==='call'&&['quente','agendar'].includes(d.stage))||d.stage===S.filter))
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||(b.handoff?1:0)-(a.handoff?1:0)||new Date(b.last_message_at)-new Date(a.last_message_at));}
 function since(iso){const m=Math.max(1,Math.round((Date.now()-new Date(iso))/60000));return m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`;}
+const phone=p=>{const t=String(p||'').trim();return /^\+?\d[\d\s().-]{7,}$/.test(t)?t:'número não capturado'};
 const mask=p=>{const d=String(p||'').replace(/\D/g,'');return d.length>=6?`(${d.slice(2,4)}) 9····-${d.slice(-4)}`:'número oculto'};
 const ini=n=>String(n||'?').replace(/^(Seu|Dona|Sr\.?|Sra\.?)\s+/i,'').trim().slice(0,1).toUpperCase();
 
@@ -275,12 +276,12 @@ function slip(d,i){
  const ed=S.editing===d.id;
  return `<article class="slip${d.handoff?' hand':''}${i===S.cur?' cur':''}" data-id="${esc(d.id)}" tabindex="-1">
  <div class="hd"><div class="av" aria-hidden="true">${esc(ini(d.name))}</div>
- <div style="flex:1 1 10em"><div class="nm">${esc(d.name||'Sem nome')}</div><div class="meta">${esc(isTest(d)?(d.chat_id||''):mask(d.chat_id))} · ${esc(since(d.last_message_at))}</div></div>
+ <div style="flex:1 1 10em"><div class="nm">${esc(d.name||'Sem nome')}</div><div class="meta">${esc(phone(d.chat_id))} · ${esc(since(d.last_message_at))}</div></div>
  ${isTest(d)?'<span class="tag pin">Teste</span>':PINS.has(d.id)?'<span class="tag pin">Fixado</span>':''}<span class="tag">${esc(PROD[d.product]||'Outro')}</span><span class="tag st-${esc(d.stage)}">${esc(STAGE[d.stage]||d.stage)}</span></div>
  ${d.handoff?`<div class="alert">Precisa de você: ${esc(d.handoff_reason||'assunto sensível')}</div>`:''}
  ${d.optout?`<div class="alert">Pedido para parar: depois desta resposta, o contato fica bloqueado.</div>`:''}
  <div class="q">“${esc(d.last_message)}”</div>
- ${hist(d).length>1?`<details class="conv" data-conv="${esc(d.id)}"${(S.open[d.id]??isTest(d))?' open':''}><summary>Ver conversa (${hist(d).length} mensagens)</summary><div class="msgs">${hist(d).slice(isTest(d)?-200:-8).map(m=>`<div class="m ${m.dir==='out'?'out':''}"><small>${m.dir==='out'?'Você':esc(d.name)} · ${esc(isTest(d)&&!isNaN(new Date(m.at))?new Date(m.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):since(m.at))}</small>${esc(m.text)}</div>`).join('')}</div></details>`:''}
+ ${hist(d).length?`<details class="conv" data-conv="${esc(d.id)}"${(S.open[d.id]??isTest(d))?' open':''}><summary>Ver conversa (${hist(d).length} mensagens)</summary><div class="msgs">${hist(d).slice(-300).map(m=>`<div class="m ${m.dir==='out'?'out':''}"><small>${m.dir==='out'?'Você':esc(d.name)} · ${esc(String(m.at).length>10&&!isNaN(new Date(m.at))?new Date(m.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):String(m.at||''))}</small>${esc(m.text)}</div>`).join('')}</div></details>`:`<div class="row"><span>Conversa</span><span>não capturada (só o resumo abaixo)</span></div>`}
  <div class="row"><span>Pergunta</span><span>${esc(d.question)}</span></div>
  <div class="row"><span>Ação</span><span><b>${esc(d.action_needed)}</b></span></div>
  ${ed?`<label class="small" for="ta-${esc(d.id)}">Sua resposta</label><textarea id="ta-${esc(d.id)}">${esc(d.final_text??d.reply)}</textarea>`
@@ -305,7 +306,7 @@ function render(){
  const v=vis();if(S.cur>=v.length)S.cur=Math.max(0,v.length-1);
  $('list').innerHTML=v.length?v.map(slip).join(''):`<div class="empty"><b>Tudo em dia ✓</b>${pend().length?'Nada encontrado.':'Nenhuma resposta esperando aprovação.'}</div>`;
  const ok=S.items.filter(d=>d.status==='approved');
- $('okList').innerHTML=ok.length?ok.map(d=>`<div class="done"><div class="hd"><b>${esc(d.name)}</b><span class="meta">${esc(mask(d.chat_id))}</span><span class="st" style="color:${d.send==='failed'?'var(--red)':'var(--ok)'}">${({queued:'Na fila',sending:'Enviando',sent:'Enviada',failed:'Falhou'})[d.send]||'Na fila'}${d.send==='failed'&&d.send_error?': '+esc(d.send_error):''}</span></div><div class="bubble" style="margin-left:0">${esc(d.final_text??d.reply)}</div></div>`).join(''):'<p class="small">Nenhuma aprovada ainda.</p>';
+ $('okList').innerHTML=ok.length?ok.map(d=>`<div class="done"><div class="hd"><b>${esc(d.name)}</b><span class="meta">${esc(phone(d.chat_id))}</span><span class="st" style="color:${d.send==='failed'?'var(--red)':'var(--ok)'}">${({queued:'Na fila',sending:'Enviando',sent:'Enviada',failed:'Falhou'})[d.send]||'Na fila'}${d.send==='failed'&&d.send_error?': '+esc(d.send_error):''}</span></div><div class="bubble" style="margin-left:0">${esc(d.final_text??d.reply)}</div></div>`).join(''):'<p class="small">Nenhuma aprovada ainda.</p>';
  const sk=S.items.filter(d=>d.status==='skipped').length;
  $('sub').textContent=`Ana · ${pend().length} respostas prontas para revisar${sk?` · ${sk} puladas`:''}. Leia, ajuste se quiser, e aprove.`;
 }
