@@ -37,7 +37,8 @@ body{margin:0;background:radial-gradient(900px 420px at 8% -8%,rgba(76,102,255,.
 .locked .wa{display:none}
 html,body{height:100%}
 body{overflow:hidden;background:var(--bg)}
-.wa{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr) auto;height:100dvh}
+.wa{display:grid;grid-template-columns:minmax(280px,340px) minmax(360px,560px) minmax(320px,1fr);height:100dvh}
+.qd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(124,240,197,.08);border-top:1px solid var(--rule);color:var(--mint);font-size:14px}.qd button{background:transparent;border:1px solid var(--rule);color:var(--mute);border-radius:14px;padding:6px 12px;cursor:pointer}
 .col{display:flex;flex-direction:column;min-height:0;min-width:0}
 .sd{border-right:1px solid var(--rule);background:var(--panel)}
 .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--rule);min-height:60px}
@@ -87,7 +88,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .sn[disabled]{opacity:.4}
 .hint{font-size:12.5px;color:#ffb3c2;margin:4px 6px 0;min-height:1em}
 .kb{font-size:11.5px;color:var(--mute);margin:2px 6px 0}
-.pn{width:320px;border-left:1px solid var(--rule);background:var(--panel);overflow-y:auto;padding:14px}
+.pn{width:auto;border-left:1px solid var(--rule);background:var(--panel);overflow-y:auto;padding:14px}
 .pn[hidden]{display:none}
 .pn h4{margin:14px 0 6px;font:700 12px var(--fm);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .pn h4:first-child{margin-top:0}
@@ -102,7 +103,26 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .em b{display:block;font:700 22px var(--fd);color:var(--ink);margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:flex;gap:12px;align-items:center;background:var(--mint);color:#06210f;font-weight:600;padding:10px 12px 10px 16px;border-radius:24px;max-width:calc(100vw - 24px);font-size:15px}.toast button{font:600 14px var(--fb);background:none;border:1px solid currentColor;color:inherit;border-radius:16px;min-height:34px;padding:0 12px;cursor:pointer;white-space:nowrap}.toast[hidden]{display:none}
 @media(max-width:700px){.wa{grid-template-columns:1fr}.mn{display:none}.wa.chat .sd{display:none}.wa.chat .mn{display:flex}.back{display:grid}.pn{position:fixed;inset:0 0 0 auto;width:min(340px,92vw);z-index:8;box-shadow:-20px 0 50px rgba(0,0,0,.5)}.b{max-width:88%}.kb{display:none}}
-@media(min-width:701px) and (max-width:1100px){.pn{position:fixed;inset:0 0 0 auto;width:min(340px,92vw);z-index:8;box-shadow:-20px 0 50px rgba(0,0,0,.5)}}
+@media(min-width:701px) and (max-width:1100px){.wa{grid-template-columns:minmax(260px,340px) minmax(0,1fr)}.pn{position:fixed;inset:0 0 0 auto;width:min(340px,92vw);z-index:8;box-shadow:-20px 0 50px rgba(0,0,0,.5)}}
+
+#vw{width:auto;border-radius:20px;padding:0 12px;font:600 13px var(--fb);background:var(--surface);color:var(--ink);border:1px solid var(--rule);margin-left:auto;margin-right:8px;white-space:nowrap}
+.bd{display:none;flex-direction:column;min-width:0;overflow:hidden;grid-column:2/4}
+.wa.board .mn,.wa.board .pn{display:none!important}.wa.board .bd{display:flex}
+.bt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--rule);font-size:14px;color:var(--mute)}
+.bt b{color:var(--ink)}.bt button{border:0;border-radius:18px;padding:8px 14px;font:700 13px var(--fb);cursor:pointer;background:var(--mint);color:#06210f}.bt button.g{background:var(--surface);color:var(--ink);border:1px solid var(--rule)}.bt button[disabled]{opacity:.4;cursor:not-allowed}
+.bw{overflow:auto;flex:1}
+.tb{width:100%;border-collapse:collapse;font-size:13.5px}
+.tb th{position:sticky;top:0;background:var(--panel);text-align:left;font:600 11px var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:9px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
+.tb td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+.tb tr.r{cursor:pointer}.tb tr.r:hover td{background:rgba(142,160,255,.07)}
+.tb .nm2{font-weight:600;color:var(--ink)}.tb .ph{font:12px var(--fm);color:var(--mute)}
+.tg2{display:inline-block;border-radius:10px;padding:2px 8px;font:600 12px var(--fb);white-space:nowrap}
+.tg2.hot{background:rgba(255,107,139,.18);color:#ff9bb1}.tg2.warm{background:rgba(255,200,87,.16);color:#ffd27a}.tg2.cold{background:rgba(142,160,255,.16);color:#a9b8ff}.tg2.no{background:var(--surface);color:var(--mute)}
+.tg2.st-new{background:rgba(255,107,139,.14);color:#ff9bb1}.tg2.st-ok{background:rgba(124,240,197,.14);color:var(--mint)}.tg2.st-w{background:var(--surface);color:var(--mute)}
+.kn span{display:inline-block;background:var(--surface);border-radius:8px;padding:1px 7px;margin:1px 3px 1px 0;font-size:12px}.ms3{color:#ffd27a;font-size:12px}
+.sgt{max-width:300px;color:var(--mute);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sd .bar{flex-wrap:wrap;gap:8px;height:auto;min-height:60px;padding-top:10px;padding-bottom:10px}.sd .bar .t{flex:1 0 100%}#vw{margin-left:0}
+@media(max-width:700px){#vw{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 </style>
@@ -111,7 +131,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 <div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 <div class="wa" id="wa">
 <aside class="col sd">
- <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v3 conversas</span></div><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
+ <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v3 conversas</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
  <div class="sb"><input id="q" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar nome ou telefone" autocomplete="off"></div>
  <div class="chips" id="fl"></div>
  <div class="cl" id="cl"></div>
@@ -122,6 +142,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
  <div class="cp" id="cp"></div>
 </main>
 <aside class="pn" id="pn" hidden></aside>
+<section class="col bd" id="bd"></section>
 </div>
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 <script>
@@ -172,7 +193,7 @@ function ingest(d){
    suggestion:sug,safe:!!l.draft_safe&&!!sug&&!l.opted_out&&l.draft_handoff!==true&&l.status!=='check'&&l.status!=='not-lead',
    qual:l.qual&&typeof l.qual==='object'?l.qual:null,paused:!!l.human_until&&new Date(l.human_until)>new Date(),
    temp:(l.qual&&l.qual.temp)||({hot:'hot',warm:'warm',cold:'cold'})[l.status]||'',notLead:l.status==='not-lead',
-   key:(l.draft_updated_at||'')+'|'+(l.draft_reply||'')};});
+   key:(l.draft_updated_at||'')+'|'+(l.draft_reply||'')+'|'+dv.st};});
  if(!S.sel||!S.items.some(x=>x.id===S.sel)){S.sel=null;if(!matchMedia('(max-width:700px)').matches){const v=vis();if(v[0])S.sel=v[0].id}}
  renderAll();
 }
@@ -189,6 +210,7 @@ function renderList(){
  $('cl').innerHTML=v.length?v.map(x=>{const lm=x.hist.length?x.hist[x.hist.length-1]:null;
   return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
  const safe=S.items.filter(x=>x.st==='new'&&x.safe).length;const bt=$('batch');bt.hidden=!safe;bt.textContent=safe?'✓✓ Aprovar '+safe+' seguras':'';delete bt.dataset.c;
+ if(S.view==='board')renderBoard();
 }
 function renderChat(){
  const x=S.items.find(i=>i.id===S.sel);
@@ -206,11 +228,12 @@ function renderChat(){
 }
 function renderComposer(force){
  const x=S.items.find(i=>i.id===S.sel);const cp=$('cp');if(!x)return;
+ if(x.st==='sending'){if(cp.dataset.id===x.id&&cp.dataset.key===x.key&&cp.querySelector('.qd'))return;cp.innerHTML=`<div class="qd"><span>⏳ Na fila para enviar. Sai no WhatsApp em instantes.</span><button data-a="cancelq">Cancelar envio</button></div>`;cp.dataset.id=x.id;cp.dataset.key=x.key;return}
  const same=cp.dataset.id===x.id&&cp.querySelector('textarea');
  if(same&&!force&&(S.dirty[x.id]||cp.dataset.key===x.key)){updSend(x);return}
  if(!S.dirty[x.id])S.txt[x.id]=x.suggestion;
  const v=S.txt[x.id]??'';
- const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">✨ Sugestão da IA${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>');
+ const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">✨ Sugestão da IA${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
  cp.innerHTML=`${sg}<div class="cr"><textarea id="ta" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem">${esc(v)}</textarea><button class="sn" id="sn" aria-label="Enviar">➤</button></div><div class="hint" id="ht" role="status">${esc(S.hint[x.id]||'')}</div><div class="kb">Enter envia · Shift+Enter nova linha · Alt+↑/↓ troca de conversa</div>`;
  cp.dataset.id=x.id;cp.dataset.key=x.key;autoh($('ta'));updSend(x);
 }
@@ -230,7 +253,40 @@ function renderPanel(){
  <h4>Notas</h4><textarea id="nt" placeholder="Anotações sobre este cliente">${esc(x.l.notes||'')}</textarea><div class="pb"><button data-a="note">Salvar nota</button></div>
  <h4>Ações</h4><div class="pb"><button data-a="skip">Pular (sem responder)</button><button data-a="pause">${x.paused?'Retomar IA':'Pausar IA (24 h)'}</button><button data-a="pin">${S.pins.has(x.id)?'Desafixar':'Fixar no topo'}</button><button class="dn" data-a="notlead">${x.notLead?'É lead (voltar)':'Não é lead'}</button></div>`;
 }
-function renderAll(){renderList();renderChat();renderComposer(false);renderPanel()}
+
+const STL=x=>!x.hist.length?['Sem abrir','w']:x.st==='new'?['Não atendida','new']:x.st==='failed'?['Falhou','new']:x.st==='sending'?['Na fila','ok']:x.st==='waiting'?['Atendida','ok']:['Pulada','w'];
+S.view='chat';S.pick=new Set();
+function setView(v){S.view=v;$('wa').classList.toggle('board',v==='board');$('vw').textContent=v==='board'?'💬 Conversas':'▦ Quadro';v==='board'?renderBoard():renderAll()}
+function renderBoard(){
+ if(S.view!=='board')return;const v=vis();
+ for(const id of [...S.pick])if(!S.items.some(x=>x.id===id))S.pick.delete(id);
+ const sel=v.filter(x=>S.pick.has(x.id)),okSel=sel.filter(x=>x.st==='new'&&x.safe),okAll=v.filter(x=>x.st==='new'&&x.safe);
+ const tl={hot:'Quente',warm:'Morno',cold:'Frio'};
+ const rows=v.map(x=>{const q=x.qual||(x.l&&x.l.qual)||null,known=q&&q.known?Object.entries(q.known):[],miss=q&&Array.isArray(q.missing)?q.missing:[],[sl,sc]=STL(x),lm=x.hist.length?x.hist[x.hist.length-1]:null;
+  return `<tr class="r" data-id="${esc(x.id)}"><td><input type="checkbox" data-pk="${esc(x.id)}" ${S.pick.has(x.id)?'checked':''} aria-label="Selecionar ${esc(x.name)}"></td>
+  <td><div class="nm2">${esc(x.name)}</div><div class="ph">${esc(x.phone||'sem número')}</div></td>
+  <td><span class="tg2 ${x.temp||'no'}">${tl[x.temp]||'Sem nota'}</span></td>
+  <td class="kn">${known.length?known.map(([k,val])=>`<span><b>${esc(k)}:</b> ${esc(val)}</span>`).join(''):'<span style="color:var(--mute)">—</span>'}</td>
+  <td class="ms3">${miss.length?miss.map(esc).join(', '):''}</td>
+  <td><span class="tg2 st-${sc}">${sl}</span>${x.paused?' <span class="tg2 no">IA pausada</span>':''}</td>
+  <td style="white-space:nowrap">${lm?esc(hm(lm.at)):''}</td>
+  <td><div class="sgt">${x.suggestion?(x.safe?'✓ ':'')+esc(x.suggestion):(lm?esc(lm.text||''):'')}</div></td></tr>`}).join('');
+ $('bd').innerHTML=`<div class="bar"><div class="t">Quadro <span style="font:400 12px var(--fm);opacity:.6">${v.length} conversas · filtros e busca à esquerda</span></div></div>
+ <div class="bt"><label><input type="checkbox" id="pkAll" ${v.length&&sel.length===v.length?'checked':''}> Selecionar todas</label><span><b>${sel.length}</b> selecionadas · <b>${okSel.length}</b> seguras</span><button id="pkSafe" class="g">Selecionar seguras (${okAll.length})</button><button id="pkGo" ${okSel.length?'':'disabled'}>✓✓ Aprovar ${okSel.length} seguras</button></div>
+ <div class="bw"><table class="tb"><thead><tr><th></th><th>Cliente</th><th>Qualificação</th><th>O que sabemos</th><th>Falta saber</th><th>Estado</th><th>Último</th><th>Sugestão da IA / última msg</th></tr></thead><tbody>${rows||'<tr><td colspan="8" style="padding:30px;text-align:center;color:var(--mute)">Nenhuma conversa neste filtro.</td></tr>'}</tbody></table></div>`;
+}
+document.addEventListener('click',e=>{
+ if(e.target.id==='vw'){setView(S.view==='board'?'chat':'board');return}
+ if(S.view!=='board')return;
+ const pk=e.target.closest('[data-pk]');if(pk){pk.checked?S.pick.add(pk.dataset.pk):S.pick.delete(pk.dataset.pk);renderBoard();return}
+ if(e.target.id==='pkAll'){const v=vis();e.target.checked?v.forEach(x=>S.pick.add(x.id)):v.forEach(x=>S.pick.delete(x.id));renderBoard();return}
+ if(e.target.id==='pkSafe'){vis().filter(x=>x.st==='new'&&x.safe).forEach(x=>S.pick.add(x.id));renderBoard();return}
+ if(e.target.id==='pkGo'){const items=vis().filter(x=>S.pick.has(x.id)&&x.st==='new'&&x.safe);if(!items.length)return;const b=e.target;
+  if(!b.dataset.c){b.dataset.c='1';b.textContent='Toque de novo: enviar '+items.length;setTimeout(()=>{if(b.isConnected){delete b.dataset.c;renderBoard()}},5000);return}
+  b.disabled=true;call({action:'approve_many',items:items.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random()}))}).then(r=>{S.pick.clear();ingest(r);const bb=r.batch||{};toast(`${bb.queued||0} na fila${bb.skipped?`, ${bb.skipped} ignoradas`:''}`,null)}).catch(()=>{toast('Não consegui enviar o lote.',null);renderBoard()});return}
+ const tr=e.target.closest('#bd tr.r');if(tr){S.view='chat';$('wa').classList.remove('board');$('vw').textContent='▦ Quadro';select(tr.dataset.id)}
+});
+function renderAll(){renderList();if(S.view==='board'){renderBoard();return}renderChat();renderComposer(false);renderPanel()}
 function select(id){S.sel=id;S.cf=null;$('wa').classList.add('chat');renderAll();const t=$('ta');if(t&&!matchMedia('(max-width:700px)').matches)t.focus()}
 const call=body=>csFeed(pwd(),body);
 function nextNeeding(fromId){const v=vis();const i=v.findIndex(x=>x.id===fromId);const rest=v.slice(i+1).concat(v.slice(0,i));return rest.find(x=>needs(x)&&x.id!==fromId)}
@@ -255,6 +311,7 @@ function act(a){
  if(a==='back'){S.sel=null;$('wa').classList.remove('chat');renderAll();return}
  if(a==='panel'){S.panel=!S.panel;$('pn').dataset.id='';renderPanel();return}
  if(!x)return;
+ if(a==='cancelq'){call({action:'cancel',lead_id:x.id}).then(r=>{ingest(r);toast('Envio cancelado',null)}).catch(()=>toast('Não consegui cancelar.',null));return}
  if(a==='usesug'){S.dirty[x.id]=false;$('cp').dataset.key='';renderComposer(true);return}
  if(a==='pin'){S.pins.has(x.id)?S.pins.delete(x.id):S.pins.add(x.id);renderAll();return}
  if(a==='skip'){const nxt=nextNeeding(x.id);call({action:'skip',lead_id:x.id,idem_key:'s'+Date.now()+Math.random()}).then(r=>{ingest(r);toast(x.name+' pulado',null);if(nxt)select(nxt.id)}).catch(()=>toast('Não consegui pular.',null));return}
