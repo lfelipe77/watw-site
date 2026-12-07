@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.1.2
+// @version      1.1.3
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e lê as mensagens novas dos leads, sem abrir nem marcar conversas como lidas.
@@ -222,14 +222,14 @@
     reading = true; lastRead = Date.now();
     try {
       const seen = GM_getValue('seen', null) || {};
-      const firstRun = !GM_getValue('known', null);
-      if (firstRun) GM_setValue('known', Object.fromEntries(C.Chat.getModelsArray().map((c) => [c.id._serialized, 1])));
-      const known = GM_getValue('known', {});
+      // a chat counts as a possible new lead if it has unread messages or got a message after the reader was first installed
+      let start = GM_getValue('start', 0);
+      if (!start) { start = Math.floor(Date.now() / 1000) - 6 * 3600; GM_setValue('start', start); }
       const chats = C.Chat.getModelsArray().filter((c) => c.id && !['g.us', 'broadcast', 'newsletter'].includes(c.id.server) && !(c.id.user === 'status'));
       const changed = chats.filter((c) => (c.t || 0) > (seen[c.id._serialized] || 0));
       console.log('[CreditSales] reader: chats', chats.length, 'changed', changed.length);
       if (!changed.length) return;
-      const probe = changed.map((c) => ({ ...chatInfo(C, c), is_new: !known[c.id._serialized] }));
+      const probe = changed.map((c) => ({ ...chatInfo(C, c), is_new: (c.unreadCount || 0) > 0 || (c.t || 0) > start }));
       const sel = await api({ action: 'reader_select', chats: probe });
       if (sel.status !== 200) { console.warn('[CreditSales] reader_select', sel.status, sel.error, sel.detail); return show('leitura: sem conexão (' + sel.status + ')'); }
       console.log('[CreditSales] reader: selected', (sel.keys || []).length);
@@ -237,7 +237,7 @@
       const toSend = probe.filter((p) => want.has(p.key)).map((p) => {
         const c = C.Chat.get(p.key);
         const msgs = c ? c.msgs.getModelsArray().filter((m) => !SKIP_TYPES.has(m.type)).slice(-80).map(msgOut) : [];
-        return { title: p.title, phone: p.phone, lid: p.lid, is_contact: p.is_contact, msgs };
+        return { title: p.title, phone: p.phone, lid: p.lid, is_contact: p.is_contact, is_new: p.is_new, msgs };
       });
       let ok = true, drafting = 0, newIn = 0;
       for (let i = 0; i < toSend.length; i += 20) {
