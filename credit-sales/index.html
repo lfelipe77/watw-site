@@ -158,7 +158,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font-size:13px;border-top:
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script>
-{const H="0a8e6f68166eaf9f481dac53ccc510f946efb423cf28c63d8dae5062c65e0d5f";const ok=()=>{document.body.className='unlocked'};
+{const H="97d9b6ca4b70b042c1fcd0ae0cef564bb3dad6f99e8c8af933062245fea312a2";const ok=()=>{document.body.className='unlocked'};
 try{if(sessionStorage.getItem('cs-ok')===H)ok()}catch(e){}
 document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();
  const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(document.getElementById('gp').value.trim()));
