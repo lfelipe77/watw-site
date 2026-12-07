@@ -127,7 +127,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 window.csFeed=async(pw,x)=>{const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw,...(x||{})})});if(r.status===409||r.status===400||r.status===404){const j=await r.json().catch(()=>({}));throw {rej:j.error||'rejected'}}if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()};
 document.getElementById('ge2').addEventListener('click',e=>{const i=document.getElementById('gp'),b=e.currentTarget,show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');b.querySelector('.slash').style.display=show?'':'none';});
 document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();const er=document.getElementById('ge'),pw=document.getElementById('gp').value.trim();er.textContent='';
- try{const d=await csFeed(pw);try{sessionStorage.setItem('cs-pw',pw)}catch(_){}document.body.className='unlocked';window.dispatchEvent(new CustomEvent('cs-data',{detail:d}))}
+ try{const d=await csFeed(pw,{remember:true});try{if(d.token)localStorage.setItem('cs-tok',d.token);sessionStorage.removeItem('cs-pw')}catch(_){}document.body.className='unlocked';window.dispatchEvent(new CustomEvent('cs-data',{detail:d}))}
  catch(x){er.textContent=x==='bad'?'Senha incorreta.':'Sem conexão com o servidor. Tente de novo.'}});}
 </script>
 <script>
@@ -135,7 +135,7 @@ document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefau
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const pwd=()=>{try{return sessionStorage.getItem('cs-pw')||''}catch(e){return ''}};
+const pwd=()=>{try{return localStorage.getItem('cs-tok')||''}catch(e){return ''}};
 const isPh=t=>/^\+?\d[\d\s().-]{7,}$/.test(String(t||'').trim());
 const phoneOf=l=>isPh(l.phone)?l.phone.trim():isPh(l.wa_chat_id)?l.wa_chat_id.trim():isPh(l.display_name)?l.display_name.trim():'';
 const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
@@ -281,8 +281,11 @@ const refresh=()=>{const p=pwd();if(p&&!document.hidden)csFeed(p).then(ingest).c
 function startPoll(){clearInterval(POLL);POLL=setInterval(refresh,8000)}
 window.addEventListener('cs-data',e=>{ingest(e.detail);startPoll()});
 document.addEventListener('visibilitychange',refresh);
-{const p=pwd();if(p)csFeed(p).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{sessionStorage.removeItem('cs-pw')}catch(e){}}})}
+{const p=pwd();if(p)csFeed(p).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{localStorage.removeItem('cs-tok')}catch(e){}}})}
 }
 </script>
+<button id="csOut" type="button" title="Sair deste computador">Sair</button>
+<style>#csOut{display:none;position:fixed;right:8px;bottom:8px;z-index:60;background:rgba(15,23,42,.72);color:#fff;border:0;border-radius:999px;padding:5px 11px;font:600 12px system-ui,sans-serif;cursor:pointer;opacity:.55}#csOut:hover{opacity:1}body.unlocked #csOut{display:block}</style>
+<script>document.getElementById('csOut').addEventListener('click',()=>{try{localStorage.removeItem('cs-tok');sessionStorage.removeItem('cs-pw')}catch(e){}location.reload()})</script>
 </body>
 </html>
