@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.1.0
+// @version      1.1.1
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e lê as mensagens novas dos leads, sem abrir nem marcar conversas como lidas.
@@ -200,7 +200,7 @@
     else if (t === 'location') body = '[localização]';
     else if (t === 'vcard' || t === 'multi_vcard') body = '[contato]';
     else body = '[' + t + ']';
-    return { wid: m.id._serialized, from_me: !!m.id.fromMe, t: m.t, type: t, body, secs: (t === 'ptt' || t === 'audio') ? Math.round(Number(m.duration) || 0) : null };
+    return { wid: String(m.id._serialized || m.id), from_me: !!m.id.fromMe, t: m.t, type: t, body, secs: (t === 'ptt' || t === 'audio') ? Math.round(Number(m.duration) || 0) : null };
   }
   function chatInfo(C, c) {
     const ct = C.Contact.get(c.id);
