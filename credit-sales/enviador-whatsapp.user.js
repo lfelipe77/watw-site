@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.1.3
+// @version      1.1.4
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e lê as mensagens novas dos leads, sem abrir nem marcar conversas como lidas.
@@ -221,7 +221,7 @@
     const C = store(); if (!C || !C.Chat) { show('leitura: sem acesso à memória do WhatsApp'); console.warn('[CreditSales] reader: no WAWebCollections', typeof unsafeWindow, typeof (typeof unsafeWindow !== 'undefined' ? unsafeWindow.require : undefined)); return; }
     reading = true; lastRead = Date.now();
     try {
-      const seen = GM_getValue('seen', null) || {};
+      const seen = GM_getValue('seen3', null) || {};
       // a chat counts as a possible new lead if it has unread messages or got a message after the reader was first installed
       let start = GM_getValue('start', 0);
       if (!start) { start = Math.floor(Date.now() / 1000) - 6 * 3600; GM_setValue('start', start); }
@@ -248,7 +248,7 @@
       }
       if (ok) {
         changed.forEach((c) => { seen[c.id._serialized] = c.t || 0; });
-        GM_setValue('seen', seen);
+        GM_setValue('seen3', seen);
         if (newIn) show('📥 ' + newIn + ' mensagem(ns) nova(s) de lead');
       }
     } catch (e) {
