@@ -113,7 +113,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);bo
 <nav class="tabs" role="tablist" aria-label="Seções">
 <button role="tab" id="t-fila" aria-selected="true">Fila</button>
 <button role="tab" id="t-ok" aria-selected="false">Aprovadas</button>
-<button role="tab" id="t-imp" aria-selected="false">Importar do ChatGPT</button>
+<button role="tab" id="t-imp" aria-selected="false" hidden>Importar do ChatGPT</button>
 <button role="tab" id="t-como" aria-selected="false">Como funciona</button>
 </nav>
 
@@ -128,7 +128,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);bo
 <h2>Aprovadas, aguardando envio</h2>
 <p class="small">Quem envia (Claude no navegador agora, a API oficial depois) lê só esta lista, um contato por vez.</p>
 <div id="okList"></div>
-<div class="acts"><button class="btn" id="copyQueue">Copiar fila de envio (JSON)</button><button class="btn" id="resetDemo">Restaurar lista inicial</button></div>
+<div class="acts"><button class="btn" id="copyQueue">Copiar fila de envio (JSON)</button><button class="btn" id="resetDemo">Limpar aprovações</button></div>
 </section>
 
 <section id="v-imp" hidden>
@@ -158,13 +158,12 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);bo
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 
 <script>
-{const H="97d9b6ca4b70b042c1fcd0ae0cef564bb3dad6f99e8c8af933062245fea312a2";const ok=()=>{document.body.className='unlocked'};
-try{if(sessionStorage.getItem('cs-ok')===H)ok()}catch(e){}
+{const FN='https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-sales-feed';
+window.csFeed=async pw=>{const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw})});if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()};
 document.getElementById('ge2').addEventListener('click',e=>{const i=document.getElementById('gp'),b=e.currentTarget,show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');b.querySelector('.slash').style.display=show?'':'none';});
-document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();
- const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(document.getElementById('gp').value.trim()));
- const x=[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');
- if(x===H){try{sessionStorage.setItem('cs-ok',H)}catch(_){}ok()}else document.getElementById('ge').textContent='Senha incorreta.';});}
+document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();const er=document.getElementById('ge'),pw=document.getElementById('gp').value.trim();er.textContent='';
+ try{const d=await csFeed(pw);try{sessionStorage.setItem('cs-pw',pw)}catch(_){}document.body.className='unlocked';window.dispatchEvent(new CustomEvent('cs-data',{detail:d}))}
+ catch(x){er.textContent=x==='bad'?'Senha incorreta.':'Sem conexão com o servidor. Tente de novo.'}});}
 </script>
 <script>
 {
@@ -231,10 +230,28 @@ let S={items:[],filter:'all',cur:0,editing:null,tab:'fila',ask:{},open:{},busy:{
 let SAMPLER=null,DICT=null,dictFor=null;
 let last=null;
 
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&Array.isArray(j.items)){S.items=j.items;return}}catch(e){}
- S.items=SAMPLE.map(d=>({...d,status:'pending'}));}
+const SK='cs-state-v1';let STATE={};
+function load(){try{STATE=JSON.parse(localStorage.getItem(SK))||{}}catch(e){STATE={}}}
+const STG={hot:'quente',warm:'qualificando',cold:'frio',check:'novo'};
+function ingest(d){
+ const own=new Map(S.items.map(x=>[x.id,x]));
+ S.items=(d.leads||[]).filter(l=>STG[l.status]).map(l=>{
+  const ex=Array.isArray(l.excerpts)?l.excerpts:[];const first=String(l.display_name||'').split(/\s+/)[0]||'';
+  const st=STATE[l.id]||{};const o=own.get(l.id)||{};
+  return {id:l.id,chat_id:l.wa_chat_id,name:l.display_name,product:l.product==='auto'?'auto':'outro',stage:STG[l.status],
+   last_message_at:l.last_contact_at||new Date().toISOString(),last_message:ex.length?ex[ex.length-1].text:(l.summary||''),
+   question:l.summary||'',action_needed:l.draft_action||'Abrir a conversa e conferir antes de responder',
+   reply:l.draft_reply||`Oi ${first}, tudo bem? Aqui é a Ana 😊 Como posso te ajudar?`,next_step:l.next_step||'',
+   slots:Array.isArray(l.draft_slots)?l.draft_slots:[],handoff:st.handoff!==undefined?st.handoff:(l.draft_handoff!==null&&l.draft_handoff!==undefined?l.draft_handoff:l.status==='check'),
+   handoff_reason:'conferir a conversa antes de enviar',history:ex.length>1?ex.map(m=>({dir:'in',text:m.text,at:m.date})):null,
+   status:st.status||'pending',final_text:st.final_text,approved_at:st.approved_at};});
+ if(!S.editing)render();else counts();}
+let POLL=null;
+function startPoll(){clearInterval(POLL);POLL=setInterval(()=>{if(document.hidden)return;let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})},30000);}
+window.addEventListener('cs-data',e=>{ingest(e.detail);startPoll();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})}});
 function hist(d){if(Array.isArray(d.history)&&d.history.length)return d.history;const h=HIST[d.id];return h?h.map(([dir,text,m])=>({dir,text,at:ago(m)})):[];}
-function save(){try{localStorage.setItem(KEY,JSON.stringify({items:S.items}))}catch(e){}}
+function save(){S.items.forEach(d=>{STATE[d.id]={status:d.status,final_text:d.final_text,approved_at:d.approved_at,handoff:d.handoff}});try{localStorage.setItem(SK,JSON.stringify(STATE))}catch(e){}}
 const pend=()=>S.items.filter(d=>d.status==='pending');
 function vis(){return pend().filter(d=>S.filter==='all'||(S.filter==='hand'&&d.handoff)||(S.filter==='call'&&['quente','agendar'].includes(d.stage))||d.stage===S.filter)
  .sort((a,b)=>(b.handoff?1:0)-(a.handoff?1:0)||new Date(b.last_message_at)-new Date(a.last_message_at));}
@@ -403,7 +420,7 @@ $('copyQueue').addEventListener('click',async e=>{
  const q=S.items.filter(d=>d.status==='approved').map(d=>({chat_id:d.chat_id,name:d.name,text:d.final_text??d.reply,approved_at:d.approved_at,optout_after:!!d.optout}));
  try{await navigator.clipboard.writeText(JSON.stringify({queue:q},null,2));e.target.textContent='Copiado'}catch(err){e.target.textContent='Não deu para copiar'}
  setTimeout(()=>e.target.textContent='Copiar fila de envio (JSON)',1600);});
-$('resetDemo').addEventListener('click',()=>{S.items=SAMPLE.map(d=>({...d,status:'pending'}));S.filter='all';S.cur=0;save();render();tab('fila');toast('Lista restaurada',null);});
+$('resetDemo').addEventListener('click',()=>{STATE={};try{localStorage.removeItem(SK)}catch(e){}let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}S.filter='all';S.cur=0;if(pw)csFeed(pw).then(ingest);tab('fila');toast('Aprovações locais limpas',null);});
 document.addEventListener('keydown',e=>{
  if(S.tab!=='fila'||e.target.closest('textarea,input')||e.metaKey||e.ctrlKey||e.altKey)return;
  const v=vis();if(!v.length)return;const k=e.key.toLowerCase();
@@ -413,6 +430,8 @@ document.addEventListener('keydown',e=>{
  else if(k==='p'){act(v[S.cur].id,'skip');e.preventDefault()}
 });
 load();render();tab(H[location.hash]||'fila');
+{let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}
+ if(pw)csFeed(pw).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{sessionStorage.removeItem('cs-pw')}catch(e){}}});}
 }
 </script>
 <footer class="f">WATW · 11816 Inwood Rd #1358, Dallas, TX 75244</footer>
