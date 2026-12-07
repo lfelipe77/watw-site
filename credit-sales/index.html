@@ -94,7 +94,7 @@ details summary{cursor:pointer;font-weight:600;min-height:36px}
 .locked header,.locked nav.tabs,.locked main,.locked footer.f{display:none}
 .unlocked #gate{display:none}
 footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);border-top:1px solid var(--rule)}
-</style>
+.btn[disabled]{opacity:.45;cursor:not-allowed}</style>
 </head>
 <body class="locked">
 <div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
@@ -126,7 +126,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);bo
 
 <section id="v-ok" hidden>
 <h2>Aprovadas, aguardando envio</h2>
-<p class="small">Quem envia (Claude no navegador agora, a API oficial depois) lê só esta lista, um contato por vez.</p>
+<p class="small">Mensagens aprovadas entram na fila e são enviadas pelo WhatsApp um contato por vez. Aqui você vê se está Na fila, Enviada ou Falhou.</p>
 <div id="okList"></div>
 <div class="acts"><button class="btn" id="copyQueue">Copiar fila de envio (JSON)</button><button class="btn" id="resetDemo">Limpar aprovações</button></div>
 </section>
@@ -159,7 +159,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);bo
 
 <script>
 {const FN='https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-sales-feed';
-window.csFeed=async pw=>{const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw})});if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()};
+window.csFeed=async(pw,x)=>{const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw,...(x||{})})});if(r.status===409||r.status===400||r.status===404){const j=await r.json().catch(()=>({}));throw {rej:j.error||'rejected'}}if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()};
 document.getElementById('ge2').addEventListener('click',e=>{const i=document.getElementById('gp'),b=e.currentTarget,show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');b.querySelector('.slash').style.display=show?'':'none';});
 document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();const er=document.getElementById('ge'),pw=document.getElementById('gp').value.trim();er.textContent='';
  try{const d=await csFeed(pw);try{sessionStorage.setItem('cs-pw',pw)}catch(_){}document.body.className='unlocked';window.dispatchEvent(new CustomEvent('cs-data',{detail:d}))}
@@ -234,17 +234,18 @@ const SK='cs-state-v1';let STATE={};
 function load(){try{STATE=JSON.parse(localStorage.getItem(SK))||{}}catch(e){STATE={}}}
 const STG={hot:'quente',warm:'qualificando',cold:'frio',check:'novo'};
 function ingest(d){
- const own=new Map(S.items.map(x=>[x.id,x]));
+ const own=new Map(S.items.map(x=>[x.id,x]));const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
  S.items=(d.leads||[]).filter(l=>STG[l.status]).map(l=>{
   const ex=Array.isArray(l.excerpts)?l.excerpts:[];const first=String(l.display_name||'').split(/\s+/)[0]||'';
-  const st=STATE[l.id]||{};const o=own.get(l.id)||{};
+  const st=STATE[l.id]||{};const o=own.get(l.id)||{};const ob=OB.get(l.id)||{};
   return {id:l.id,chat_id:l.wa_chat_id,name:l.display_name,product:l.product==='auto'?'auto':'outro',stage:STG[l.status],
    last_message_at:l.last_contact_at||new Date().toISOString(),last_message:ex.length?ex[ex.length-1].text:(l.summary||''),
    question:l.summary||'',action_needed:l.draft_action||'Abrir a conversa e conferir antes de responder',
    reply:l.draft_reply||`Oi ${first}, tudo bem? Aqui é a Ana 😊 Como posso te ajudar?`,next_step:l.next_step||'',
    slots:Array.isArray(l.draft_slots)?l.draft_slots:[],handoff:st.handoff!==undefined?st.handoff:(l.draft_handoff!==null&&l.draft_handoff!==undefined?l.draft_handoff:l.status==='check'),
    handoff_reason:'conferir a conversa antes de enviar',history:ex.length>1?ex.map(m=>({dir:'in',text:m.text,at:m.date})):null,
-   status:st.status||'pending',final_text:st.final_text,approved_at:st.approved_at};});
+   generic:!l.draft_reply,send:ob.status,send_error:ob.send_error,status:({queued:'approved',sending:'approved',sent:'approved',failed:'approved',skipped:'skipped'})[ob.status]||'pending',
+   final_text:ob.text&&ob.status!=='skipped'&&ob.status!=='cancelled'?ob.text:(o.final_text??st.final_text),approved_at:ob.approved_at};});
  if(!S.editing)render();else counts();}
 let POLL=null;
 function startPoll(){clearInterval(POLL);POLL=setInterval(()=>{if(document.hidden)return;let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})},30000);}
@@ -285,8 +286,8 @@ function slip(d,i){
  </div>
  <div class="hint" role="status">${esc(S.hint[d.id]||'')}</div>
  <div class="acts">
- ${ed?`<button class="btn pri" data-a="saveok">Salvar e aprovar</button><button class="btn" data-a="cancel">Cancelar</button>`
- :`<button class="btn pri" data-a="ok">Aprovar<kbd>A</kbd></button><button class="btn" data-a="edit">Editar<kbd>E</kbd></button><button class="btn" data-a="skip">Pular<kbd>P</kbd></button>`}
+ ${ed?`<button class="btn pri" data-a="saveok">Salvar e enviar</button><button class="btn" data-a="cancel">Cancelar</button>`
+ :`<button class="btn pri" data-a="ok"${d.generic&&(d.final_text??d.reply)===d.reply?' disabled title="Resposta genérica: edite o texto antes de aprovar"':''}>Aprovar e enviar<kbd>A</kbd></button><button class="btn" data-a="edit">Editar<kbd>E</kbd></button><button class="btn" data-a="skip">Pular<kbd>P</kbd></button>`}
  <button class="btn warn" data-a="hand">${d.handoff?'Tirar alerta':'Eu respondo'}</button>
  </div></article>`;}
 
@@ -296,21 +297,29 @@ function render(){
  const v=vis();if(S.cur>=v.length)S.cur=Math.max(0,v.length-1);
  $('list').innerHTML=v.length?v.map(slip).join(''):`<div class="empty"><b>Tudo em dia ✓</b>${pend().length?'Nada neste filtro.':'Nenhuma resposta esperando aprovação.'}</div>`;
  const ok=S.items.filter(d=>d.status==='approved');
- $('okList').innerHTML=ok.length?ok.map(d=>`<div class="done"><div class="hd"><b>${esc(d.name)}</b><span class="meta">${esc(mask(d.chat_id))}</span><span class="st" style="color:var(--ok)">Aprovada · aguardando envio</span></div><div class="bubble" style="margin-left:0">${esc(d.final_text??d.reply)}</div></div>`).join(''):'<p class="small">Nenhuma aprovada ainda.</p>';
+ $('okList').innerHTML=ok.length?ok.map(d=>`<div class="done"><div class="hd"><b>${esc(d.name)}</b><span class="meta">${esc(mask(d.chat_id))}</span><span class="st" style="color:${d.send==='failed'?'var(--red)':'var(--ok)'}">${({queued:'Na fila',sending:'Enviando',sent:'Enviada',failed:'Falhou'})[d.send]||'Na fila'}${d.send==='failed'&&d.send_error?': '+esc(d.send_error):''}</span></div><div class="bubble" style="margin-left:0">${esc(d.final_text??d.reply)}</div></div>`).join(''):'<p class="small">Nenhuma aprovada ainda.</p>';
  const sk=S.items.filter(d=>d.status==='skipped').length;
  $('sub').textContent=`Ana · ${pend().length} respostas prontas para revisar${sk?` · ${sk} puladas`:''}. Leia, ajuste se quiser, e aprove.`;
 }
 
 function toast(t,undo){$('toastTxt').textContent=t;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},5000);}
+function pwd(){try{return sessionStorage.getItem('cs-pw')||''}catch(e){return ''}}
+const ERR={generic_needs_edit:'Esta resposta é genérica. Edite o texto antes de aprovar.',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Texto vazio ou longo demais.'};
 function act(id,a){
  const d=S.items.find(x=>x.id===id);if(!d)return;
- const prev={...d};
+ if(S.busy[id]&&(a==='ok'||a==='saveok'||a==='skip'))return;
  if(a==='ok'||a==='saveok'){
-  if(a==='saveok'){const t=$('ta-'+id);const txt=t?t.value.trim():'';if(!txt){t&&t.focus();return}d.final_text=txt}
-  S.editing=null;d.status='approved';d.approved_at=new Date().toISOString();
-  return out(id,()=>{save();render();toast(`Aprovada para ${d.name}`,()=>{Object.assign(d,prev);delete d.approved_at;if(!prev.final_text)delete d.final_text;save();render();});});
+  let txt=d.final_text??d.reply;
+  if(a==='saveok'){const t=$('ta-'+id);txt=t?t.value.trim():'';if(!txt){t&&t.focus();return}}
+  if(d.generic&&txt===d.reply){S.editing=id;S.hint[id]='Resposta genérica: edite o texto antes de aprovar.';render();const t=$('ta-'+id);t&&t.focus();return}
+  if(!confirm(`Enviar esta mensagem para ${d.name}?\n\n${txt}`))return;
+  S.busy[id]=1;d.final_text=txt;S.editing=null;
+  const key=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
+  return out(id,()=>{csFeed(pwd(),{action:'approve',lead_id:id,text:txt,idem_key:key}).then(r=>{delete S.busy[id];ingest(r);
+    toast(`Na fila para enviar: ${d.name}`,()=>{csFeed(pwd(),{action:'cancel',lead_id:id}).then(ingest).catch(()=>{})});
+  }).catch(x=>{delete S.busy[id];S.hint[id]=(x&&x.rej&&ERR[x.rej])||'Não consegui aprovar. Tente de novo.';render();});});
  }
- if(a==='skip'){d.status='skipped';return out(id,()=>{save();render();toast(`${d.name} pulado`,()=>{d.status='pending';save();render();});});}
+ if(a==='skip'){S.busy[id]=1;return out(id,()=>{csFeed(pwd(),{action:'skip',lead_id:id,idem_key:String(Date.now())+Math.random()}).then(r=>{delete S.busy[id];ingest(r);toast(`${d.name} pulado`,null)}).catch(()=>{delete S.busy[id];S.hint[id]='Não consegui pular. Tente de novo.';render()});});}
  if(a==='edit'){S.editing=id;render();const t=$('ta-'+id);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}return}
  if(a==='cancel'){S.editing=null;render();return}
  if(a==='ai'){rewrite(id);return}
