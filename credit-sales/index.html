@@ -10,50 +10,18 @@
 <meta name="theme-color" content="#0b1526">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
-/* WATW dark system: navy #0B1526, surface #122039, accent #4C66FF, mint #7CF0C5 (primary action), Bricolage Grotesque + Inter + JetBrains Mono */
 :root{color-scheme:dark;--bg:#0b1526;--surface:#122039;--panel:#0e1a30;--ink:#eaf0ff;--mute:#a9b8d6;--rule:#223454;--blue:#8ea0ff;--accent:#4c66ff;--mint:#7cf0c5;--blueBg:rgba(76,102,255,.18);--red:#ff6b8b;--redBg:rgba(255,107,139,.13);--ok:#7cf0c5;--r:14px;--fd:"Bricolage Grotesque",Inter,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif;--fm:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(900px 420px at 8% -8%,rgba(76,102,255,.30),transparent 60%),radial-gradient(700px 360px at 95% -4%,rgba(124,240,197,.12),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.6 var(--fb);overflow-x:clip}
 h1,h2,.nm,.ct b,.empty b{font-family:var(--fd);letter-spacing:-.02em}
 .brand{display:inline-flex;align-items:center;gap:10px;font:800 18px var(--fd);color:var(--ink);text-decoration:none;margin-bottom:18px}.brand img{width:30px;height:30px;border-radius:8px}.brand small{font:500 12px var(--fm);color:var(--mute);border:1px solid var(--rule);border-radius:20px;padding:2px 9px}
-.band{padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
-.wrap{max-width:760px;margin:0 auto}
-h1{font-weight:800;font-size:clamp(30px,4.4vw,44px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
-h2{font-size:22px;line-height:1.15;margin:0 0 8px}
-p{margin:0 0 10px;max-width:68ch}
 .small{font-size:14px;color:var(--mute)}
-.note{font-size:14px;color:var(--mute);border-left:4px solid var(--blue);padding:2px 0 2px 10px;margin:12px 0 0}
-.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
-.ct{border-top:4px solid var(--c,var(--accent));padding-top:8px}
-.ct b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1}
-.ct span{font:500 12px var(--fm);color:var(--mute)}
-.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);padding:0 max(5vw,16px);position:sticky;top:0;background:rgba(11,21,38,.86);backdrop-filter:blur(10px);z-index:4}
-.tabs button{flex:none;font:600 15px var(--fb);background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);padding:12px 12px;min-height:46px;cursor:pointer}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--mint)}
 .search{width:100%;font:16px var(--fb);min-height:46px;border-radius:10px;border:1px solid var(--rule);padding:0 14px;background:var(--panel);color:var(--ink);margin:0 0 12px}.search:focus-visible{outline:3px solid var(--blue);outline-offset:1px}.tag.pin{background:rgba(124,240,197,.15);color:var(--mint)}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
-.chip{font:14px var(--fb);border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:20px;padding:0 13px;min-height:38px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
 button:focus-visible,textarea:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.slip{border:1px solid var(--rule);border-radius:18px;padding:18px 20px;margin-bottom:14px;background:var(--surface);box-shadow:0 18px 50px -34px rgba(76,102,255,.7);scroll-margin-top:64px}
-.slip.cur{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 18px 50px -30px rgba(76,102,255,.8)}
-.slip.hand{border-left:6px solid var(--red)}
-.hd{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 16px var(--fd);background:var(--blueBg);color:var(--blue);flex:none}
-.nm{font-weight:700;font-size:18px}
-.meta{font:500 12px var(--fm);color:var(--mute);white-space:nowrap}
 .tag{font:600 11.5px var(--fm);padding:2px 9px;border-radius:12px;background:var(--panel);white-space:nowrap}
-.tag.st-quente,.tag.st-agendar{background:var(--blueBg);color:var(--blue)}
-.tag.st-humano{background:var(--redBg);color:var(--red)}
-.q{margin:12px 0 8px;padding:8px 12px;background:var(--panel);border-radius:4px 12px 12px 12px;font-style:italic}
-.row{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:8px;font-size:15px;margin:4px 0}
-.row>span:first-child{color:var(--mute);font-size:13.5px;padding-top:1px}
 .alert{background:var(--redBg);color:var(--red);font-weight:600;font-size:14.5px;padding:7px 11px;border-radius:8px;margin:10px 0 2px}
-.bubble{margin:12px 0 4px auto;max-width:92%;background:var(--blueBg);border:1px solid rgba(142,160,255,.25);border-radius:12px 4px 12px 12px;padding:10px 13px;white-space:pre-wrap}
-.bubble small{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
 textarea{width:100%;font:16px/1.5 var(--fb);color:var(--ink);background:var(--panel);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;min-height:120px;resize:vertical}
-.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.slots button{font:14px var(--fb);border:1px dashed var(--blue);background:none;color:var(--blue);border-radius:16px;padding:0 11px;min-height:34px;cursor:pointer}
-.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .btn{font:600 15px var(--fb);min-height:44px;padding:0 18px;border-radius:var(--r);border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer;transition:transform .15s,box-shadow .15s}
 .btn:hover{transform:translateY(-2px)}
 .btn.pri{background:var(--mint);border-color:var(--mint);color:#06210f;padding:0 24px;box-shadow:0 10px 30px -12px rgba(124,240,197,.7)}
@@ -61,28 +29,11 @@ textarea{width:100%;font:16px/1.5 var(--fb);color:var(--ink);background:var(--pa
 .btn kbd{font:11px var(--fm);opacity:.65;margin-left:6px}
 .empty{text-align:center;padding:40px 10px;color:var(--mute)}
 .empty b{display:block;font-size:22px;color:var(--ink);margin-bottom:6px}
-.done{border-bottom:1px solid var(--rule);padding:12px 0}
-.done .st{font-size:13px;font-weight:600}
-pre{background:var(--panel);padding:12px;border-radius:10px;overflow-x:auto;font-size:13px;line-height:1.45;white-space:pre}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--mint);color:#06210f;font-weight:600;padding:10px 12px 10px 16px;border-radius:24px;display:flex;gap:12px;align-items:center;font-size:15px;z-index:9;max-width:calc(100vw - 24px)}
 .toast button{font:600 14px var(--fb);background:none;border:1px solid currentColor;color:inherit;border-radius:16px;min-height:34px;padding:0 12px;cursor:pointer}
 .toast[hidden]{display:none}
-.conv{margin:8px 0 4px}.conv summary{font-size:14px;color:var(--blue);min-height:36px;display:flex;align-items:center}
-.msgs{display:grid;gap:6px;padding:8px 10px;background:var(--panel);border-radius:10px;margin-top:4px}
-.m{max-width:88%;padding:6px 10px;border-radius:10px;font-size:14.5px;background:var(--surface);white-space:pre-wrap}
-.m.out{justify-self:end;background:var(--blueBg)}.m small{display:block;font-size:11.5px;color:var(--mute)}
-.ask{display:flex;gap:6px;margin-top:10px;align-items:stretch}
-.ask input{flex:1;font:16px var(--fb);color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:22px;padding:0 14px;min-height:44px}
-.ask input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.ico{width:44px;min-height:44px;border-radius:50%;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none}
-.ico svg{width:20px;height:20px}.ico.on{background:var(--red);border-color:var(--red);color:#fff}
-.ico:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .hint{font-size:12.5px;color:var(--mute);margin-top:4px;min-height:1em}
 .err{color:var(--red);font-size:14px;white-space:pre-wrap}
-ol li{margin-bottom:6px}
-details summary{cursor:pointer;font-weight:600;min-height:36px}
-@media(max-width:600px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}.acts .btn{flex:1 1 40%}.acts .btn.pri{flex-basis:100%}.btn kbd{display:none}.row{grid-template-columns:minmax(0,1fr);gap:0}}
-@media(prefers-reduced-motion:no-preference){.slip{transition:opacity .2s,transform .2s}.slip.out{opacity:0;transform:translateX(24px)}}
 #gate{min-height:100vh;display:grid;place-items:center;padding:20px}
 #gate form{width:min(380px,100%);border:1px solid var(--rule);border-radius:20px;padding:26px;background:var(--surface);box-shadow:0 30px 80px -30px rgba(76,102,255,.55)}
 #gate input{width:100%;font:16px var(--fb);min-height:46px;border-radius:10px;border:1px solid var(--rule);padding:0 12px;background:var(--panel);color:var(--ink);margin:10px 0}
@@ -94,70 +45,64 @@ details summary{cursor:pointer;font-weight:600;min-height:36px}
 .locked header,.locked nav.tabs,.locked main,.locked footer.f{display:none}
 .unlocked #gate{display:none}
 footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);border-top:1px solid var(--rule)}
-.btn[disabled]{opacity:.45;cursor:not-allowed}</style>
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.locked .app,.locked footer.f{display:none}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(3vw,14px);border-bottom:1px solid var(--rule);background:rgba(11,21,38,.86);backdrop-filter:blur(10px);position:sticky;top:0;z-index:5}
+.top .brand{margin:0}
+.top .sp{flex:1}
+.cn{font:500 12px var(--fm);color:var(--mute)}.cn b{color:var(--ink);font-size:15px;font-family:var(--fd)}
+.app{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);height:calc(100vh - 62px)}
+.lst{border-right:1px solid var(--rule);overflow-y:auto;padding:12px}
+.det{overflow-y:auto;padding:18px max(2vw,14px) 40px}
+.fl{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{font:13px var(--fb);border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:18px;padding:0 11px;min-height:34px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.li{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;border:1px solid transparent;border-radius:12px;background:none;color:var(--ink);padding:10px;cursor:pointer;font:15px var(--fb)}
+.li:hover{background:var(--surface)}.li.sel{background:var(--surface);border-color:var(--accent)}
+.li .b{flex:1}.li .n{font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.li .p{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
+.li.needs .n::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mint);flex:none}
+.bd{font:600 11px var(--fm);padding:2px 8px;border-radius:10px;background:var(--panel);color:var(--mute);white-space:nowrap}
+.bd.new{background:rgba(124,240,197,.16);color:var(--mint)}.bd.hot{background:var(--blueBg);color:var(--blue)}.bd.bad{background:var(--redBg);color:var(--red)}
+.dh{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.dh h2{margin:0;font-size:24px}
+.ph{font:600 14px var(--fm);color:var(--blue)}
+.back{display:none}
+.qual{border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin:12px 0;background:var(--surface)}
+.qual h3{margin:0 0 6px;font:700 13px var(--fm);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.kv{display:flex;flex-wrap:wrap;gap:6px}.kv span{background:var(--panel);border-radius:10px;padding:3px 10px;font-size:14px}.kv b{color:var(--mute);font-weight:500}
+.miss{color:#ffd37a}
+.chat{display:grid;gap:6px;padding:12px;background:var(--panel);border-radius:14px;max-height:46vh;overflow-y:auto;margin:12px 0}
+.m{max-width:82%;padding:7px 11px;border-radius:12px 12px 12px 4px;font-size:15px;background:var(--surface);white-space:pre-wrap}
+.m.out{justify-self:end;background:var(--blueBg);border-radius:12px 12px 4px 12px}.m.in{justify-self:start}
+.m small{display:block;font-size:11px;color:var(--mute);margin-bottom:1px}
+.bubble{margin:12px 0 4px;background:rgba(124,240,197,.08);border:1px solid rgba(124,240,197,.3);border-radius:12px;padding:10px 13px;white-space:pre-wrap}
+.bubble small{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.slots button{font:14px var(--fb);border:1px dashed var(--blue);background:none;color:var(--blue);border-radius:16px;padding:0 11px;min-height:34px;cursor:pointer}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:800px){.app{grid-template-columns:1fr;height:auto}.lst{border-right:0;max-height:none}.det{display:none}.app.dv .lst{display:none}.app.dv .det{display:block}.back{display:inline-flex}}
+.btn.pri{background:var(--mint);border-color:var(--mint);color:#06210f;padding:0 22px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body class="locked">
 <div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
-<header class="band" style="padding-bottom:16px"><div class="wrap">
-<a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30">WATW<small>Credit Sales</small></a>
-<h1>Fila de aprovação</h1>
-<p class="small" id="sub">Respostas prontas para revisar. Leia, ajuste se quiser, e aprove.</p>
-<div class="counts">
-<div class="ct"><b id="cPend">0</b><span>aguardando você</span></div>
-<div class="ct" style="--c:var(--red)"><b id="cHand">0</b><span>precisam de você</span></div>
-<div class="ct" style="--c:var(--ink)"><b id="cCall">0</b><span>prontos para ligação</span></div>
-<div class="ct" style="--c:var(--ok)"><b id="cOk">0</b><span>aprovadas</span></div>
-</div>
-</div></header>
-
-<nav class="tabs" role="tablist" aria-label="Seções">
-<button role="tab" id="t-fila" aria-selected="true">Fila</button>
-<button role="tab" id="t-ok" aria-selected="false">Aprovadas</button>
-<button role="tab" id="t-imp" aria-selected="false" hidden>Importar do ChatGPT</button>
-<button role="tab" id="t-como" aria-selected="false">Como funciona</button>
-</nav>
-
-<main class="band"><div class="wrap">
-<section id="v-fila">
+<div class="app" id="app">
+<section class="lst" aria-label="Conversas">
+<div class="top" style="position:static;border:0;padding:0 0 10px;background:none;backdrop-filter:none"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="30" height="30">WATW<small>Credit Sales</small></a></div>
+<div class="cn" id="cn"></div>
+<button class="btn pri" id="batch" style="width:100%;margin:10px 0" hidden>Aprovar todas as seguras</button>
 <input id="q" class="search" type="search" placeholder="Buscar por nome ou telefone" aria-label="Buscar lead por nome ou telefone" autocomplete="off">
-<div class="chips" id="chips"></div>
+<div class="fl" id="fl"></div>
 <div id="list"></div>
-<p class="small" id="keys">Atalhos no computador: J/K para navegar, A aprova, E edita, P pula.</p>
 </section>
-
-<section id="v-ok" hidden>
-<h2>Aprovadas, aguardando envio</h2>
-<p class="small">Mensagens aprovadas entram na fila e são enviadas pelo WhatsApp um contato por vez. Aqui você vê se está Na fila, Enviada ou Falhou.</p>
-<div id="okList"></div>
-<div class="acts"><button class="btn" id="copyQueue">Copiar fila de envio (JSON)</button><button class="btn" id="resetDemo">Limpar aprovações</button></div>
-</section>
-
-<section id="v-imp" hidden>
-<h2>Colar o resultado do ChatGPT</h2>
-<p>O ChatGPT lê as conversas no WhatsApp Web e devolve um bloco JSON. Cole aqui: cada lead vira um cartão na fila, sempre como rascunho.</p>
-<textarea id="impTxt" spellcheck="false" placeholder='{"source":"chatgpt","leads":[ ... ]}'></textarea>
-<div class="acts"><button class="btn pri" id="impBtn">Adicionar à fila</button><button class="btn" id="impEx">Colar modelo</button></div>
-<p class="err" id="impErr" role="status"></p>
-<details><summary>Formato esperado</summary>
-<pre id="fmt"></pre>
-<p class="small">stage: novo, qualificando, quente, agendar, humano, frio. product: imovel, auto, credito, servicos, outro. O mesmo JSON entra no banco pelo endpoint protegido.</p>
-</details>
-</section>
-
-<section id="v-como" hidden>
-<h2>Como funciona</h2>
-<ol>
-<li><b>Leitura.</b> Um assistente (ChatGPT ou Claude) abre o WhatsApp Web num navegador separado, lê as conversas sem resposta e não envia nada.</li>
-<li><b>Rascunho.</b> Para cada cliente ele escreve: quem é, o que perguntou, o que precisa ser feito, a resposta no seu jeito de escrever e o próximo passo até a ligação.</li>
-<li><b>Fila.</b> Tudo aparece aqui. Você lê em segundos e toca em Aprovar, Editar ou Pular. Assuntos sensíveis (garantia de contemplação, reclamação, desistência) chegam marcados como "precisa de você".</li>
-<li><b>Envio.</b> Só o que foi aprovado vai para o WhatsApp, pelo navegador no começo e pela API oficial depois. Pedidos de "parar" bloqueiam novos envios para aquele contato.</li>
-</ol>
-<p class="small">Regras fixas: nunca prometer contemplação, aprovação ou data; não pedir CPF, renda ou documentos pelo chat; simulações e contratos ficam com você.</p>
-</section>
-</div></main>
-
+<section class="det" id="det" aria-live="polite"></section>
+</div>
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
-
+<footer class="f">WATW · 11816 Inwood Rd #1358, Dallas, TX 75244</footer>
 <script>
 {const FN='https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-sales-feed';
 window.csFeed=async(pw,x)=>{const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw,...(x||{})})});if(r.status===409||r.status===400||r.status===404){const j=await r.json().catch(()=>({}));throw {rej:j.error||'rejected'}}if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()};
@@ -170,290 +115,129 @@ document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefau
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const KEY='fila-aprovacao-v1';
-const now=Date.now(),ago=m=>new Date(now-m*60000).toISOString();
-const SAMPLE=[
-{id:'d1',chat_id:'+5511900000142',name:'Marcos',product:'imovel',stage:'quente',score:82,last_message_at:ago(12),
- last_message:'Oi! Consigo uma carta de 300 mil pra apartamento? Tenho uns 75 mil pra dar de lance',
- question:'Carta de R$ 300 mil para apartamento, com R$ 75 mil de lance',action_needed:'Confirmar que dá e propor ligação',
- reply:'Oi Marcos! Consegue sim 😊 Com 75 mil de lance você entra bem posicionado pra uma carta de 300 mil. Te explico rapidinho por ligação as opções de prazo e como o lance funciona no grupo. Amanhã às 10h ou às 15h fica bom pra você?',
- next_step:'Ligação de 20 min para apresentar grupos e prazos',slots:['Amanhã 10h','Amanhã 15h']},
-{id:'d2',chat_id:'+5511900000387',name:'Roberto',product:'imovel',stage:'humano',score:70,last_message_at:ago(19),
- last_message:'Se eu fechar hoje a carta sai contemplada em 30 dias né? Um rapaz me falou isso',
- question:'Quer garantia de contemplação em 30 dias',action_needed:'Revise com atenção: não prometer contemplação',
- reply:'Oi Roberto! Que bom que você perguntou antes 🙏 No consórcio ninguém pode garantir contemplação em data certa: ela acontece por sorteio ou por lance. O que eu posso fazer é te mostrar como aumentar suas chances com lance. Posso te ligar pra explicar direitinho?',
- next_step:'Ligação com você. Cuidado com promessa de prazo',handoff:true,handoff_reason:'Pergunta sobre garantia de contemplação'},
-{id:'d3',chat_id:'+5521900000915',name:'Camila',product:'credito',stage:'agendar',score:88,last_message_at:ago(27),
- last_message:'Pode me ligar amanhã cedo? Prefiro explicar por telefone',
- question:'Prefere conversar por telefone amanhã cedo',action_needed:'Escolher horário e confirmar',
- reply:'Claro, Camila! Amanhã às 9h ou às 9h30 fica bom pra você? Já deixo reservado aqui na minha agenda 📅',
- next_step:'Criar o evento na agenda quando ela escolher',slots:['Amanhã 9h','Amanhã 9h30']},
-{id:'d4',chat_id:'+5511900000204',name:'Juliana',product:'auto',stage:'novo',score:40,last_message_at:ago(34),
- last_message:'Boa tarde, quanto fica a parcela pra um carro de uns 80 mil?',
- question:'Valor da parcela para carro de R$ 80 mil',action_needed:'Qualificar prazo e lance antes de simular',
- reply:'Boa tarde, Juliana! Tudo bem? Pra um carro de 80 mil a parcela depende do prazo que você prefere. Você precisa do carro logo ou consegue esperar alguns meses? E teria algum valor pra dar de lance?',
- next_step:'Com as respostas, mandar simulação e propor ligação'},
-{id:'d5',chat_id:'+5531900000776',name:'Seu Antônio',product:'imovel',stage:'qualificando',score:55,last_message_at:ago(52),
- last_message:'Minha filha falou desse tal de lance, como funciona isso? Sou aposentado',
- question:'Como funciona o lance',action_needed:'Explicar simples e convidar para ligação',
- reply:'Oi, Seu Antônio! O lance é como uma oferta: o senhor antecipa parte das parcelas pra ter mais chance de ser contemplado antes. Pode ser com dinheiro guardado ou com parte da própria carta. Quer que eu explique com calma numa ligação rapidinha? Pode ser com a sua filha junto, se preferir.',
- next_step:'Ligação curta, linguagem simples, convidar a filha',slots:['Hoje 17h','Amanhã 11h']},
-{id:'d6',chat_id:'+5511900000561',name:'Rafael',product:'servicos',stage:'qualificando',score:62,last_message_at:ago(80),
- last_message:'Dá pra usar consórcio pra reformar a casa? Seria uns 60 mil',
- question:'Consórcio para reforma de R$ 60 mil',action_needed:'Confirmar a modalidade e qualificar prazo',
- reply:'Oi Rafael! Dá sim, existe consórcio de serviços que serve pra reforma 🙂 Pra 60 mil, você pensa em começar a obra quando? Assim já vejo o melhor grupo pra você.',
- next_step:'Mandar opções de grupo e marcar ligação'},
-{id:'d7',chat_id:'+5511900000833',name:'Fernanda',product:'auto',stage:'frio',score:5,last_message_at:ago(130),
- last_message:'Por favor, pode parar de me mandar mensagem',
- question:'Pediu para não receber mais mensagens',action_needed:'Confirmar e bloquear novos contatos',
- reply:'Tudo bem, Fernanda, desculpe o incômodo. Não vou mais te enviar mensagens. Se precisar um dia, é só me chamar aqui 🙂',
- next_step:'Marcar como "não contatar" depois desta resposta',optout:true},
-{id:'d8',chat_id:'+5511900000419',name:'Patrícia',product:'auto',stage:'frio',score:20,last_message_at:ago(4320),
- last_message:'(sem resposta há 3 dias, depois da simulação)',
- question:'Sumiu depois da simulação do carro',action_needed:'Um único lembrete gentil',
- reply:'Oi Patrícia, tudo bem? Passando só pra saber se ficou alguma dúvida da simulação do carro. Se quiser, ajusto o valor da parcela pra caber melhor no seu orçamento 😉',
- next_step:'Se não responder, parar e deixar como frio'}
-];
-const HIST={
-d1:[['in','Oi, boa tarde! Vi o anúncio do consórcio de imóvel',95],['out','Oi Marcos! Boa tarde 😊 Que bom que chamou! Você pensa em imóvel pra morar ou investir?',90],['in','Pra morar, um apê na zona sul',40],['in','Oi! Consigo uma carta de 300 mil pra apartamento? Tenho uns 75 mil pra dar de lance',12]],
-d2:[['in','Boa tarde, queria saber de consórcio de imóvel',300],['out','Boa tarde, Roberto! Claro 😊 Qual valor de imóvel você tem em mente?',280],['in','Uns 250 mil',60],['in','Se eu fechar hoje a carta sai contemplada em 30 dias né? Um rapaz me falou isso',19]],
-d3:[['in','Oi, preciso de um crédito pra quitar umas coisas',200],['out','Oi Camila! Tudo bem? Me conta um pouquinho o que você precisa que eu vejo a melhor opção 😊',180],['in','Pode me ligar amanhã cedo? Prefiro explicar por telefone',27]],
-d4:[['in','Boa tarde, quanto fica a parcela pra um carro de uns 80 mil?',34]],
-d5:[['in','Boa noite, minha filha me passou seu contato',1500],['out','Boa noite, Seu Antônio! Muito prazer 😊 Em que posso ajudar o senhor?',1440],['in','Minha filha falou desse tal de lance, como funciona isso? Sou aposentado',52]],
-d6:[['in','Dá pra usar consórcio pra reformar a casa? Seria uns 60 mil',80]],
-d7:[['out','Oi Fernanda! Lembrando da simulação do carro, posso te ajudar?',2900],['out','Oi Fernanda, tudo bem? Conseguiu ver a simulação?',300],['in','Por favor, pode parar de me mandar mensagem',130]],
-d8:[['in','Quero simular um carro de 60 mil',8700],['out','Oi Patrícia! Mandei aqui a simulação: em 60x fica em torno de R$ 1.150 😊 O que achou?',8600]]
-};
-const PROD={imovel:'Imóvel',auto:'Auto',credito:'Crédito',servicos:'Serviços',outro:'Outro'};
-const STAGE={novo:'Novo',qualificando:'Qualificando',quente:'Quente',agendar:'Agendar',humano:'Precisa de você',frio:'Frio'};
-const FILTERS=[['all','Todos'],['hand','Precisam de você'],['call','Para ligar'],['novo','Novos'],['frio','Frios']];
-let PINS=new Set();try{PINS=new Set(JSON.parse(localStorage.getItem('cs-pins'))||[])}catch(e){}
-const isTest=d=>/teste/i.test(d.label||'')||/luiz felipe/i.test(d.name||'')||/7188$/.test(String(d.chat_id||'').replace(/\D/g,''));
-const pinned=d=>isTest(d)||PINS.has(d.id);
-let S={q:'',items:[],filter:'all',cur:0,editing:null,tab:'fila',ask:{},open:{},busy:{},hint:{}};
-let SAMPLER=null,DICT=null,dictFor=null;
+const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const pwd=()=>{try{return sessionStorage.getItem('cs-pw')||''}catch(e){return ''}};
+const isPh=t=>/^\+?\d[\d\s().-]{7,}$/.test(String(t||'').trim());
+const phone=l=>isPh(l.phone)?l.phone.trim():isPh(l.wa_chat_id)?l.wa_chat_id.trim():isPh(l.display_name)?l.display_name.trim():'';
+const fmt=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||''):d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})};
+const day=iso=>String(iso||'').length<=10?String(iso||'').split('-').reverse().slice(0,2).join('/'):fmt(iso);
+const ERR={generic_needs_edit:'Esta resposta é genérica. Edite o texto antes de aprovar.',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Texto vazio ou longo demais.'};
+const SK='cs-pins';let PINS=new Set();try{PINS=new Set(JSON.parse(localStorage.getItem(SK))||[])}catch(e){}
+const isTest=l=>/teste/i.test(l.label||'')||/luiz felipe/i.test(l.display_name||'')||/7188$/.test(String(l.wa_chat_id||l.phone||l.display_name||'').replace(/\D/g,''));
+let S={items:[],sel:null,q:'',f:'need',editing:null,busy:{},hint:{},txt:{},mobile:false};
 let last=null;
 
-const SK='cs-state-v1';let STATE={};
-function load(){try{STATE=JSON.parse(localStorage.getItem(SK))||{}}catch(e){STATE={}}}
-const STG={hot:'quente',warm:'qualificando',cold:'frio',check:'novo'};
+function derive(l,msgs,ob){
+ const ms=msgs||[];const ins=ms.filter(m=>m.dir==='in');const lastIn=ins.length?new Date(ins[ins.length-1].at).getTime():0;
+ let st,label;
+ if(ob&&(ob.status==='queued'||ob.status==='sending')){st='sending';label='Enviando'}
+ else if(ob&&ob.status==='failed'){st='failed';label='Falhou'}
+ else if(ob&&ob.status==='sent'){const t=new Date(ob.sent_at||ob.approved_at).getTime();if(lastIn&&lastIn>t){st='new';label='Nova resposta'}else{st='waiting';label='Aguardando cliente'}}
+ else if(ob&&ob.status==='skipped'){const t=new Date(ob.approved_at).getTime();if(lastIn&&lastIn>t){st='new';label='Nova resposta'}else{st='skipped';label='Pulada'}}
+ else if(ms.length&&ms[ms.length-1].dir==='out'){st='waiting';label='Aguardando cliente'}
+ else{st='new';label=ms.length?'Nova resposta':'Para revisar'}
+ return {st,label,lastIn};
+}
 function ingest(d){
  const MS=new Map();(d.messages||[]).forEach(m=>{(MS.get(m.lead_id)||MS.set(m.lead_id,[]).get(m.lead_id)).push({dir:m.direction==='out'?'out':'in',text:m.body,at:m.sent_at})});
- const own=new Map(S.items.map(x=>[x.id,x]));const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
- S.items=(d.leads||[]).filter(l=>STG[l.status]).map(l=>{
-  const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const first=String(l.display_name||'').split(/\s+/)[0]||'';
-  const st=STATE[l.id]||{};const o=own.get(l.id)||{};const ob=OB.get(l.id)||{};
-  return {id:l.id,chat_id:l.wa_chat_id,name:l.display_name,product:l.product==='auto'?'auto':'outro',stage:STG[l.status],
-   last_message_at:l.last_contact_at||new Date().toISOString(),last_message:ms.length?([...ms].reverse().find(m=>m.dir==='in')||ms[ms.length-1]).text:ex.length?ex[ex.length-1].text:(l.summary||''),
-   question:l.summary||'',action_needed:l.draft_action||'Abrir a conversa e conferir antes de responder',
-   reply:l.draft_reply||`Oi ${first}, tudo bem? Aqui é a Ana 😊 Como posso te ajudar?`,next_step:l.next_step||'',
-   slots:Array.isArray(l.draft_slots)?l.draft_slots:[],handoff:st.handoff!==undefined?st.handoff:(l.draft_handoff!==null&&l.draft_handoff!==undefined?l.draft_handoff:l.status==='check'),
-   handoff_reason:'conferir a conversa antes de enviar',history:ms.length?ms:ex.length?ex.map(m=>({dir:'in',text:m.text,at:m.date})):null,
-   label:l.label||'',generic:!l.draft_reply,send:ob.status,send_error:ob.send_error,status:({queued:'approved',sending:'approved',sent:'approved',failed:'approved',skipped:'skipped'})[ob.status]||'pending',
-   final_text:ob.text&&ob.status!=='skipped'&&ob.status!=='cancelled'?ob.text:(o.final_text??st.final_text),approved_at:ob.approved_at};});
- if(!S.editing)render();else counts();}
-let POLL=null;
-function startPoll(){clearInterval(POLL);POLL=setInterval(()=>{if(document.hidden)return;let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})},30000);}
-window.addEventListener('cs-data',e=>{ingest(e.detail);startPoll();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})}});
-function hist(d){if(Array.isArray(d.history)&&d.history.length)return d.history;const h=HIST[d.id];return h?h.map(([dir,text,m])=>({dir,text,at:ago(m)})):[];}
-function save(){S.items.forEach(d=>{STATE[d.id]={status:d.status,final_text:d.final_text,approved_at:d.approved_at,handoff:d.handoff}});try{localStorage.setItem(SK,JSON.stringify(STATE))}catch(e){}}
-const pend=()=>S.items.filter(d=>d.status==='pending');
-const norm=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-function match(d){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(/\D/g,'');
- return norm(d.name).includes(q)||norm(d.label).includes(q)||norm(d.question).includes(q)||(dq.length>=3&&String(d.chat_id||'').replace(/\D/g,'').includes(dq));}
-function vis(){const q=S.q.trim();return pend().filter(d=>match(d)&&(q||S.filter==='all'||(S.filter==='hand'&&d.handoff)||(S.filter==='call'&&['quente','agendar'].includes(d.stage))||d.stage===S.filter))
- .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||(b.handoff?1:0)-(a.handoff?1:0)||new Date(b.last_message_at)-new Date(a.last_message_at));}
-function since(iso){const m=Math.max(1,Math.round((Date.now()-new Date(iso))/60000));return m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`;}
-const phone=p=>{const t=String(p||'').trim();return /^\+?\d[\d\s().-]{7,}$/.test(t)?t:'número não capturado'};
-const mask=p=>{const d=String(p||'').replace(/\D/g,'');return d.length>=6?`(${d.slice(2,4)}) 9····-${d.slice(-4)}`:'número oculto'};
-const ini=n=>String(n||'?').replace(/^(Seu|Dona|Sr\.?|Sra\.?)\s+/i,'').trim().slice(0,1).toUpperCase();
-
-function counts(){const p=pend();$('cPend').textContent=p.length;$('cHand').textContent=p.filter(d=>d.handoff).length;
- $('cCall').textContent=p.filter(d=>['quente','agendar'].includes(d.stage)).length;$('cOk').textContent=S.items.filter(d=>d.status==='approved').length;}
-
-function slip(d,i){
- const ed=S.editing===d.id;
- return `<article class="slip${d.handoff?' hand':''}${i===S.cur?' cur':''}" data-id="${esc(d.id)}" tabindex="-1">
- <div class="hd"><div class="av" aria-hidden="true">${esc(ini(d.name))}</div>
- <div style="flex:1 1 10em"><div class="nm">${esc(d.name||'Sem nome')}</div><div class="meta">${esc(phone(d.chat_id))} · ${esc(since(d.last_message_at))}</div></div>
- ${isTest(d)?'<span class="tag pin">Teste</span>':PINS.has(d.id)?'<span class="tag pin">Fixado</span>':''}<span class="tag">${esc(PROD[d.product]||'Outro')}</span><span class="tag st-${esc(d.stage)}">${esc(STAGE[d.stage]||d.stage)}</span></div>
- ${d.handoff?`<div class="alert">Precisa de você: ${esc(d.handoff_reason||'assunto sensível')}</div>`:''}
- ${d.optout?`<div class="alert">Pedido para parar: depois desta resposta, o contato fica bloqueado.</div>`:''}
- <div class="q">“${esc(d.last_message)}”</div>
- ${hist(d).length?`<details class="conv" data-conv="${esc(d.id)}"${(S.open[d.id]??isTest(d))?' open':''}><summary>Ver conversa (${hist(d).length} mensagens)</summary><div class="msgs">${hist(d).slice(-300).map(m=>`<div class="m ${m.dir==='out'?'out':''}"><small>${m.dir==='out'?'Você':esc(d.name)} · ${esc(String(m.at).length>10&&!isNaN(new Date(m.at))?new Date(m.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):String(m.at||''))}</small>${esc(m.text)}</div>`).join('')}</div></details>`:`<div class="row"><span>Conversa</span><span>não capturada (só o resumo abaixo)</span></div>`}
- <div class="row"><span>Pergunta</span><span>${esc(d.question)}</span></div>
- <div class="row"><span>Ação</span><span><b>${esc(d.action_needed)}</b></span></div>
- ${ed?`<label class="small" for="ta-${esc(d.id)}">Sua resposta</label><textarea id="ta-${esc(d.id)}">${esc(d.final_text??d.reply)}</textarea>`
- :`<div class="bubble"><small>Resposta sugerida</small>${esc(d.final_text??d.reply)}</div>`}
- <div class="row"><span>Próximo passo</span><span>${esc(d.next_step)}</span></div>
- ${d.slots&&d.slots.length?`<div class="slots" aria-label="Horários sugeridos">${d.slots.map(s=>`<button data-slot="${esc(s)}" title="Usar só este horário na resposta">${esc(s)}</button>`).join('')}</div>`:''}
- <div class="ask"${SAMPLER||DICT?'':' hidden'}>
- <input type="text" data-ask="${esc(d.id)}" value="${esc(S.ask[d.id]||'')}" placeholder="${SAMPLER?'Peça ao Claude: mais curto, oferece sexta…':'Fale ou digite sua resposta'}" aria-label="Pedido ao Claude para esta resposta" ${S.busy[d.id]?'disabled':''}>
- ${DICT?`<button class="ico${dictFor===d.id?' on':''}" data-a="mic" aria-label="${dictFor===d.id?'Parar de gravar':'Gravar áudio'}" title="Gravar áudio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>`:''}
- ${SAMPLER?`<button class="ico" data-a="ai" aria-label="Pedir ao Claude para reescrever" title="Reescrever com Claude" ${S.busy[d.id]?'disabled':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h14M13 6l6 6-6 6"/></svg></button>`:''}
- </div>
- <div class="hint" role="status">${esc(S.hint[d.id]||'')}</div>
- <div class="acts">
- ${ed?`<button class="btn pri" data-a="saveok">Salvar e enviar</button><button class="btn" data-a="cancel">Cancelar</button>`
- :`<button class="btn pri" data-a="ok"${d.generic&&(d.final_text??d.reply)===d.reply?' disabled title="Resposta genérica: edite o texto antes de aprovar"':''}>Aprovar e enviar<kbd>A</kbd></button><button class="btn" data-a="edit">Editar<kbd>E</kbd></button><button class="btn" data-a="skip">Pular<kbd>P</kbd></button>`}
- <button class="btn" data-a="pin">${PINS.has(d.id)?'Desafixar':'Fixar no topo'}</button><button class="btn warn" data-a="hand">${d.handoff?'Tirar alerta':'Eu respondo'}</button>
- </div></article>`;}
-
-function render(){
- counts();
- $('chips').innerHTML=FILTERS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.filter===k}">${l}</button>`).join('');
- const v=vis();if(S.cur>=v.length)S.cur=Math.max(0,v.length-1);
- $('list').innerHTML=v.length?v.map(slip).join(''):`<div class="empty"><b>Tudo em dia ✓</b>${pend().length?'Nada encontrado.':'Nenhuma resposta esperando aprovação.'}</div>`;
- const ok=S.items.filter(d=>d.status==='approved');
- $('okList').innerHTML=ok.length?ok.map(d=>`<div class="done"><div class="hd"><b>${esc(d.name)}</b><span class="meta">${esc(phone(d.chat_id))}</span><span class="st" style="color:${d.send==='failed'?'var(--red)':'var(--ok)'}">${({queued:'Na fila',sending:'Enviando',sent:'Enviada',failed:'Falhou'})[d.send]||'Na fila'}${d.send==='failed'&&d.send_error?': '+esc(d.send_error):''}</span></div><div class="bubble" style="margin-left:0">${esc(d.final_text??d.reply)}</div></div>`).join(''):'<p class="small">Nenhuma aprovada ainda.</p>';
- const sk=S.items.filter(d=>d.status==='skipped').length;
- $('sub').textContent=`Ana · ${pend().length} respostas prontas para revisar${sk?` · ${sk} puladas`:''}. Leia, ajuste se quiser, e aprove.`;
-}
-
-function toast(t,undo){$('toastTxt').textContent=t;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},5000);}
-function pwd(){try{return sessionStorage.getItem('cs-pw')||''}catch(e){return ''}}
-const ERR={generic_needs_edit:'Esta resposta é genérica. Edite o texto antes de aprovar.',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Texto vazio ou longo demais.'};
-function act(id,a){
- const d=S.items.find(x=>x.id===id);if(!d)return;
- if(S.busy[id]&&(a==='ok'||a==='saveok'||a==='skip'))return;
- if(a==='ok'||a==='saveok'){
-  let txt=d.final_text??d.reply;
-  if(a==='saveok'){const t=$('ta-'+id);txt=t?t.value.trim():'';if(!txt){t&&t.focus();return}}
-  if(d.generic&&txt===d.reply){S.editing=id;S.hint[id]='Resposta genérica: edite o texto antes de aprovar.';render();const t=$('ta-'+id);t&&t.focus();return}
-  if(!confirm(`Enviar esta mensagem para ${d.name}?\n\n${txt}`))return;
-  S.busy[id]=1;d.final_text=txt;S.editing=null;
-  const key=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());
-  return out(id,()=>{csFeed(pwd(),{action:'approve',lead_id:id,text:txt,idem_key:key}).then(r=>{delete S.busy[id];ingest(r);
-    toast(`Na fila para enviar: ${d.name}`,()=>{csFeed(pwd(),{action:'cancel',lead_id:id}).then(ingest).catch(()=>{})});
-  }).catch(x=>{delete S.busy[id];S.hint[id]=(x&&x.rej&&ERR[x.rej])||'Não consegui aprovar. Tente de novo.';render();});});
- }
- if(a==='skip'){S.busy[id]=1;return out(id,()=>{csFeed(pwd(),{action:'skip',lead_id:id,idem_key:String(Date.now())+Math.random()}).then(r=>{delete S.busy[id];ingest(r);toast(`${d.name} pulado`,null)}).catch(()=>{delete S.busy[id];S.hint[id]='Não consegui pular. Tente de novo.';render()});});}
- if(a==='edit'){S.editing=id;render();const t=$('ta-'+id);if(t){t.focus();t.setSelectionRange(t.value.length,t.value.length)}return}
- if(a==='cancel'){S.editing=null;render();return}
- if(a==='ai'){rewrite(id);return}
- if(a==='mic'){mic(id);return}
- if(a==='pin'){PINS.has(id)?PINS.delete(id):PINS.add(id);try{localStorage.setItem('cs-pins',JSON.stringify([...PINS]))}catch(e){}S.cur=0;render();return}
- if(a==='hand'){d.handoff=!d.handoff;if(d.handoff&&!d.handoff_reason)d.handoff_reason='Você vai responder pessoalmente';save();render();}
-}
-function out(id,fn){const el=document.querySelector(`.slip[data-id="${CSS.escape(id)}"]`);if(el&&!matchMedia('(prefers-reduced-motion: reduce)').matches){el.classList.add('out');setTimeout(fn,180)}else fn();}
-
-function useSlot(id,slot){
- const d=S.items.find(x=>x.id===id);if(!d)return;
- const base=d.final_text??d.reply;
- const parts=(d.slots||[]).filter(s=>s!==slot);
- let txt=base;
- // replace "X ou Y" questions with the chosen slot when possible
- const re=/(amanhã|hoje)?\s*(às\s*)?\d{1,2}h(\d{2})?\s*ou\s*(às\s*)?\d{1,2}h(\d{2})?/i;
- if(re.test(txt))txt=txt.replace(re,slot.toLowerCase().replace(/(\d{1,2}h)/,'às $1'));
- else txt=txt+` Que tal ${slot.toLowerCase()}?`;
- d.final_text=txt;S.editing=id;save();render();toast(`Horário ${slot} colocado na resposta`,()=>{if(base===d.reply)delete d.final_text;else d.final_text=base;S.editing=null;save();render();});void parts;
-}
-
-/* Claude rewrite + voice */
-async function rewrite(id){
- const d=S.items.find(x=>x.id===id);if(!d||!SAMPLER||S.busy[id])return;
- const ed=S.editing===id&&$('ta-'+id);const cur=ed?ed.value:(d.final_text??d.reply);
- const ask=(S.ask[id]||'').trim();
- if(!ask){S.hint[id]='Escreva ou grave o que você quer mudar, depois toque na seta.';render();const i=document.querySelector(`[data-ask="${CSS.escape(id)}"]`);i&&i.focus();return}
- const conv=hist(d).slice(-8).map(m=>`${m.dir==='out'?'Vendedora':'Cliente'}: ${m.text}`).join('\n');
- const prompt=`Você reescreve respostas de WhatsApp de uma vendedora de consórcio e crédito no Brasil.
-Regras: português do Brasil, tom caloroso e curto (1 a 3 frases), no máximo um emoji, termine com uma pergunta clara que leve a uma ligação.
-Nunca prometa contemplação, aprovação, prazo, taxa ou valor. Nunca peça CPF, RG, renda, endereço ou documentos.
-Se o pedido da vendedora for uma resposta já pronta (ditada), apenas corrija e deixe natural, sem mudar o sentido.
-Responda SOMENTE com o texto final da mensagem, sem aspas e sem explicações.
-
-Conversa recente:
-${conv||'Cliente: '+d.last_message}
-
-Resposta atual:
-${cur}
-
-Pedido da vendedora:
-${ask}`;
- S.busy[id]=true;S.hint[id]='Claude está escrevendo…';const before=cur;
- if(S.editing!==id)S.editing=id;render();
- try{
-  const r=await SAMPLER(prompt,{modelTier:'quick',cache:false,onText:({text})=>{const t=$('ta-'+id);if(t&&text&&text!=='Thinking...')t.value=text;}});
-  const out=String(r.text||'').trim().replace(/^["“]|["”]$/g,'');
-  if(out){d.final_text=out;S.ask[id]='';S.hint[id]='Pronto. Revise e toque em Salvar e aprovar.';}
-  else S.hint[id]='Claude não devolveu texto. Tente de novo.';
-  S.busy[id]=false;save();render();
-  if(out)toast('Resposta reescrita',()=>{d.final_text=before===d.reply?undefined:before;if(d.final_text===undefined)delete d.final_text;save();render();});
- }catch(e){S.busy[id]=false;S.hint[id]=e&&e.code==='rate_limited'?'Muitos pedidos seguidos. Espere um pouco.':e&&e.code==='not_granted'?'O Claude não foi liberado nesta página.':'Não deu certo agora. Tente de novo.';if(e&&e.code==='not_granted'){SAMPLER=null}render();}
-}
-function mic(id){
- if(!DICT)return;
- if(dictFor){const was=dictFor;DICT.stop().catch(()=>{});dictFor=null;render();if(was===id)return;}
- dictFor=id;S.hint[id]='Gravando… fale e toque no microfone para parar.';
- DICT.start().catch(e=>{dictFor=null;S.hint[id]=e&&e.code==='not_granted'?'Microfone não liberado. Pode digitar.':'Não consegui gravar. Toque de novo.';render();});
+ const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
+ S.items=(d.leads||[]).filter(l=>l.status!=='not-lead'&&l.status!=='sold').map(l=>{
+  const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const ob=OB.get(l.id)||null;const dv=derive(l,ms,ob);
+  const first=String(l.display_name||'').split(/\s+/)[0]||'';
+  return {id:l.id,l,name:l.display_name||'Sem nome',phone:phone(l),ms,ex,ob,st:dv.st,label:dv.label,lastIn:dv.lastIn,
+   at:ms.length?ms[ms.length-1].at:(l.last_contact_at||''),
+   preview:ms.length?ms[ms.length-1].text:(ex.length?ex[ex.length-1].text:(l.summary||'')),
+   reply:l.draft_reply||`Oi ${first}, tudo bem? Aqui é a Ana 😊 Como posso te ajudar?`,generic:!l.draft_reply&&!l.draft_safe,
+   safe:!!l.draft_safe&&!!l.draft_reply&&!l.opted_out&&l.draft_handoff!==true&&l.status!=='check',
+   handoff:l.draft_handoff===true||l.status==='check',action:l.draft_action||'Abrir a conversa e conferir antes de responder',
+   qual:l.qual&&typeof l.qual==='object'?l.qual:null,slots:Array.isArray(l.draft_slots)?l.draft_slots:[]};});
+ if(!S.sel||!S.items.some(x=>x.id===S.sel))S.sel=(vis()[0]||{}).id||null;
  render();
 }
-function micTarget(){return dictFor&&(S.editing===dictFor&&$('ta-'+dictFor)||document.querySelector(`[data-ask="${CSS.escape(dictFor)}"]`))}
-
-/* import */
-const FMT={source:'chatgpt',leads:[{chat_id:'+5511900000999',name:'Bruna',product:'imovel',stage:'novo',score:45,last_message_at:'2026-12-07T09:12:00-03:00',
- last_message:'Oi, vi o anúncio, como funciona o consórcio de imóvel?',summary:'Primeiro contato pelo anúncio',question:'Como funciona o consórcio de imóvel',
- action_needed:'Explicar e qualificar valor',reply:'Oi Bruna! Que bom que chamou 😊 Funciona assim: ... Qual valor de imóvel você tem em mente?',
- next_step:'Qualificar valor e prazo, depois propor ligação',slots:['Amanhã 10h','Amanhã 14h'],handoff:false,handoff_reason:null}]};
-$('fmt').textContent=JSON.stringify(FMT,null,2);
-function importJSON(){
- $('impErr').textContent='';
- let j;try{j=JSON.parse($('impTxt').value.trim().replace(/^```(json)?|```$/g,''))}catch(e){$('impErr').textContent='Não consegui ler o JSON. Copie de novo só o bloco que começa com { e termina com }.';return}
- const arr=Array.isArray(j)?j:j&&j.leads;if(!Array.isArray(arr)){$('impErr').textContent='Faltou a lista "leads".';return}
- let n=0,bad=[];
- arr.slice(0,200).forEach((x,i)=>{
-  if(!x||typeof x!=='object'||!String(x.chat_id||'').trim()||!String(x.reply||'').trim()){bad.push(i+1);return}
-  const st=STAGE[x.stage]?x.stage:'novo',pr=PROD[x.product]?x.product:'outro';
-  const t=Date.parse(x.last_message_at);
-  S.items.forEach(o=>{if(o.chat_id===String(x.chat_id)&&o.status==='pending')o.status='replaced'});
-  S.items.push({id:'i'+Date.now().toString(36)+i,chat_id:String(x.chat_id).slice(0,64),name:String(x.name||'').slice(0,60),product:pr,stage:st,
-   score:+x.score||0,last_message_at:isNaN(t)?new Date().toISOString():new Date(t).toISOString(),last_message:String(x.last_message||'').slice(0,2000),
-   question:String(x.question||'').slice(0,300),action_needed:String(x.action_needed||'').slice(0,300),reply:String(x.reply).slice(0,1500),
-   next_step:String(x.next_step||'').slice(0,300),slots:Array.isArray(x.slots)?x.slots.slice(0,4).map(s=>String(s).slice(0,30)):[],
-   handoff:!!x.handoff||st==='humano',handoff_reason:x.handoff_reason?String(x.handoff_reason).slice(0,300):null,optout:!!x.optout,status:'pending'});n++;});
- save();render();
- $('impErr').textContent=(n?`${n} rascunho(s) adicionados à fila.`:'Nenhum rascunho adicionado.')+(bad.length?` Ignorei os itens ${bad.join(', ')} (faltou chat_id ou reply).`:'');
- if(n){$('impTxt').value='';}
+const needs=x=>x.st==='new'||x.st==='failed';
+const pinned=x=>isTest(x.l)||PINS.has(x.id);
+function match(x){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(/\D/g,'');return norm(x.name).includes(q)||norm(x.l.label).includes(q)||norm(x.preview).includes(q)||(dq.length>=3&&x.phone.replace(/\D/g,'').includes(dq))}
+function vis(){const q=S.q.trim();
+ return S.items.filter(x=>match(x)&&(q||S.f==='all'||(S.f==='need'&&needs(x))||(S.f==='wait'&&(x.st==='waiting'||x.st==='sending'))))
+ .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||(needs(b)?1:0)-(needs(a)?1:0)||new Date(b.at||0)-new Date(a.at||0));}
+function badges(x){const t=x.qual&&x.qual.temp,qd=x.qual&&Array.isArray(x.qual.missing)&&!x.qual.missing.length&&x.qual.known&&Object.keys(x.qual.known).length;
+ return `${isTest(x.l)?'<span class="bd hot">Teste</span>':''}<span class="bd ${x.st==='new'?'new':x.st==='failed'?'bad':''}">${esc(x.label)}</span>${t?`<span class="bd ${t==='hot'?'hot':''}">${({hot:'Quente',warm:'Morno',cold:'Frio'})[t]||esc(t)}</span>`:''}${qd?'<span class="bd">Qualificado</span>':''}`}
+function listHtml(v){return v.length?v.map(x=>`<button class="li${x.id===S.sel?' sel':''}${needs(x)?' needs':''}" data-id="${esc(x.id)}"><div class="av" aria-hidden="true">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="b"><div class="n">${esc(x.name)}</div>${x.phone&&x.phone!==x.name?`<span class="p">${esc(x.phone)}</span>`:''}<span class="p">${esc(x.preview)}</span><div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap">${badges(x)}</div></div></button>`).join(''):'<div class="empty"><b>Tudo em dia ✓</b>Nada aqui agora.</div>'}
+function detHtml(x){
+ if(!x)return '<div class="empty"><b>Escolha uma conversa</b>Toque em um contato à esquerda.</div>';
+ const ed=S.editing===x.id,txt=S.txt[x.id]??(x.ob&&x.ob.status==='queued'?x.ob.text:x.reply);
+ const q=x.qual;const known=q&&q.known?Object.entries(q.known):[];const miss=q&&Array.isArray(q.missing)?q.missing:[];
+ const hist=x.ms.length?x.ms:x.ex.map(m=>({dir:'in',text:m.text,at:m.date}));
+ const busy=S.busy[x.id];
+ let actions='';
+ if(x.st==='sending')actions='<p class="note">Na fila para enviar pelo WhatsApp…</p>';
+ else if(x.st==='waiting')actions=`<p class="note">Enviada ${esc(fmt(x.ob.sent_at||x.ob.approved_at))}. Aguardando resposta do cliente. Quando ele responder, esta conversa volta para o topo.</p>`;
+ else if(x.st==='skipped')actions='<p class="note">Você pulou este contato. Ele volta se o cliente responder.</p>';
+ else actions=`${x.st==='failed'?`<div class="alert">Falhou: ${esc((x.ob&&x.ob.send_error)||'erro ao enviar')}. Você pode tentar de novo.</div>`:''}
+  ${ed?`<label class="small" for="ta">Sua resposta</label><textarea id="ta">${esc(txt)}</textarea>`:`<div class="bubble"><small>Resposta sugerida${x.safe?' · segura':''}</small>${esc(txt)}</div>`}
+  <div class="hint" role="status">${esc(S.hint[x.id]||'')}</div>
+  <div class="acts">${ed?'<button class="btn pri" data-a="saveok">Salvar e enviar</button><button class="btn" data-a="cancel">Cancelar</button>':`<button class="btn pri" data-a="ok"${busy||(x.generic&&txt===x.reply)?' disabled':''}>Aprovar e enviar</button><button class="btn" data-a="edit">Editar</button><button class="btn" data-a="skip"${busy?' disabled':''}>Pular</button>`}<button class="btn" data-a="pin">${PINS.has(x.id)?'Desafixar':'Fixar no topo'}</button></div>
+  ${x.generic?'<p class="note">Resposta genérica: edite o texto antes de aprovar.</p>':''}
+  ${x.slots.length?`<div class="slots"><span class="note">Horários (sugestão, sem calendário conectado):</span>${x.slots.map(s=>`<button data-slot="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:''}`;
+ return `<button class="btn back" data-a="back">‹ Conversas</button>
+ <div class="dh"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><h2>${esc(x.name)}</h2>${x.phone?`<span class="ph">${esc(x.phone)}</span>`:'<span class="note">número não capturado</span>'}</div>
+ <div style="display:flex;gap:4px;flex-wrap:wrap">${badges(x)}</div>
+ ${x.handoff?`<div class="alert">Conferir antes de enviar: ${esc(x.action)}</div>`:`<p class="note" style="margin-top:8px">${esc(x.action)}</p>`}
+ <div class="qual"><h3>Qualificação</h3>${q?`${known.length?`<div class="kv">${known.map(([k,v])=>`<span><b>${esc(k)}:</b> ${esc(v)}</span>`).join('')}</div>`:''}${miss.length?`<p class="miss" style="margin:8px 0 0">Falta saber: ${miss.map(esc).join(', ')}</p>`:''}`:`<p class="note" style="margin:0">Ainda sem qualificação. ${esc(x.l.summary||'')}</p>`}${x.l.next_step?`<p class="note" style="margin:8px 0 0">Próximo passo: ${esc(x.l.next_step)}</p>`:''}</div>
+ <h3 class="small" style="margin:14px 0 0">Conversa${x.ms.length?'':' (só trechos capturados)'}</h3>
+ ${hist.length?`<div class="chat" id="chat">${hist.map(m=>`<div class="m ${m.dir}"><small>${m.dir==='out'?'Você':esc(x.name)} · ${esc(day(m.at))}</small>${esc(m.text)}</div>`).join('')}</div>`:'<p class="note">Conversa não capturada ainda.</p>'}
+ ${actions}`;}
+function render(){
+ const need=S.items.filter(needs).length,wait=S.items.filter(x=>x.st==='waiting'||x.st==='sending').length,safe=S.items.filter(x=>x.st==='new'&&x.safe).length;
+ $('cn').innerHTML=`<b>${need}</b> precisam de você · <b>${wait}</b> aguardando cliente`;
+ const bt=$('batch');bt.hidden=!safe;bt.textContent=`Aprovar todas as seguras (${safe})`;
+ $('fl').innerHTML=[['need','Precisam de você'],['wait','Aguardando'],['all','Todos']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l}</button>`).join('');
+ $('list').innerHTML=listHtml(vis());
+ if(S.editing)return;
+ const x=S.items.find(i=>i.id===S.sel);const keep=document.getElementById('chat');const nearEnd=!keep||keep.scrollHeight-keep.scrollTop-keep.clientHeight<60;
+ $('det').innerHTML=detHtml(x);const c=document.getElementById('chat');if(c&&nearEnd)c.scrollTop=c.scrollHeight;
 }
-
-/* events */
+function toast(t,undo){$('toastTxt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},6000)}
+$('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').hidden=true});
+function select(id){S.sel=id;S.editing=null;S.mobile=true;$('app').classList.add('dv');render();$('det').scrollTop=0}
+function act(a){
+ const x=S.items.find(i=>i.id===S.sel);if(!x)return;const id=x.id;
+ if(a==='back'){S.mobile=false;$('app').classList.remove('dv');return}
+ if(a==='pin'){PINS.has(id)?PINS.delete(id):PINS.add(id);try{localStorage.setItem(SK,JSON.stringify([...PINS]))}catch(e){}render();return}
+ if(a==='edit'){S.editing=id;S.txt[id]=S.txt[id]??x.reply;render();const t=$('ta');t&&(t.focus(),t.setSelectionRange(t.value.length,t.value.length));return}
+ if(a==='cancel'){S.editing=null;render();return}
+ if(S.busy[id])return;
+ if(a==='skip'){S.busy[id]=1;csFeed(pwd(),{action:'skip',lead_id:id,idem_key:'s'+Date.now()+Math.random()}).then(r=>{delete S.busy[id];ingest(r);toast(`${x.name} pulado`,null)}).catch(()=>{delete S.busy[id];S.hint[id]='Não consegui pular. Tente de novo.';render()});return}
+ if(a==='ok'||a==='saveok'){
+  let txt=S.txt[id]??x.reply;if(a==='saveok'){const t=$('ta');txt=t?t.value.trim():'';if(!txt){t&&t.focus();return}}
+  if(x.generic&&txt===x.reply){S.editing=id;S.hint[id]='Resposta genérica: edite o texto antes de aprovar.';render();return}
+  if(!confirm(`Enviar esta mensagem para ${x.name}${x.phone?' ('+x.phone+')':''}?\n\n${txt}`))return;
+  S.busy[id]=1;S.editing=null;S.txt[id]=txt;
+  const key=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+  csFeed(pwd(),{action:'approve',lead_id:id,text:txt,idem_key:key}).then(r=>{delete S.busy[id];delete S.txt[id];ingest(r);toast(`Na fila para enviar: ${x.name}`,()=>csFeed(pwd(),{action:'cancel',lead_id:id}).then(ingest).catch(()=>{}))})
+  .catch(e=>{delete S.busy[id];S.hint[id]=(e&&e.rej&&ERR[e.rej])||'Não consegui aprovar. Tente de novo.';render()});
+ }
+}
 document.addEventListener('click',e=>{
- const f=e.target.closest('[data-f]');if(f){S.filter=f.dataset.f;S.cur=0;render();return}
- const sl=e.target.closest('[data-slot]');if(sl){useSlot(sl.closest('.slip').dataset.id,sl.dataset.slot);return}
- const b=e.target.closest('[data-a]');if(b){act(b.closest('.slip').dataset.id,b.dataset.a);return}
- const s=e.target.closest('.slip');if(s){const i=vis().findIndex(d=>d.id===s.dataset.id);if(i>=0&&i!==S.cur&&!S.editing){S.cur=i;document.querySelectorAll('.slip').forEach((el,k)=>el.classList.toggle('cur',k===i))}}
+ const li=e.target.closest('.li');if(li){select(li.dataset.id);return}
+ const f=e.target.closest('[data-f]');if(f){S.f=f.dataset.f;render();return}
+ const sl=e.target.closest('[data-slot]');if(sl){const id=S.sel,x=S.items.find(i=>i.id===id);if(x){S.txt[id]=(S.txt[id]??x.reply)+` Que tal ${sl.dataset.slot.toLowerCase()}?`;S.editing=id;render()}return}
+ const b=e.target.closest('[data-a]');if(b)act(b.dataset.a);
 });
-document.addEventListener('input',e=>{const a=e.target.closest('[data-ask]');if(a){S.ask[a.dataset.ask]=a.value;}});
-document.addEventListener('keydown',e=>{const a=e.target.closest&&e.target.closest('[data-ask]');if(a&&e.key==='Enter'){e.preventDefault();rewrite(a.dataset.ask);}},true);
-document.addEventListener('toggle',e=>{const c=e.target.closest&&e.target.closest('[data-conv]');if(c)S.open[c.dataset.conv]=c.open;},true);
-$('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').hidden=true;});
-const TABS=['fila','ok','imp','como'];
-function tab(t){S.tab=t;TABS.forEach(k=>{$('t-'+k).setAttribute('aria-selected',k===t);$('v-'+k).hidden=k!==t});try{history.replaceState(null,'',t==='fila'?location.pathname:'#'+({ok:'aprovadas',imp:'importar',como:'como-funciona'}[t]))}catch(e){}}
-TABS.forEach(k=>$('t-'+k).addEventListener('click',()=>tab(k)));
-const H={'#aprovadas':'ok','#importar':'imp','#como-funciona':'como'};
-window.addEventListener('hashchange',()=>tab(H[location.hash]||'fila'));
-$('impBtn').addEventListener('click',importJSON);
-$('q').addEventListener('input',e=>{S.q=e.target.value;S.cur=0;render()});
-$('impEx').addEventListener('click',()=>{$('impTxt').value=JSON.stringify(FMT,null,2);$('impErr').textContent='Modelo colado. Toque em Adicionar à fila.'});
-$('copyQueue').addEventListener('click',async e=>{
- const q=S.items.filter(d=>d.status==='approved').map(d=>({chat_id:d.chat_id,name:d.name,text:d.final_text??d.reply,approved_at:d.approved_at,optout_after:!!d.optout}));
- try{await navigator.clipboard.writeText(JSON.stringify({queue:q},null,2));e.target.textContent='Copiado'}catch(err){e.target.textContent='Não deu para copiar'}
- setTimeout(()=>e.target.textContent='Copiar fila de envio (JSON)',1600);});
-$('resetDemo').addEventListener('click',()=>{STATE={};try{localStorage.removeItem(SK)}catch(e){}let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}S.filter='all';S.cur=0;if(pw)csFeed(pw).then(ingest);tab('fila');toast('Aprovações locais limpas',null);});
-document.addEventListener('keydown',e=>{
- if(S.tab!=='fila'||e.target.closest('textarea,input')||e.metaKey||e.ctrlKey||e.altKey)return;
- const v=vis();if(!v.length)return;const k=e.key.toLowerCase();
- if(k==='j'||k==='k'){S.cur=Math.min(v.length-1,Math.max(0,S.cur+(k==='j'?1:-1)));render();const el=document.querySelectorAll('.slip')[S.cur];el&&el.scrollIntoView({block:'nearest',behavior:'smooth'});e.preventDefault();}
- else if(k==='a'){act(v[S.cur].id,'ok');e.preventDefault()}
- else if(k==='e'){act(v[S.cur].id,'edit');e.preventDefault()}
- else if(k==='p'){act(v[S.cur].id,'skip');e.preventDefault()}
+document.addEventListener('input',e=>{if(e.target.id==='ta')S.txt[S.sel]=e.target.value});
+$('q').addEventListener('input',e=>{S.q=e.target.value;render()});
+$('batch').addEventListener('click',()=>{
+ const v=S.items.filter(x=>x.st==='new'&&x.safe);if(!v.length)return;
+ if(!confirm(`Enviar ${v.length} resposta(s) seguras sem editar?\n\n${v.map(x=>'• '+x.name).join('\n')}`))return;
+ csFeed(pwd(),{action:'approve_many',items:v.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random()}))}).then(r=>{ingest(r);const b=r.batch||{};toast(`${b.queued||0} na fila${b.skipped?`, ${b.skipped} ignoradas`:''}`,null)}).catch(()=>toast('Não consegui enviar o lote. Tente de novo.',null));
 });
-load();render();tab(H[location.hash]||'fila');
-{let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}
- if(pw)csFeed(pw).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{sessionStorage.removeItem('cs-pw')}catch(e){}}});}
+let POLL=null;
+const refresh=()=>{const p=pwd();if(p&&!document.hidden)csFeed(p).then(ingest).catch(()=>{})};
+function startPoll(){clearInterval(POLL);POLL=setInterval(refresh,15000)}
+window.addEventListener('cs-data',e=>{ingest(e.detail);startPoll()});
+document.addEventListener('visibilitychange',refresh);
+{const p=pwd();if(p)csFeed(p).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{sessionStorage.removeItem('cs-pw')}catch(e){}}})}
 }
 </script>
-<footer class="f">WATW · 11816 Inwood Rd #1358, Dallas, TX 75244</footer>
 </body>
 </html>
