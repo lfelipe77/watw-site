@@ -37,7 +37,8 @@ body{margin:0;background:radial-gradient(900px 420px at 8% -8%,rgba(76,102,255,.
 .locked .wa{display:none}
 html,body{height:100%}
 body{overflow:hidden;background:var(--bg)}
-.wa{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr) auto;height:100dvh}
+.wa{display:grid;grid-template-columns:minmax(280px,340px) minmax(360px,560px) minmax(320px,1fr);height:100dvh}
+.qd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(124,240,197,.08);border-top:1px solid var(--rule);color:var(--mint);font-size:14px}.qd button{background:transparent;border:1px solid var(--rule);color:var(--mute);border-radius:14px;padding:6px 12px;cursor:pointer}
 .col{display:flex;flex-direction:column;min-height:0;min-width:0}
 .sd{border-right:1px solid var(--rule);background:var(--panel)}
 .bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--rule);min-height:60px}
@@ -87,7 +88,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .sn[disabled]{opacity:.4}
 .hint{font-size:12.5px;color:#ffb3c2;margin:4px 6px 0;min-height:1em}
 .kb{font-size:11.5px;color:var(--mute);margin:2px 6px 0}
-.pn{width:320px;border-left:1px solid var(--rule);background:var(--panel);overflow-y:auto;padding:14px}
+.pn{width:auto;border-left:1px solid var(--rule);background:var(--panel);overflow-y:auto;padding:14px}
 .pn[hidden]{display:none}
 .pn h4{margin:14px 0 6px;font:700 12px var(--fm);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .pn h4:first-child{margin-top:0}
@@ -102,7 +103,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .em b{display:block;font:700 22px var(--fd);color:var(--ink);margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;display:flex;gap:12px;align-items:center;background:var(--mint);color:#06210f;font-weight:600;padding:10px 12px 10px 16px;border-radius:24px;max-width:calc(100vw - 24px);font-size:15px}.toast button{font:600 14px var(--fb);background:none;border:1px solid currentColor;color:inherit;border-radius:16px;min-height:34px;padding:0 12px;cursor:pointer;white-space:nowrap}.toast[hidden]{display:none}
 @media(max-width:700px){.wa{grid-template-columns:1fr}.mn{display:none}.wa.chat .sd{display:none}.wa.chat .mn{display:flex}.back{display:grid}.pn{position:fixed;inset:0 0 0 auto;width:min(340px,92vw);z-index:8;box-shadow:-20px 0 50px rgba(0,0,0,.5)}.b{max-width:88%}.kb{display:none}}
-@media(min-width:701px) and (max-width:1100px){.pn{position:fixed;inset:0 0 0 auto;width:min(340px,92vw);z-index:8;box-shadow:-20px 0 50px rgba(0,0,0,.5)}}
+@media(min-width:701px) and (max-width:1100px){.wa{grid-template-columns:minmax(260px,340px) minmax(0,1fr)}.pn{position:fixed;inset:0 0 0 auto;width:min(340px,92vw);z-index:8;box-shadow:-20px 0 50px rgba(0,0,0,.5)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 </style>
@@ -172,7 +173,7 @@ function ingest(d){
    suggestion:sug,safe:!!l.draft_safe&&!!sug&&!l.opted_out&&l.draft_handoff!==true&&l.status!=='check'&&l.status!=='not-lead',
    qual:l.qual&&typeof l.qual==='object'?l.qual:null,paused:!!l.human_until&&new Date(l.human_until)>new Date(),
    temp:(l.qual&&l.qual.temp)||({hot:'hot',warm:'warm',cold:'cold'})[l.status]||'',notLead:l.status==='not-lead',
-   key:(l.draft_updated_at||'')+'|'+(l.draft_reply||'')};});
+   key:(l.draft_updated_at||'')+'|'+(l.draft_reply||'')+'|'+dv.st};});
  if(!S.sel||!S.items.some(x=>x.id===S.sel)){S.sel=null;if(!matchMedia('(max-width:700px)').matches){const v=vis();if(v[0])S.sel=v[0].id}}
  renderAll();
 }
@@ -206,11 +207,12 @@ function renderChat(){
 }
 function renderComposer(force){
  const x=S.items.find(i=>i.id===S.sel);const cp=$('cp');if(!x)return;
+ if(x.st==='sending'){if(cp.dataset.id===x.id&&cp.dataset.key===x.key&&cp.querySelector('.qd'))return;cp.innerHTML=`<div class="qd"><span>⏳ Na fila para enviar. Sai no WhatsApp em instantes.</span><button data-a="cancelq">Cancelar envio</button></div>`;cp.dataset.id=x.id;cp.dataset.key=x.key;return}
  const same=cp.dataset.id===x.id&&cp.querySelector('textarea');
  if(same&&!force&&(S.dirty[x.id]||cp.dataset.key===x.key)){updSend(x);return}
  if(!S.dirty[x.id])S.txt[x.id]=x.suggestion;
  const v=S.txt[x.id]??'';
- const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">✨ Sugestão da IA${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>');
+ const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">✨ Sugestão da IA${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
  cp.innerHTML=`${sg}<div class="cr"><textarea id="ta" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem">${esc(v)}</textarea><button class="sn" id="sn" aria-label="Enviar">➤</button></div><div class="hint" id="ht" role="status">${esc(S.hint[x.id]||'')}</div><div class="kb">Enter envia · Shift+Enter nova linha · Alt+↑/↓ troca de conversa</div>`;
  cp.dataset.id=x.id;cp.dataset.key=x.key;autoh($('ta'));updSend(x);
 }
@@ -255,6 +257,7 @@ function act(a){
  if(a==='back'){S.sel=null;$('wa').classList.remove('chat');renderAll();return}
  if(a==='panel'){S.panel=!S.panel;$('pn').dataset.id='';renderPanel();return}
  if(!x)return;
+ if(a==='cancelq'){call({action:'cancel',lead_id:x.id}).then(r=>{ingest(r);toast('Envio cancelado',null)}).catch(()=>toast('Não consegui cancelar.',null));return}
  if(a==='usesug'){S.dirty[x.id]=false;$('cp').dataset.key='';renderComposer(true);return}
  if(a==='pin'){S.pins.has(x.id)?S.pins.delete(x.id):S.pins.add(x.id);renderAll();return}
  if(a==='skip'){const nxt=nextNeeding(x.id);call({action:'skip',lead_id:x.id,idem_key:'s'+Date.now()+Math.random()}).then(r=>{ingest(r);toast(x.name+' pulado',null);if(nxt)select(nxt.id)}).catch(()=>toast('Não consegui pular.',null));return}
