@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+<head><script>window.csTok={get(){let t='';try{t=localStorage.getItem('cs-tok')||''}catch(e){}if(!t){const m=document.cookie.match(/(?:^|; )cs-tok=([^;]+)/);t=m?m[1]:''}return t},set(t){try{localStorage.setItem('cs-tok',t)}catch(e){}const d=location.hostname.replace(/^www\./,''),a='; max-age=31536000; path=/; SameSite=Lax; Secure';document.cookie='cs-tok='+t+a+'; domain='+d;if(!/(?:^|; )cs-tok=/.test(document.cookie))document.cookie='cs-tok='+t+a},clear(){try{localStorage.removeItem('cs-tok')}catch(e){}const d=location.hostname.replace(/^www\./,''),x='cs-tok=; max-age=0; path=/';document.cookie=x+'; domain='+d;document.cookie=x}}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Conversas | Credit Sales</title>
@@ -129,7 +129,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 window.csFeed=async(pw,x)=>{const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw,...(x||{})})});if(r.status===409||r.status===400||r.status===404){const j=await r.json().catch(()=>({}));throw {rej:j.error||'rejected'}}if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()};
 document.getElementById('ge2').addEventListener('click',e=>{const i=document.getElementById('gp'),b=e.currentTarget,show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');b.querySelector('.slash').style.display=show?'':'none';});
 document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();const er=document.getElementById('ge'),pw=document.getElementById('gp').value.trim();er.textContent='';
- try{const d=await csFeed(pw,{remember:true});try{if(d.token)localStorage.setItem('cs-tok',d.token);sessionStorage.removeItem('cs-pw')}catch(_){}document.body.className='unlocked';window.dispatchEvent(new CustomEvent('cs-data',{detail:d}))}
+ try{const d=await csFeed(pw,{remember:true});try{if(d.token)csTok.set(d.token);sessionStorage.removeItem('cs-pw')}catch(_){}document.body.className='unlocked';window.dispatchEvent(new CustomEvent('cs-data',{detail:d}))}
  catch(x){er.textContent=x==='bad'?'Senha incorreta.':'Sem conexão com o servidor. Tente de novo.'}});}
 </script>
 <script>
@@ -137,14 +137,14 @@ document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefau
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const pwd=()=>{try{return localStorage.getItem('cs-tok')||''}catch(e){return ''}};
+const pwd=()=>{try{return csTok.get()||''}catch(e){return ''}};
 const isPh=t=>/^\+?\d[\d\s().-]{7,}$/.test(String(t||'').trim());
 const phoneOf=l=>isPh(l.phone)?l.phone.trim():isPh(l.wa_chat_id)?l.wa_chat_id.trim():isPh(l.display_name)?l.display_name.trim():'';
 const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
 const dkey=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||''):d.toLocaleDateString('pt-BR')};
 const dlabel=iso=>{const d=new Date(iso);if(isNaN(d))return String(iso||'').split('-').reverse().join('/');const t=new Date().toLocaleDateString('pt-BR'),y=new Date(Date.now()-864e5).toLocaleDateString('pt-BR'),k=d.toLocaleDateString('pt-BR');return k===t?'Hoje':k===y?'Ontem':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})};
 const lt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso).split('-').reverse().slice(0,2).join('/');return d.toLocaleDateString('pt-BR')===new Date().toLocaleDateString('pt-BR')?hm(iso):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
-const ERR={generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Já enviada: esta mensagem já foi enviada (ou está na fila) para este contato.'};
+const ERR={generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.'};
 const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
 let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,panel:!matchMedia('(max-width:1100px)').matches,pins:new Set()};
 let last=null;
@@ -164,11 +164,12 @@ function ingest(d){
  const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
  S.items=(d.leads||[]).filter(l=>l.status!=='sold').map(l=>{
   const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const ob=OB.get(l.id)||null;const dv=derive(ms,ob);
+  const obT=ob&&['sent','queued','sending'].includes(ob.status)?new Date(ob.approved_at||ob.sent_at||0).getTime():0;const sug=l.draft_reply&&!(obT&&!(l.draft_updated_at&&new Date(l.draft_updated_at).getTime()>obT))?l.draft_reply:'';
   const hist=ms.length?ms:ex.map(m=>({dir:'in',text:m.text,at:m.date}));
   let unread=0;for(let i=hist.length-1;i>=0&&hist[i].dir==='in';i--)unread++;
   const at=hist.length?hist[hist.length-1].at:(l.last_contact_at||'');
   return {id:l.id,l,name:l.display_name||'Sem nome',phone:phoneOf(l),hist,ob,st:dv.st,unread:dv.st==='new'?Math.max(unread,1):0,at,
-   suggestion:l.draft_reply||'',safe:!!l.draft_safe&&!!l.draft_reply&&!l.opted_out&&l.draft_handoff!==true&&l.status!=='check'&&l.status!=='not-lead',
+   suggestion:sug,safe:!!l.draft_safe&&!!sug&&!l.opted_out&&l.draft_handoff!==true&&l.status!=='check'&&l.status!=='not-lead',
    qual:l.qual&&typeof l.qual==='object'?l.qual:null,paused:!!l.human_until&&new Date(l.human_until)>new Date(),
    temp:(l.qual&&l.qual.temp)||({hot:'hot',warm:'warm',cold:'cold'})[l.status]||'',notLead:l.status==='not-lead',
    key:(l.draft_updated_at||'')+'|'+(l.draft_reply||'')};});
@@ -247,7 +248,7 @@ function send(){
  call({action:'approve',lead_id:x.id,text:txt,idem_key:key}).then(r=>{delete S.busy[x.id];S.dirty[x.id]=false;delete S.txt[x.id];S.hint[x.id]='';ingest(r);
    toast('Na fila para enviar: '+x.name,()=>call({action:'cancel',lead_id:x.id}).then(ingest).catch(()=>{}));
    if(nxt&&S.sel===x.id)select(nxt.id)})
- .catch(e=>{delete S.busy[x.id];hint((e&&e.rej&&ERR[e.rej])||'Não consegui enviar. Tente de novo.');updSend(x);if(e&&e.rej==='already_queued')refresh()});
+ .catch(e=>{delete S.busy[x.id];hint((e&&e.rej&&ERR[e.rej])||'Não consegui enviar. Tente de novo.');updSend(x);if(e&&e.rej==='already_queued'){toast(ERR.already_queued,null);refresh()}});
 }
 function act(a){
  const x=S.items.find(i=>i.id===S.sel);
@@ -285,11 +286,11 @@ const refresh=()=>{const p=pwd();if(p&&!document.hidden)csFeed(p).then(ingest).c
 function startPoll(){clearInterval(POLL);POLL=setInterval(refresh,8000)}
 window.addEventListener('cs-data',e=>{ingest(e.detail);startPoll()});
 document.addEventListener('visibilitychange',refresh);
-{const p=pwd();if(p)csFeed(p).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{localStorage.removeItem('cs-tok')}catch(e){}}})}
+{const p=pwd();if(p){let n=0;const go=()=>csFeed(p).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{csTok.clear()}catch(e){}}else if(n++<4)setTimeout(go,3000)});go()}}
 }
 </script>
 <button id="csOut" type="button" title="Sair deste computador">Sair</button>
 <style>#csOut{display:none;position:fixed;right:8px;bottom:8px;z-index:60;background:rgba(15,23,42,.72);color:#fff;border:0;border-radius:999px;padding:5px 11px;font:600 12px system-ui,sans-serif;cursor:pointer;opacity:.55}#csOut:hover{opacity:1}body.unlocked #csOut{display:block}</style>
-<script>document.getElementById('csOut').addEventListener('click',()=>{try{localStorage.removeItem('cs-tok');sessionStorage.removeItem('cs-pw')}catch(e){}location.reload()})</script>
+<script>document.getElementById('csOut').addEventListener('click',()=>{try{csTok.clear();sessionStorage.removeItem('cs-pw')}catch(e){}location.reload()})</script>
 </body>
 </html>

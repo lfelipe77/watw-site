@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head><script>if(!/[?&]antiga/.test(location.search))location.replace("/credit-sales/conversas/")</script>
+<head><script>window.csTok={get(){let t='';try{t=localStorage.getItem('cs-tok')||''}catch(e){}if(!t){const m=document.cookie.match(/(?:^|; )cs-tok=([^;]+)/);t=m?m[1]:''}return t},set(t){try{localStorage.setItem('cs-tok',t)}catch(e){}const d=location.hostname.replace(/^www\./,''),a='; max-age=31536000; path=/; SameSite=Lax; Secure';document.cookie='cs-tok='+t+a+'; domain='+d;if(!/(?:^|; )cs-tok=/.test(document.cookie))document.cookie='cs-tok='+t+a},clear(){try{localStorage.removeItem('cs-tok')}catch(e){}const d=location.hostname.replace(/^www\./,''),x='cs-tok=; max-age=0; path=/';document.cookie=x+'; domain='+d;document.cookie=x}}</script><script>try{if(/[?&]antiga/.test(location.search))sessionStorage.setItem("cs-old","1")}catch(e){}var csOld=false;try{csOld=!!sessionStorage.getItem("cs-old")}catch(e){}if(!csOld)location.replace("/credit-sales/conversas/")</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fila de aprovação | Credit Sales</title>
@@ -163,7 +163,7 @@ footer.f{padding:20px max(5vw,16px);color:var(--mute);font:500 12px var(--fm);bo
 window.csFeed=async(pw,x)=>{const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw,...(x||{})})});if(r.status===409||r.status===400||r.status===404){const j=await r.json().catch(()=>({}));throw {rej:j.error||'rejected'}}if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()};
 document.getElementById('ge2').addEventListener('click',e=>{const i=document.getElementById('gp'),b=e.currentTarget,show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');b.querySelector('.slash').style.display=show?'':'none';});
 document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();const er=document.getElementById('ge'),pw=document.getElementById('gp').value.trim();er.textContent='';
- try{const d=await csFeed(pw,{remember:true});try{if(d.token)localStorage.setItem('cs-tok',d.token);sessionStorage.removeItem('cs-pw')}catch(_){}document.body.className='unlocked';window.dispatchEvent(new CustomEvent('cs-data',{detail:d}))}
+ try{const d=await csFeed(pw,{remember:true});try{if(d.token)csTok.set(d.token);sessionStorage.removeItem('cs-pw')}catch(_){}document.body.className='unlocked';window.dispatchEvent(new CustomEvent('cs-data',{detail:d}))}
  catch(x){er.textContent=x==='bad'?'Senha incorreta.':'Sem conexão com o servidor. Tente de novo.'}});}
 </script>
 <script>
@@ -253,9 +253,9 @@ function ingest(d){
    final_text:ob.text&&ob.status!=='skipped'&&ob.status!=='cancelled'?ob.text:(newer?undefined:(o.final_text??st.final_text)),approved_at:ob.approved_at};});
  if(!S.editing)render();else counts();}
 let POLL=null;
-function startPoll(){clearInterval(POLL);POLL=setInterval(()=>{if(document.hidden)return;let pw='';try{pw=localStorage.getItem('cs-tok')||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})},30000);}
+function startPoll(){clearInterval(POLL);POLL=setInterval(()=>{if(document.hidden)return;let pw='';try{pw=csTok.get()||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})},30000);}
 window.addEventListener('cs-data',e=>{ingest(e.detail);startPoll();});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){let pw='';try{pw=localStorage.getItem('cs-tok')||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){let pw='';try{pw=csTok.get()||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})}});
 function hist(d){if(Array.isArray(d.history)&&d.history.length)return d.history;const h=HIST[d.id];return h?h.map(([dir,text,m])=>({dir,text,at:ago(m)})):[];}
 function save(){S.items.forEach(d=>{STATE[d.id]={status:d.status,final_text:d.final_text,approved_at:d.approved_at,handoff:d.handoff}});try{localStorage.setItem(SK,JSON.stringify(STATE))}catch(e){}}
 const pend=()=>S.items.filter(d=>d.status==='pending');
@@ -312,7 +312,7 @@ function render(){
 }
 
 function toast(t,undo){$('toastTxt').textContent=t;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},5000);}
-function pwd(){try{return localStorage.getItem('cs-tok')||''}catch(e){return ''}}
+function pwd(){try{return csTok.get()||''}catch(e){return ''}}
 const ERR={generic_needs_edit:'Esta resposta é genérica. Edite o texto antes de aprovar.',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Texto vazio ou longo demais.'};
 function act(id,a){
  const d=S.items.find(x=>x.id===id);if(!d)return;
@@ -440,7 +440,7 @@ $('copyQueue').addEventListener('click',async e=>{
  const q=S.items.filter(d=>d.status==='approved').map(d=>({chat_id:d.chat_id,name:d.name,text:d.final_text??d.reply,approved_at:d.approved_at,optout_after:!!d.optout}));
  try{await navigator.clipboard.writeText(JSON.stringify({queue:q},null,2));e.target.textContent='Copiado'}catch(err){e.target.textContent='Não deu para copiar'}
  setTimeout(()=>e.target.textContent='Copiar fila de envio (JSON)',1600);});
-$('resetDemo').addEventListener('click',()=>{STATE={};try{localStorage.removeItem(SK)}catch(e){}let pw='';try{pw=localStorage.getItem('cs-tok')||''}catch(e){}S.filter='all';S.cur=0;if(pw)csFeed(pw).then(ingest);tab('fila');toast('Aprovações locais limpas',null);});
+$('resetDemo').addEventListener('click',()=>{STATE={};try{localStorage.removeItem(SK)}catch(e){}let pw='';try{pw=csTok.get()||''}catch(e){}S.filter='all';S.cur=0;if(pw)csFeed(pw).then(ingest);tab('fila');toast('Aprovações locais limpas',null);});
 document.addEventListener('keydown',e=>{
  if(S.tab!=='fila'||e.target.closest('textarea,input')||e.metaKey||e.ctrlKey||e.altKey)return;
  const v=vis();if(!v.length)return;const k=e.key.toLowerCase();
@@ -450,13 +450,13 @@ document.addEventListener('keydown',e=>{
  else if(k==='p'){act(v[S.cur].id,'skip');e.preventDefault()}
 });
 load();render();tab(H[location.hash]||'fila');
-{let pw='';try{pw=localStorage.getItem('cs-tok')||''}catch(e){}
- if(pw)csFeed(pw).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{localStorage.removeItem('cs-tok')}catch(e){}}});}
+{let pw='';try{pw=csTok.get()||''}catch(e){}
+ if(pw){let n=0;const go=()=>csFeed(pw).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{csTok.clear()}catch(e){}}else if(n++<4)setTimeout(go,3000)});go()};}
 }
 </script>
 <footer class="f">WATW · 11816 Inwood Rd #1358, Dallas, TX 75244</footer>
 <button id="csOut" type="button" title="Sair deste computador">Sair</button>
 <style>#csOut{display:none;position:fixed;right:8px;bottom:8px;z-index:60;background:rgba(15,23,42,.72);color:#fff;border:0;border-radius:999px;padding:5px 11px;font:600 12px system-ui,sans-serif;cursor:pointer;opacity:.55}#csOut:hover{opacity:1}body.unlocked #csOut{display:block}</style>
-<script>document.getElementById('csOut').addEventListener('click',()=>{try{localStorage.removeItem('cs-tok');sessionStorage.removeItem('cs-pw')}catch(e){}location.reload()})</script>
+<script>document.getElementById('csOut').addEventListener('click',()=>{try{csTok.clear();sessionStorage.removeItem('cs-pw')}catch(e){}location.reload()})</script>
 </body>
 </html>
