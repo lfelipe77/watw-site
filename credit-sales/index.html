@@ -242,7 +242,7 @@ function ingest(d){
  const own=new Map(S.items.map(x=>[x.id,x]));const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
  S.items=(d.leads||[]).filter(l=>STG[l.status]).map(l=>{
   const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const first=String(l.display_name||'').split(/\s+/)[0]||'';
-  const st=STATE[l.id]||{};const o=own.get(l.id)||{};const ob=OB.get(l.id)||{};
+  const st=STATE[l.id]||{};const o=own.get(l.id)||{};let ob=OB.get(l.id)||{};let newer=false;{const ins=(MS.get(l.id)||[]).filter(m=>m.dir==='in');const li=Math.max(l.last_in_at?new Date(l.last_in_at).getTime():0,ins.length?new Date(ins[ins.length-1].at).getTime():0);const t=new Date(ob.sent_at||ob.approved_at||0).getTime();if((ob.status==='sent'||ob.status==='skipped')&&li>t){ob={};newer=true}}
   return {id:l.id,chat_id:l.wa_chat_id,name:l.display_name,product:l.product==='auto'?'auto':'outro',stage:STG[l.status],
    last_message_at:l.last_contact_at||new Date().toISOString(),last_message:ms.length?([...ms].reverse().find(m=>m.dir==='in')||ms[ms.length-1]).text:ex.length?ex[ex.length-1].text:(l.summary||''),
    question:l.summary||'',action_needed:l.draft_action||'Abrir a conversa e conferir antes de responder',
@@ -250,7 +250,7 @@ function ingest(d){
    slots:Array.isArray(l.draft_slots)?l.draft_slots:[],handoff:st.handoff!==undefined?st.handoff:(l.draft_handoff!==null&&l.draft_handoff!==undefined?l.draft_handoff:l.status==='check'),
    handoff_reason:'conferir a conversa antes de enviar',history:ms.length?ms:ex.length?ex.map(m=>({dir:'in',text:m.text,at:m.date})):null,
    label:l.label||'',generic:!l.draft_reply,send:ob.status,send_error:ob.send_error,status:({queued:'approved',sending:'approved',sent:'approved',failed:'approved',skipped:'skipped'})[ob.status]||'pending',
-   final_text:ob.text&&ob.status!=='skipped'&&ob.status!=='cancelled'?ob.text:(o.final_text??st.final_text),approved_at:ob.approved_at};});
+   final_text:ob.text&&ob.status!=='skipped'&&ob.status!=='cancelled'?ob.text:(newer?undefined:(o.final_text??st.final_text)),approved_at:ob.approved_at};});
  if(!S.editing)render();else counts();}
 let POLL=null;
 function startPoll(){clearInterval(POLL);POLL=setInterval(()=>{if(document.hidden)return;let pw='';try{pw=sessionStorage.getItem('cs-pw')||''}catch(e){}if(pw)csFeed(pw).then(ingest).catch(()=>{})},30000);}
