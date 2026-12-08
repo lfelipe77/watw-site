@@ -237,6 +237,7 @@ dialog::backdrop{background:#0009}
 .lac{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
 .lac.ok{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
 .lac .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tip{position:fixed;left:50%;transform:translateX(-50%);top:16px;z-index:65;max-width:min(560px,calc(100% - 24px));background:#2B3539;color:#fff;border-left:5px solid #FF5A00;border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.28);display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45}.tip b{display:block;margin-bottom:2px}.tip button{flex:none;border:0;border-radius:8px;background:#FF5A00;color:#fff;font-weight:700;padding:7px 12px;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sl);color:#fff;padding:12px 16px;border-radius:12px;z-index:70;max-width:min(520px,calc(100% - 32px));font-size:15px;box-shadow:0 8px 24px #0004}
 footer{border-top:1px solid var(--line);padding:18px max(2vw,16px) 28px;font-size:14px;color:var(--mut)}
 [hidden]{display:none!important}
@@ -816,7 +817,8 @@ const rCG=()=>put('#cgrid',CONN.map(c=>{const r=cres[c.id];return `<div class="c
 ${r?`<div class="res note ${r[0]==='ok'?'':r[0]==='run'?'in':'ba'}" role="status">${esc(r[1])}</div>`:''}
 <div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-a="ctest" data-i="${c.id}">${IC.pulse}Testar conexão</button><button class="btn sm" type="button" data-a="chow" data-i="${c.id}">Como conectar</button>${c.tok?`<button class="btn sm dan" type="button" data-a="crev" data-i="${c.id}">Revogar</button>`:''}</div>
 <details class="acc" style="margin-top:8px"><summary>${ic('chev',18)}Registro da conexão (${c.log.length})</summary><div class="bd">${c.log.length?`<ul class="small" style="padding-left:18px;margin:0">${c.log.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p class="small mut">Sem registros.</p>'}</div></details></div>`}).join(''));
-R.conexoes=()=>{put('#v-conexoes',`<div class="vh"><div><h2>Conexões</h2><p>Cada sistema que o portal usa: o que pode fazer, a saúde da conexão, o uso e como conectar. Senhas e tokens nunca aparecem aqui; ficam guardados no cofre e só o Evair cria ou revoga.</p></div></div><div class="kpis" id="ck"></div><div class="row" style="margin-bottom:12px">${CST.map(s=>chip(CSK[s],s)).join('')}</div><div class="g3" id="cgrid"></div>`);rCK();rCG()};
+R.conexoes=()=>{put('#v-conexoes',`<div class="vh"><div><h2>Conexões</h2><p>Cada sistema que o portal usa: o que pode fazer, a saúde da conexão, o uso e como conectar. Senhas e tokens nunca aparecem aqui; ficam guardados no cofre e só o Evair cria ou revoga.</p></div></div><details class="card" open style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:700">Como funcionam as conexões</summary><div class="g3" style="margin-top:10px">${[['1. Conectar','O Evair cria o acesso no próprio sistema (token ou convite) e envia pelo cofre. O portal guarda no cofre; ninguém vê a senha aqui.'],['2. Testar','O botão de teste faz uma leitura pequena e mostra se está tudo certo, com data e hora. Faça sempre depois de conectar.'],['3. Revogar','Um clique desliga o acesso do portal. Para cortar de vez, o Evair também apaga o token no próprio sistema.']].map(m=>`<div><b>${m[0]}</b><p class="small mut" style="margin:2px 0">${m[1]}</p></div>`).join('')}</div><p class="small mut" style="margin:10px 0 0">Sistemas: <b>Jettax</b> (só leitura), <b>Acessórias</b> (tarefas), <b>Notion</b> (cards dos clientes), <b>Google Drive</b> (pastas), <b>WhatsApp</b> (grupos). Tudo aqui é simulação com dados fictícios.</p></details>
+<div class="kpis" id="ck"></div><div class="row" style="margin-bottom:12px">${CST.map(s=>chip(CSK[s],s)).join('')}</div><div class="g3" id="cgrid"></div>`);rCK();rCG()};
 
 /* ---------- Render: projeto ---------- */
 const rLanes=()=>{const ok=ndaOk(),cnt=k=>{const a=T.filter(t=>t.tr===k||t.tr==='ambos');return [a.filter(t=>t.s==='feito').length,a.length]},[ta,tb]=cnt('teste'),[pa,pb]=cnt('prod');
@@ -833,6 +835,7 @@ const rPil=()=>put('#pilot',PIL.map((p,i)=>{const d=p.st.filter(Boolean).length;
 const rProj=()=>{rLanes();rFilt();rBoard();rPil();if(drawerState&&drawerState.k!=='cli')renderDrawer()};
 R.projeto=()=>{put('#v-projeto',`<div class="vh"><div><h2>Projeto de instalação</h2><p>Tudo começa na trilha de teste, com dados fictícios no Drive do WATW. A trilha de produção, com dados reais no Drive do Evair, só abre depois do NDA assinado pelos dois lados. Marque tarefas, filtre por responsável e toque em qualquer item para ver o que, por que e como.</p></div></div>
 <div class="lanes" id="lanes"></div><div class="filters"><div class="seg" id="f-own"></div><div class="seg" id="f-trk"></div></div><div class="tl" id="tl"></div><div id="board"></div>
+<div class="sec"><h3>Lacunas e sugestões</h3><div class="card"><p class="small mut" style="margin-top:0">O que ainda falta para o portal virar um produto completo, por prioridade (alta, média, baixa), com ideias que você aprova.</p><a class="btn pri sm" href="#lacunas">${IC.check}Ver as ${LAC.length} lacunas e sugestões</a></div></div>
 <div class="sec"><h3>Conectividade</h3><p class="small mut">Resumo do admin de conexões.</p><div class="card">${CONN.map(c=>`<div class="li"><span><b>${esc(c.n)}</b><small class="mut xs" style="display:block">${esc(c.sub)}</small></span>${chip(CSK[c.st],c.st)}</div>`).join('')}<a class="btn sm" href="#conexoes" style="margin-top:10px">${IC.plug}Abrir Conexões</a></div></div>
 <div class="sec"><h3>Clientes do piloto</h3><p class="small mut">Cinco clientes fictícios para ensaiar o fluxo completo. A preparação é do Felipe; a aprovação final é do Evair.</p><div class="g3" id="pilot"></div></div>
 <div class="sec"><h3>O que estamos instalando</h3><div class="card">${DEL.map(d=>`<div class="del"><div><b>${esc(d[0])}</b><div class="small mut">${esc(d[1])}</div></div><div class="row" style="justify-content:flex-end">${chip('in',d[2])}${chip(d[4],d[3])}</div></div>`).join('')}</div>
@@ -1077,9 +1080,22 @@ const VIEWS=[['cliente','Tela do cliente','phone','Cliente'],['painel','Painel d
 $('#side').innerHTML=VIEWS.map((v,i)=>(i===0||VIEWS[i-1][3]!==v[3]?`<div class="grp" aria-hidden="true">${v[3]}</div>`:'')+`<a href="#${v[0]}" data-r="${v[0]}">${ic(v[2],20)}<span>${v[1]}</span><span class="nb" id="nb-${v[0]}"></span></a>`).join('');
 const stopTimers=()=>{clearInterval(waTimer);waTimer=0;clearInterval(actTimer);actTimer=0};
 let curV='';
+/* ---------- Dicas de primeira vez (uma só vez por tela, lembradas no navegador) ---------- */
+const TIPS={cliente:['Tela do cliente','É o que o cliente vê no celular: documentos do mês, prazos, pasta e conversa. Mexa à vontade.'],
+painel:['Painel do Evair','Aqui ficam as decisões do dia: a IA prepara, você aprova ou devolve. Tudo vai para a auditoria.'],
+whatsapp:['WhatsApp ao vivo','Todos os grupos numa lista só, com quem espera resposta. A IA sugere a resposta e uma pessoa aprova.'],
+atividades:['Atividades','O que as automações fizeram e o que deu erro, com filtros. Dá para repetir uma execução que falhou.'],
+admin:['Admin','Equipe, permissões, modelos de mensagem e o modo de cada automação: simulação, aprovação ou automático.'],
+conexoes:['Conexões','Cada sistema ligado ao portal. Abra “Como funcionam as conexões” para ver conectar, testar e revogar.'],
+projeto:['Projeto','As fases e quem faz o quê. Marque tarefas e veja as lacunas e sugestões logo abaixo.'],
+lacunas:['Lacunas e sugestões','O que ainda falta, por prioridade. Filtre por alta, média, baixa ou aprovadas e marque as ideias que valem.']};
+const TK='watw-br-tips';let tipsSeen={};try{tipsSeen=JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){}
+const showTip=v=>{const t=TIPS[v];if(!t||tipsSeen[v])return;tipsSeen[v]=1;try{localStorage.setItem(TK,JSON.stringify(tipsSeen))}catch(e){}
+  const old=$('#tip');if(old)old.remove();const d=document.createElement('div');d.id='tip';d.className='tip';d.setAttribute('role','status');d.innerHTML=`<div><b>${esc(t[0])}</b>${esc(t[1])}</div><button type="button">Entendi</button>`;
+  document.body.appendChild(d);const x=()=>d.remove();d.querySelector('button').addEventListener('click',x);setTimeout(x,14000)};
 const route=()=>{const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]===h)?h:'cliente',first=!curV;stopTimers();if(drawerState)closeDrawer();
   VIEWS.forEach(([x])=>{$('#v-'+x).hidden=x!==v;const a=$(`.side a[data-r="${x}"]`);if(x===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  curV=v;R[v]();badges();
+  curV=v;R[v]();badges();showTip(v);
   if(!first){window.scrollTo(0,0);const h2=$('#v-'+v+' h2');if(h2){h2.tabIndex=-1;h2.focus({preventScroll:true})}}
   const a=$(`.side a[data-r="${v}"]`),sd=$('#side');if(a&&sd.scrollWidth>sd.clientWidth)sd.scrollLeft=a.offsetLeft-16};
 window.addEventListener('hashchange',route);
