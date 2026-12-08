@@ -237,6 +237,7 @@ dialog::backdrop{background:#0009}
 .lac{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:start}
 .lac.ok{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
 .lac .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.gs{position:relative}.gs input{padding:8px 12px;border:1px solid var(--line);border-radius:9px;min-width:220px;font:inherit;background:var(--card,#fff);color:var(--ink)}.gsr{position:absolute;right:0;top:calc(100% + 6px);width:min(420px,92vw);max-height:420px;overflow:auto;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);z-index:60;padding:6px}.gsr h4{margin:8px 8px 2px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.gsr button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px;border-radius:8px;cursor:pointer;color:inherit;font:inherit;font-size:14px}.gsr button:hover,.gsr button:focus{background:var(--soft)}.gsr small{display:block;color:var(--mut)}.oph{margin-top:22px}.oph>h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-left:5px solid #FF5A00;padding-left:10px;margin:0 0 4px}.oph.later>h3{border-left-color:#8a979c}
 .tip{position:fixed;left:50%;transform:translateX(-50%);top:16px;z-index:65;max-width:min(560px,calc(100% - 24px));background:#2B3539;color:#fff;border-left:5px solid #FF5A00;border-radius:12px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.28);display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45}.tip b{display:block;margin-bottom:2px}.tip button{flex:none;border:0;border-radius:8px;background:#FF5A00;color:#fff;font-weight:700;padding:7px 12px;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--sl);color:#fff;padding:12px 16px;border-radius:12px;z-index:70;max-width:min(520px,calc(100% - 32px));font-size:15px;box-shadow:0 8px 24px #0004}
 footer{border-top:1px solid var(--line);padding:18px max(2vw,16px) 28px;font-size:14px;color:var(--mut)}
@@ -258,7 +259,7 @@ dl.kv,.cn dl{grid-template-columns:minmax(0,1fr)}dl.kv dd,.cn dd{margin-bottom:6
 <a class="skip" href="#main">Pular para o conteúdo</a>
 <header class="top"><div class="in">
 <div class="brand"><div class="logo" aria-hidden="true">BR</div><div><h1>Portal Beira Rio</h1><div class="sub">Beira Rio Contabilidade · Presidente Prudente/SP</div></div></div>
-<div class="tools"><select id="tenant" aria-label="Escritório ativo"></select><span class="c or" id="envchip">Modo de teste</span><button class="btn sm" id="theme" type="button">Tema: automático</button></div>
+<div class="tools"><div class="gs"><input type="search" id="gsq" placeholder="Buscar no portal…" aria-label="Buscar no portal: clientes, grupos, automações, documentos" autocomplete="off"><div id="gsr" class="gsr" hidden></div></div><select id="tenant" aria-label="Escritório ativo"></select><span class="c or" id="envchip">Modo de teste</span><button class="btn sm" id="theme" type="button">Tema: automático</button></div>
 </div><div class="fict">Protótipo com dados fictícios. Nada aqui está ligado a sistemas reais.</div></header>
 <div class="app">
 <nav class="side" id="side" aria-label="Áreas do portal"></nav>
@@ -270,6 +271,7 @@ dl.kv,.cn dl{grid-template-columns:minmax(0,1fr)}dl.kv dd,.cn dd{margin-bottom:6
 <section id="v-admin" aria-label="Admin" hidden></section>
 <section id="v-conexoes" aria-label="Conexões" hidden></section>
 <section id="v-projeto" aria-label="Projeto de instalação" hidden></section>
+<section id="v-operacoes" aria-label="Operações" hidden></section>
 <section id="v-lacunas" aria-label="Lacunas e sugestões" hidden></section>
 </main></div>
 <footer>Instalado por We Automate The World. Protótipo com dados fictícios: nenhum cliente, número ou sistema real.</footer>
@@ -480,6 +482,7 @@ const TPL=[{id:'cob',n:'Cobrança de documentos',ch:'WhatsApp e e-mail',b:'Olá,
 {id:'nfr',n:'Pedido de nota recebido',ch:'WhatsApp',b:'Recebemos seu pedido de nota, {{nome_cliente}}. {{responsavel}} emite e envia aqui e no portal.'}];
 let tplSel='cob';
 const MODES=[['sim','Simulação'],['apr','Aprovação'],['auto','Automático']];
+const mn=k=>(MODES.find(m=>m[0]===k)||[0,k])[1];
 const AUTO0=[
 {id:'cred',n:'Relatório de credenciais com problema',p:'Monitoramento fiscal',src:'Jettax 360 → Notion',on:1,m:'apr',sc:'todos',last:'08/12 07:40',tr:97,rn:14},
 {id:'arq',n:'Classificar, renomear e arquivar documentos',p:'Entrada de documentos',src:'Portal e WhatsApp → Drive',on:1,m:'sim',sc:'piloto',last:'08/12 09:41',tr:91,rn:142},
@@ -1076,7 +1079,7 @@ const applyTheme=v=>{if(v)document.documentElement.dataset.theme=v;else delete d
 $('#theme').addEventListener('click',()=>{const i=THEMES.findIndex(x=>x[0]===(S.theme||''));S.theme=THEMES[(i+1)%3][0];applyTheme(S.theme);save()});
 $('#tenant').innerHTML=TEN.map((t,i)=>`<option value="${i}">${esc(t[0])}${t[2]?'':' (modelo)'}</option>`).join('');
 $('#tenant').addEventListener('change',e=>{if(e.target.value!=='0'){toast('Modelo para outros escritórios. Cada escritório tem os próprios dados, separados da Beira Rio.');e.target.value='0'}});
-const VIEWS=[['cliente','Tela do cliente','phone','Cliente'],['painel','Painel do Evair','grid','Escritório'],['whatsapp','WhatsApp ao vivo','chat','Escritório'],['atividades','Atividades','pulse','Escritório'],['admin','Admin','cog','Configuração'],['conexoes','Conexões','plug','Configuração'],['projeto','Projeto','flag','Instalação'],['lacunas','Lacunas e sugestões','bulb','Instalação']];
+const VIEWS=[['cliente','Tela do cliente','phone','Cliente'],['painel','Painel do Evair','grid','Escritório'],['whatsapp','WhatsApp ao vivo','chat','Escritório'],['atividades','Atividades','pulse','Escritório'],['operacoes','Operações','cog','Escritório'],['admin','Admin','cog','Configuração'],['conexoes','Conexões','plug','Configuração'],['projeto','Projeto','flag','Instalação'],['lacunas','Lacunas e sugestões','bulb','Instalação']];
 $('#side').innerHTML=VIEWS.map((v,i)=>(i===0||VIEWS[i-1][3]!==v[3]?`<div class="grp" aria-hidden="true">${v[3]}</div>`:'')+`<a href="#${v[0]}" data-r="${v[0]}">${ic(v[2],20)}<span>${v[1]}</span><span class="nb" id="nb-${v[0]}"></span></a>`).join('');
 const stopTimers=()=>{clearInterval(waTimer);waTimer=0;clearInterval(actTimer);actTimer=0};
 let curV='';
@@ -1088,11 +1091,33 @@ atividades:['Atividades','O que as automações fizeram e o que deu erro, com fi
 admin:['Admin','Equipe, permissões, modelos de mensagem e o modo de cada automação: simulação, aprovação ou automático.'],
 conexoes:['Conexões','Cada sistema ligado ao portal. Abra “Como funcionam as conexões” para ver conectar, testar e revogar.'],
 projeto:['Projeto','As fases e quem faz o quê. Marque tarefas e veja as lacunas e sugestões logo abaixo.'],
+operacoes:['Operações','As automações separadas por fase. Fase 1 é o que opera primeiro; as outras só entram depois, uma de cada vez.'],
 lacunas:['Lacunas e sugestões','O que ainda falta, por prioridade. Filtre por alta, média, baixa ou aprovadas e marque as ideias que valem.']};
 const TK='watw-br-tips';let tipsSeen={};try{tipsSeen=JSON.parse(localStorage.getItem(TK)||'{}')||{}}catch(e){}
 const showTip=v=>{const t=TIPS[v];if(!t||tipsSeen[v])return;tipsSeen[v]=1;try{localStorage.setItem(TK,JSON.stringify(tipsSeen))}catch(e){}
   const old=$('#tip');if(old)old.remove();const d=document.createElement('div');d.id='tip';d.className='tip';d.setAttribute('role','status');d.innerHTML=`<div><b>${esc(t[0])}</b>${esc(t[1])}</div><button type="button">Entendi</button>`;
   document.body.appendChild(d);const x=()=>d.remove();d.querySelector('button').addEventListener('click',x);setTimeout(x,14000)};
+/* ---------- Operações por fase ---------- */
+const OPH={cred:1,arq:1,pas:1,not:1,cnd:1,cob:2,gui:2,wal:2,was:2,aud:2,rel:2,irf:3,car:4,ctr:4,nfs:4};
+const OPN=[[1,'Fase 1: operar agora','As primeiras automações, em teste, depois do NDA e das conexões. É onde o Evair vê valor primeiro.'],[2,'Fase 2: ganhos rápidos','Entram quando a Fase 1 estiver estável e aprovada.'],[3,'Fase 3: temporada de IR','Fevereiro e março.'],[4,'Fase 4: depois','Só depois de estudar o risco. Podem ficar de fora.']];
+R.operacoes=()=>{const al=AUTO.map(a=>({...a,ph:OPH[a.id]||4}));const on=al.filter(a=>a.on).length;
+ put('#v-operacoes',`<div class="vh"><div><h2>Operações</h2><p>Cada automação no seu lugar, separada por fase: primeiro as que operam agora, depois as que ficam para as fases seguintes. Fase, status e modo (simulação, aprovação ou automático) estão em cada cartão. Mudar o modo é no Admin.</p></div><a class="btn sm" href="#admin" data-go="auto">${IC.plug||''}Abrir Admin</a></div>
+<div class="kpis">${[[al.filter(a=>a.ph===1).length,'na Fase 1','operam primeiro'],[on,'ligadas hoje','em teste'],[al.filter(a=>a.m==='sim').length,'em simulação','nada é escrito'],[al.filter(a=>a.bl).length,'em estudo','risco alto']].map(k=>`<div class="card"><b>${k[0]}</b><span>${k[1]}</span><small>${k[2]}</small></div>`).join('')}</div>
+${OPN.map(([n,t,d])=>{const l=al.filter(a=>a.ph===n);return `<section class="oph ${n>1?'later':''}"><h3>${esc(t)} ${chip(n===1?'or':'',l.length+' automações')}</h3><p class="small mut" style="margin:0 0 10px">${esc(d)}</p><div class="g3">${l.map(a=>`<div class="card"><div class="row sp"><b>${esc(a.n)}</b></div><div class="small mut">${esc(a.p)} · ${esc(a.src)}</div><div class="row" style="margin:8px 0">${chip('or','Fase '+a.ph)}${a.bl?chip('ba','em estudo'):a.on?chip('ok','ligada'):chip('','desligada')}${chip(a.m==='auto'?'ba':a.m==='apr'?'in':'wa',mn(a.m))}</div><div class="xs mut">${a.rn?`${a.rn} execuções · acerto ${a.tr}% · última: ${esc(a.last)}`:'Ainda sem execuções.'}</div>${a.bl?`<p class="xs" style="margin:6px 0 0">${esc(a.bl)}</p>`:''}</div>`).join('')}</div></section>`}).join('')}`)};
+/* ---------- Busca global ---------- */
+const gsGo={cli:id=>openDrawer({k:'cli',id,tab:'res'}),grp:id=>{gSel=id;wm='chat';const g=gby(id);if(g)g.un=0;if(location.hash==='#whatsapp')route();else location.hash='#whatsapp'}};
+const gsRun=()=>{const q=$('#gsq').value.toLowerCase().trim(),box=$('#gsr');if(q.length<2){box.hidden=true;return}
+ const m=(t)=>t.toLowerCase().includes(q),sec=[];
+ const cl=CL.filter(c=>m(c.n+' '+c.tp+' '+c.ni)).slice(0,6),gr=G.filter(g=>m(g.n+' '+g.m.map(x=>x.x||x.tr||x.fn||'').join(' '))).slice(0,6),au=AUTO.filter(a=>m(a.n+' '+a.p+' '+a.src)).slice(0,5),dc=DREV.filter(d=>m(d.n+' '+d.k+' '+cby(d.c).n)).slice(0,5),vw=VIEWS.filter(v=>m(v[1]));
+ if(vw.length)sec.push('<h4>Áreas</h4>'+vw.map(v=>`<button type="button" data-g="v:${v[0]}">${esc(v[1])}</button>`).join(''));
+ if(cl.length)sec.push('<h4>Clientes</h4>'+cl.map(c=>`<button type="button" data-g="c:${c.id}">${esc(c.n)}<small>${esc(c.tp)} · ${esc(c.rg)}</small></button>`).join(''));
+ if(gr.length)sec.push('<h4>WhatsApp</h4>'+gr.map(g=>`<button type="button" data-g="g:${g.id}">${esc(g.n)}<small>${esc(g.m[g.m.length-1].x||'')}</small></button>`).join(''));
+ if(au.length)sec.push('<h4>Automações</h4>'+au.map(a=>`<button type="button" data-g="v:operacoes">${esc(a.n)}<small>Fase ${OPH[a.id]||4} · ${esc(mn(a.m))}</small></button>`).join(''));
+ if(dc.length)sec.push('<h4>Documentos para revisar</h4>'+dc.map(d=>`<button type="button" data-g="v:painel">${esc(d.n)}<small>${esc(cby(d.c).n)}</small></button>`).join(''));
+ box.innerHTML=sec.join('')||'<p class="small mut" style="margin:8px">Nada encontrado.</p>';box.hidden=false};
+document.addEventListener('input',e=>{if(e.target.id==='gsq')gsRun()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b){const [k,id]=b.dataset.g.split(':');$('#gsr').hidden=true;$('#gsq').value='';if(k==='v')location.hash=id;else if(k==='c')gsGo.cli(id);else gsGo.grp(id);return}if(!e.target.closest('.gs'))$('#gsr').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#gsr').hidden=true});
 const route=()=>{const h=location.hash.slice(1),v=VIEWS.some(x=>x[0]===h)?h:'cliente',first=!curV;stopTimers();if(drawerState)closeDrawer();
   VIEWS.forEach(([x])=>{$('#v-'+x).hidden=x!==v;const a=$(`.side a[data-r="${x}"]`);if(x===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   curV=v;R[v]();badges();showTip(v);
