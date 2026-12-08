@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal Beira Rio mockup</title>
+<meta name="claude:search" content="Protótipo clicável em português de um portal para clientes de um escritório de contabilidade, com duas telas: a do cliente, com lista de documentos pendentes, envio de arquivo e prazos, e o painel do contador, com fila de aprovação, situação dos clientes e alertas de credenciais. Todos os dados são fictícios. Visual verde profundo com destaques em lima e coral.">
+<meta name="robots" content="noindex, nofollow"><link rel="canonical" href="https://weautomatetheworld.com/beira-rio/portal/"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: produto de verdade, calmo e direto, feito para quem tem pressa
+   IDEA: o portal é o guichê do escritório: uma lista que se risca até zerar
+   PICTURE: celular do cliente com a lista de pendências ao lado do painel do Evair
+   COLOUR and TYPE: verde #00463c, lima #e6f5c8, coral #ff6f59; Inter Tight + Inter
+   LAYOUT: abas Cliente e Painel; fluxo de 5 passos no topo; telas abaixo */
+:root{color-scheme:light dark;--bg:light-dark(#f3f7f5,#0c1714);--card:light-dark(#fff,#13221d);--ink:light-dark(#13201c,#e7efec);--mut:light-dark(#56645f,#9fb0aa);--line:light-dark(#d8e0dd,#25352f);--g:#00463c;--g2:light-dark(#00634f,#3fb594);--lime:#e6f5c8;--coral:#ff6f59}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.top{background:var(--g);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 0}
+.w{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(28px,4.2vw,44px)}.top p{color:#d6e9e2;max-width:720px;margin:10px 0 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px 0;margin:22px 0 0}
+.flow div{flex:1 1 150px;position:relative;padding:20px 8px 0 0;font-size:14px;color:#e2efea}
+.flow div::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:#3f8c7b}
+.flow div:last-child::before{right:auto;width:16px}
+.flow i{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:var(--lime)}
+.flow .h i{background:var(--coral)}
+.flow b{display:block;color:#fff}
+.tabs{display:flex;gap:4px;margin-top:22px}
+.tabs button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:10px 10px 0 0;background:#0f5a4c;color:#d6e9e2;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+main{padding:28px max(5vw,16px) 60px}
+.stage{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:32px;align-items:start}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 16px 20px;box-shadow:0 18px 40px #0003}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--g);color:var(--lime);display:grid;place-items:center;font:700 14px "Inter Tight"}
+.brand small{display:block;color:var(--mut);font-size:12.5px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 4px}.bar span{display:block;height:100%;background:var(--g2);transition:width .4s}
+.big{font:700 28px "Inter Tight"}
+.doc{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.doc .t{flex:1}.doc small{display:block;color:var(--mut);font-size:13px}
+.ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:14px;color:#fff}
+.doc.ok .ck{background:var(--g2);border-color:var(--g2)}
+.up{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px solid var(--g2);background:transparent;color:var(--g2);cursor:pointer;white-space:nowrap}
+.up input{display:none}
+label.up{display:inline-flex;align-items:center}
+.msg{background:var(--lime);color:#14402f;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+.due{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}
+.pill{font-size:12.5px;font-weight:600;border-radius:12px;padding:2px 9px;white-space:nowrap}
+.p-ok{background:#d9f0e4;color:#14573f}.p-w{background:#fdf0cf;color:#6b4e00}.p-b{background:#ffe0da;color:#8a2414}
+.note{color:var(--mut);font-size:14px}
+.why h3{font-size:20px;margin-bottom:8px}.why ul{padding-left:20px;margin:8px 0 18px}.why li{margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kp .card b{display:block;font:700 30px "Inter Tight"}.kp .card span{color:var(--mut);font-size:13.5px}
+.kp .bad b{color:var(--coral)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:middle}th{font-size:12.5px;color:var(--mut);font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px}
+.q{padding:12px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}
+.q .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.b{font:600 14px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:0;cursor:pointer}
+.b.y{background:var(--g);color:#fff}.b.n{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.done{color:var(--g2);font-weight:600;font-size:14px}
+.fn{margin-top:22px;color:var(--mut);font-size:14px;max-width:760px}
+[hidden]{display:none!important}
+@media(max-width:900px){.stage,.grid2{grid-template-columns:minmax(0,1fr)}.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.phone{max-width:420px;margin:0 auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="top"><div class="w">
+<h1>Portal do cliente Beira Rio: como ficaria, de ponta a ponta</h1>
+<p>Protótipo clicável com dados fictícios. O cliente deixa de caçar documento no WhatsApp: abre um link, vê o que falta e envia. O Evair vê tudo num painel e só aprova o que importa.</p>
+<div class="flow">
+<div><i></i><b>1. Cliente envia</b>link do portal, sem WhatsApp</div>
+<div><i></i><b>2. IA classifica</b>tipo, mês, valor</div>
+<div><i></i><b>3. Arquiva</b>pasta certa no Drive</div>
+<div><i></i><b>4. Registra</b>tarefa no Notion e no Acessórias</div>
+<div class="h"><i></i><b>5. Evair aprova</b>só o que foi sinalizado</div>
+</div>
+<div class="tabs" role="tablist"><button role="tab" id="tc" aria-selected="true">Tela do cliente</button><button role="tab" id="tp" aria-selected="false">Painel do Evair</button></div>
+</div></header>
+<main><div class="w">
+
+<section id="vc" class="stage">
+<div class="phone" aria-label="Celular do cliente">
+<div class="brand"><div class="logo">BR</div><div><b>Beira Rio Contabilidade</b><small>Portal do cliente</small></div></div>
+<div class="note">Olá, <b style="color:var(--ink)">Dr. Teste Silva LTDA</b> (fictício)</div>
+<div class="big" id="pc">0 de 5</div><div class="note">documentos de novembro/2026 enviados</div>
+<div class="bar"><span id="pb" style="width:0"></span></div>
+<div id="docs"></div>
+<div class="msg" id="mm" hidden aria-live="polite"></div>
+<h3 style="font-size:16px;margin:18px 0 4px">Próximos prazos</h3>
+<div id="dues"></div>
+</div>
+<div class="why">
+<h3>O que o cliente ganha</h3>
+<ul><li>Uma lista só, sempre atualizada, com o que falta e até quando.</li><li>Envia pelo celular, foto ou PDF, sem procurar o grupo certo.</li><li>Recebe confirmação na hora e vê o que o escritório já entregou (guias, relatórios).</li></ul>
+<h3>O que o escritório ganha</h3>
+<ul><li>Documento chega já classificado e arquivado na pasta do cliente, sem renomear à mão.</li><li>A cobrança de pendências deixa de ser mensagem por mensagem.</li><li>O WhatsApp fica só para conversa.</li></ul>
+<h3>Como o cliente entra</h3>
+<ul><li>Opção A: link pessoal com validade, sem senha (mais simples).</li><li>Opção B: login com Google no site do escritório, em um endereço como /cliente (mais seguro).</li></ul>
+<p class="note">Teste: toque em “Enviar” em um item. O arquivo escolhido não sai do seu aparelho; a classificação mostrada é simulada.</p>
+</div>
+</section>
+
+<section id="vp" hidden>
+<div class="kp">
+<div class="card"><b id="k1">0</b><span>aguardando sua aprovação</span></div>
+<div class="card"><b>9 de 12</b><span>clientes com documentos do mês completos</span></div>
+<div class="card bad"><b>3</b><span>certificados vencidos ou vencendo</span></div>
+<div class="card"><b>2</b><span>empresas com pendência fiscal</span></div>
+</div>
+<div class="grid2">
+<div class="card"><h3>Fila de aprovação</h3><p class="note">A IA prepara, você decide. Tudo fica no registro de auditoria.</p><div id="queue"></div></div>
+<div class="card"><h3>Credenciais com problema</h3><p class="note">Vem do Jettax, só leitura. Vira tarefa no Notion.</p>
+<table class="stack"><thead><tr><th>Empresa</th><th>Problema</th><th>Ação</th></tr></thead><tbody id="cred"></tbody></table></div>
+</div>
+<div class="card" style="margin-top:16px"><h3>Clientes do mês</h3>
+<table class="stack"><thead><tr><th>Cliente (fictício)</th><th>Documentos</th><th>Jettax</th><th>Tarefa no Notion</th></tr></thead><tbody id="cli"></tbody></table></div>
+</section>
+
+<p class="fn">Protótipo de apresentação: nomes, valores e prazos são inventados. Nada aqui está ligado a sistema real. A versão de verdade usa o domínio do escritório, guarda os arquivos no Drive do Evair e registra cada ação.</p>
+</div></main>
+
+<script>{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=[['Extrato bancário PJ de novembro','Banco, PDF ou foto','MOVIMENTO MENSAL'],['Notas fiscais emitidas em novembro','XML ou PDF','IMPOSTOS E NOTAS'],['Notas de despesas e recibos','foto vale','MOVIMENTO MENSAL'],['Comprovante de pró-labore','PDF','DOCUMENTOS DO SÓCIO'],['Extrato da maquininha ou plataforma de pagamentos','PDF','MOVIMENTO MENSAL']];
+const done=new Set();
+const R=()=>{document.getElementById('docs').innerHTML=D.map((d,i)=>`<div class="doc ${done.has(i)?'ok':''}"><span class="ck">${done.has(i)?'&#10003;':''}</span><div class="t">${esc(d[0])}<small>${done.has(i)?'Recebido':esc(d[1])}</small></div>${done.has(i)?'':`<label class="up">Enviar<input type="file" data-i="${i}" accept="image/*,.pdf,.xml"></label>`}</div>`).join('');
+document.getElementById('pc').textContent=done.size+' de '+D.length;document.getElementById('pb').style.width=done.size/D.length*100+'%'};
+document.getElementById('docs').addEventListener('change',e=>{const i=+e.target.dataset.i;if(isNaN(i))return;done.add(i);R();const m=document.getElementById('mm');m.hidden=false;m.textContent='Recebido! Identifiquei: '+D[i][0].toLowerCase()+', competência 11/2026. Arquivado em '+D[i][2]+' (simulação).'+(done.size==D.length?' Tudo certo por este mês. Obrigado!':'')});
+R();
+document.getElementById('dues').innerHTML=[['DAS','dia 20','p-w','vence em 12 dias'],['Folha e FGTS','dia 7','p-ok','entregue'],['Relatório fiscal de novembro','dia 10','p-ok','disponível']].map(x=>`<div class="due"><span>${x[0]} <span class="note">· ${x[1]}</span></span><span class="pill ${x[2]}">${x[3]}</span></div>`).join('');
+
+const Q=[{t:'Extrato do Banco X recebido de Dr. Teste Silva LTDA',s:'Classificado como extrato de nov/2026, valores conferem com o mês anterior.',f:0},{t:'Ata de distribuição de lucros de Clínica Exemplo SS',s:'Distribuição mensal alta. Sinalizada para sua revisão antes de registrar.',f:1},{t:'Cobrança de documentos para Consultoria Modelo LTDA',s:'Texto pronto, 2 itens faltando. Aprovar para enviar por e-mail.',f:0}];
+const st=[];
+const RQ=()=>{document.getElementById('queue').innerHTML=Q.map((q,i)=>`<div class="q"><b>${esc(q.t)}</b>${q.f?' <span class="pill p-b">sinalizado</span>':''}<div class="note">${esc(q.s)}</div>${st[i]?`<div class="done">${st[i]=='y'?'Aprovado e registrado':'Devolvido para ajuste'}</div>`:`<div class="row"><button class="b y" data-q="${i}" data-a="y">Aprovar</button><button class="b n" data-q="${i}" data-a="n">Devolver</button></div>`}</div>`).join('');document.getElementById('k1').textContent=Q.length-st.filter(Boolean).length};
+document.getElementById('queue').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;st[+b.dataset.q]=b.dataset.a;RQ()});RQ();
+document.getElementById('cred').innerHTML=[['Empresa A LTDA','Certificado vencido','Pedir novo certificado'],['Empresa B ME','Certificado vence em 12 dias','Avisar o cliente'],['Empresa C SS','Busca inativa no Federal','Reativar no Jettax']].map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+document.getElementById('cli').innerHTML=[['Dr. Teste Silva LTDA','5 de 5','Regular','Conferir DAS'],['Clínica Exemplo SS','4 de 5','Regular','Pedir extrato'],['Consultoria Modelo LTDA','3 de 5','Pendência','Cobrar documentos'],['Estúdio Demo ME','5 de 5','Regular','Nenhuma'],['Loja Fictícia EPP','2 de 5','Pendência','Cobrar e conferir parcelamento']].map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td><span class="pill ${r[2]=='Regular'?'p-ok':'p-w'}">${esc(r[2])}</span></td><td>${esc(r[3])}</td></tr>`).join('');
+
+const tc=document.getElementById('tc'),tp=document.getElementById('tp'),vc=document.getElementById('vc'),vp=document.getElementById('vp');
+const show=p=>{vc.hidden=p;vp.hidden=!p;tc.setAttribute('aria-selected',!p);tp.setAttribute('aria-selected',p);history.replaceState(null,'',p?'#painel':'#cliente')};
+tc.onclick=()=>show(false);tp.onclick=()=>show(true);
+if(location.hash=='#painel')show(true);
+}</script></body></html>
