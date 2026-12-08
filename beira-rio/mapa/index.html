@@ -23,7 +23,7 @@ h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:clamp(24px,3vw,32px);margin-bot
 .key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:18px;color:#dfe3e4}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:3px solid #fff}
 .dot.m{background:var(--coral)}.dot.a{background:#F5F5F5}.dot.n{background:#8d9a9f}
-nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
+nav.scroll{padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}nav.scroll .nv{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav.scroll .nv::-webkit-scrollbar{display:none}nav.scroll a{flex:none}nav.scroll a:first-child{margin-left:-10px}
 nav a{color:var(--g2);text-decoration:none;font-weight:600;font-size:14px;padding:8px 10px;border-radius:6px}nav a:hover,nav a:focus-visible{background:var(--soft)}
 @media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
 .map{background:var(--g);color:#fff;padding-top:0}
@@ -87,7 +87,7 @@ ul.rules li::before{content:"\2715";position:absolute;left:4px;color:var(--coral
 <div class="key"><span><i class="dot m"></i>etapa manual hoje</span><span><i class="dot a"></i>já automática</span><span><i class="dot n"></i>etapa neutra</span><span><span class="lab f">Fato</span> dito na call de 08/12 ou visto nos prints</span><span><span class="lab inf">Inferência</span> nossa leitura, confirmar com o Evair</span></div>
 </div></header>
 
-<nav class="scroll"><a href="#mapa">Mapa</a><a href="#automacoes">Automações</a><a href="#plano">Plano de ação</a><a href="#fase0">Fase 0</a><a href="#acessos">Acessos e senhas</a><a href="#perguntas">Perguntas ao Evair</a></nav>
+<nav class="scroll" aria-label="Seções"><div class="w nv"><a href="#mapa">Mapa</a><a href="#automacoes">Automações</a><a href="#plano">Plano de ação</a><a href="#fase0">Fase 0</a><a href="#acessos">Acessos e senhas</a><a href="#perguntas">Perguntas ao Evair</a></div></nav>
 
 <section class="band map" id="mapa"><div class="w" id="lines"></div>
 <p class="sm" style="color:#c4cacc;margin-top:18px">Fonte: nota e transcrição da call de 08/12/2026 (a transcrição corta nos minutos finais; o resumo cobre a call toda) e prints da tela compartilhada. Nenhum nome de cliente foi copiado para cá.</p></section>
