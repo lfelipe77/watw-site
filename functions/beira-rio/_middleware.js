@@ -13,7 +13,7 @@ const page = (msg, status = 200) => new Response(`<!doctype html><html lang="pt-
   { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' } });
 
 export async function onRequest({ request, env, next }) {
-  if (!env.BEIRA_RIO_PASSWORD) { const seen = Object.keys(env).filter(k => /BEIRA|RIO|PASS/i.test(k)).map(k => JSON.stringify(k)).join(', '); return page('Acesso ainda não configurado. Nomes parecidos vistos neste deploy: ' + (seen || 'nenhum') + '.', 503); }
+  if (!env.BEIRA_RIO_PASSWORD) return page('Acesso ainda não configurado.', 503);
   const want = await token(env.BEIRA_RIO_PASSWORD);
   const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)br_auth=([a-f0-9]+)/);
   if (m && same(m[1], want)) {
