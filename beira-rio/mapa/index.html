@@ -1,42 +1,43 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mapa de processos Beira Rio</title>
-<meta name="claude:search" content="Mapa dos processos de um escritório de contabilidade desenhado como linhas de metrô, uma por área, com etapas manuais marcadas, seguido de um ranking de automações por valor, esforço e risco, um plano de ação em fases com responsáveis, a lista de acessos a pedir e um passo a passo para compartilhar tokens com Bitwarden Send. Documento em português, fundo verde escuro no topo e branco abaixo.">
+<meta name="claude:search" content="Mapa dos processos de um escritório de contabilidade desenhado como linhas de metrô, uma por área, com etapas manuais marcadas, seguido de um ranking de automações por valor, esforço e risco, um plano de ação em fases com responsáveis, a lista de acessos a pedir e um passo a passo para compartilhar tokens com Bitwarden Send. Documento em português, fundo cinza escuro com destaques em laranja no topo e branco abaixo.">
 <meta name="robots" content="noindex, nofollow"><link rel="canonical" href="https://weautomatetheworld.com/beira-rio/mapa/"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: claro e prático, documento de trabalho entre consultor e contador
+/* BRAND: Beira Rio (laranja #FF5A00, cinza escuro #2B3539)
+   VOICE: claro e prático, documento de trabalho entre consultor e contador
    IDEA: mapa de metrô do escritório: cada área é uma linha, cada etapa uma estação
    PICTURE: as linhas no topo, estações manuais em coral, automáticas em lima
-   COLOUR and TYPE: verde profundo #00463c, lima #e6f5c8, coral #ff6f59; Inter Tight + Inter
+   COLOUR and TYPE: verde profundo #2B3539, lima #e6f5c8, coral #FF5A00; Inter Tight + Inter
    LAYOUT: achado e números no topo, mapa largo, depois ranking, plano, acessos, perguntas */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1714);--ink:light-dark(#13201c,#e7efec);--mut:light-dark(#56645f,#9fb0aa);--line:light-dark(#d8e0dd,#25352f);--g:#00463c;--g2:light-dark(#00634f,#3fb594);--lime:#e6f5c8;--coral:#ff6f59;--soft:light-dark(#f3f7f5,#12211c)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141719);--ink:light-dark(#1A1A1A,#e7efec);--mut:light-dark(#5f6b70,#aab3b7);--line:light-dark(#e2e2e2,#343d41);--g:#2B3539;--g2:light-dark(#C24A00,#FF8A4D);--lime:#e6f5c8;--coral:#FF5A00;--soft:light-dark(#F5F5F5,#1d2326)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
 h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}h3{font-size:19px}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.w{max-width:1240px;margin:0 auto}
-.hero{background:var(--g);color:#fff}.hero p{color:#d6e9e2;max-width:760px}
-.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #2f6d61;margin-top:24px}
-.figs div{padding:14px 12px 0 0}.figs b{display:block;font:700 clamp(26px,3.4vw,38px) "Inter Tight";color:var(--lime)}.figs span{font-size:14px;color:#cfe3dc}
-.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:18px;color:#d6e9e2}
+.bm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:14px;color:#dfe3e4;font-size:14px}.bm b{font:700 20px "Inter Tight";color:#fff;border-left:5px solid #FF5A00;padding-left:10px}.hero{background:var(--g);color:#fff}.hero p{color:#dfe3e4;max-width:760px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #4a575d;margin-top:24px}
+.figs div{padding:14px 12px 0 0}.figs b{display:block;font:700 clamp(26px,3.4vw,38px) "Inter Tight";color:var(--lime)}.figs span{font-size:14px;color:#dfe3e4}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:18px;color:#dfe3e4}
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:3px solid #fff}
-.dot.m{background:var(--coral)}.dot.a{background:var(--lime)}.dot.n{background:#9cb5ad}
+.dot.m{background:var(--coral)}.dot.a{background:#F5F5F5}.dot.n{background:#8d9a9f}
 nav.scroll{display:flex;gap:6px;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}
 nav a{color:var(--g2);text-decoration:none;font-weight:600;font-size:14px;padding:8px 10px;border-radius:6px}nav a:hover,nav a:focus-visible{background:var(--soft)}
 @media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
 .map{background:var(--g);color:#fff;padding-top:0}
-.ln{padding:18px 0;border-top:1px solid #1f5c50}
+.ln{padding:18px 0;border-top:1px solid #44525a}
 .lh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:12px}
-.lh h3{color:#fff}.chip{font-size:13px;background:#0f5a4c;color:var(--lime);border-radius:20px;padding:2px 10px;white-space:nowrap}
+.lh h3{color:#fff}.chip{font-size:13px;background:#3a464b;color:var(--lime);border-radius:20px;padding:2px 10px;white-space:nowrap}
 .track{display:flex;flex-wrap:wrap;row-gap:14px;position:relative}
-.st{flex:1 1 150px;position:relative;padding:22px 10px 0 0;font-size:14px;color:#e2efea}
-.st::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:#3f8c7b}
+.st{flex:1 1 150px;position:relative;padding:22px 10px 0 0;font-size:14px;color:#eceeef}
+.st::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:#6b7a80}
 .st:last-child::before{right:auto;width:16px}
-.st i{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:#9cb5ad}
-.st.m i{background:var(--coral)}.st.a i{background:var(--lime)}
+.st i{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:#8d9a9f}
+.st.m i{background:var(--coral)}.st.a i{background:#F5F5F5}
 .st.m{color:#fff;font-weight:500}
-.pain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;margin-top:12px;font-size:14px;color:#cfe3dc}
+.pain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;margin-top:12px;font-size:14px;color:#dfe3e4}
 .pain b{color:#fff}
 .lab{font-size:12px;border-radius:4px;padding:1px 6px;font-weight:600;white-space:nowrap}
 .f{background:#d9f0e4;color:#14573f}.inf{background:#fdf0cf;color:#6b4e00}.dec{background:#ffe0da;color:#8a2414}
@@ -45,7 +46,7 @@ table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
 th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
 .r{white-space:nowrap}
 .pips{display:inline-flex;gap:3px}.pips s{width:10px;height:10px;border-radius:2px;background:var(--line)}.pips s.on{background:var(--g2)}.pips.k s.on{background:var(--coral)}
-.now{background:var(--lime);color:#14402f}.wait{background:#ffe0da;color:#8a2414}
+.now{background:#FFE3D1;color:#5c2400}.wait{background:#ffe0da;color:#8a2414}
 .quad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0 6px}
 .q{background:var(--soft);border-radius:8px;padding:14px;min-height:120px}.q h3{font-size:16px;margin-bottom:8px}
 .q span{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:13.5px}
@@ -74,10 +75,11 @@ ul.rules li::before{content:"\2715";position:absolute;left:4px;color:var(--coral
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
 
 <header class="band hero"><div class="w">
+<div class="bm"><b>Beira Rio Contabilidade</b><span>Projeto de automação com a WATW</span></div>
 <h1>Beira Rio: o trabalho manual está entre os sistemas, não dentro deles</h1>
 <p>Acessórias e Jettax já fazem muito sozinhos. O tempo da equipe vai em ler 80+ grupos de WhatsApp, renomear e arquivar documentos à mão, conferir credenciais vencidas e manter o Notion. Este mapa mostra cada área, o que já é automático, o que ainda é manual e por onde começar.</p>
 <div class="figs">
-<div><b>80+</b><span>grupos de WhatsApp lidos por a equipe</span></div>
+<div><b>80+</b><span>grupos de WhatsApp lidos pela equipe</span></div>
 <div><b>87</b><span>empresas monitoradas no Jettax 360</span></div>
 <div><b>8</b><span>áreas mapeadas, 11 automações candidatas</span></div>
 <div><b>3</b><span>começam já, com dados fictícios</span></div>
@@ -88,7 +90,7 @@ ul.rules li::before{content:"\2715";position:absolute;left:4px;color:var(--coral
 <nav class="scroll"><a href="#mapa">Mapa</a><a href="#automacoes">Automações</a><a href="#plano">Plano de ação</a><a href="#fase0">Fase 0</a><a href="#acessos">Acessos e senhas</a><a href="#perguntas">Perguntas ao Evair</a></nav>
 
 <section class="band map" id="mapa"><div class="w" id="lines"></div>
-<p class="sm" style="color:#b9d3ca;margin-top:18px">Fonte: nota e transcrição da call de 08/12/2026 (a transcrição corta nos minutos finais; o resumo cobre a call toda) e prints da tela compartilhada. Nenhum nome de cliente foi copiado para cá.</p></section>
+<p class="sm" style="color:#c4cacc;margin-top:18px">Fonte: nota e transcrição da call de 08/12/2026 (a transcrição corta nos minutos finais; o resumo cobre a call toda) e prints da tela compartilhada. Nenhum nome de cliente foi copiado para cá.</p></section>
 
 <section class="band" id="automacoes"><div class="w">
 <h2>O que automatizar, por valor, esforço e risco</h2>
