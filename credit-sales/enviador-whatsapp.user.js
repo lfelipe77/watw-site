@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.1.5
+// @version      1.2.0
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
-// @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e lê as mensagens novas dos leads, sem abrir nem marcar conversas como lidas.
+// @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
 // @match        https://web.whatsapp.com/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
@@ -59,11 +59,11 @@
     return pw;
   }
 
-  function api(body) {
+  function api(body, timeout) {
     return new Promise((resolve) => {
       GM_xmlhttpRequest({
         method: 'POST', url: API, headers: { 'Content-Type': 'application/json' },
-        data: JSON.stringify({ ...body, password: GM_getValue('pw', '') }), timeout: 20000,
+        data: JSON.stringify({ ...body, password: GM_getValue('pw', '') }), timeout: timeout || 20000,
         onload: (r) => { let j = {}; try { j = JSON.parse(r.responseText); } catch (_) {} resolve({ status: r.status, ...j }); },
         onerror: () => resolve({ status: 0, error: 'network' }),
         ontimeout: () => resolve({ status: 0, error: 'timeout' }),
@@ -259,8 +259,56 @@
     } finally { reading = false; }
   }
 
+  // ---------- AUDIO: voice notes -> text (Whisper on Cloudflare, called by the server) ----------
+  // Takes the audio bytes from WhatsApp Web's own media download, the same one the page uses to play it.
+  // Never opens the chat and never plays the audio, so the lead does not see it as listened.
+  const AUDIO_MS = 60000;
+  let transcribing = false, lastAudio = 0, audioDone = 0;
+  async function audioBlob(wid) {
+    const W = (typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);
+    const { Msg } = W.require('WAWebCollections');
+    let msg = Msg.get(wid);
+    if (!msg && Msg.getMessagesById) { try { msg = ((await Msg.getMessagesById([wid])) || {}).messages?.[0]; } catch (_) {} }
+    if (!msg) return { err: 'mensagem fora da memória do WhatsApp Web' };
+    if (!msg.mediaData || msg.mediaData.mediaStage === 'REUPLOADING') return { err: 'áudio sem mídia' };
+    try { await msg.downloadMedia({ downloadEvenIfExpensive: true, rmrReason: 1, isUserInitiated: true }); } catch (e) { return { err: 'download: ' + (e && e.message || e) }; }
+    const stage = String(msg.mediaData.mediaStage || '');
+    if (stage.includes('ERROR') || stage === 'FETCHING') return { err: 'download: ' + stage };
+    let blob = null;
+    try { blob = W.require('WAWebMediaInMemoryBlobCache').InMemoryMediaBlobCache.get(msg.mediaObject && msg.mediaObject.filehash); } catch (_) {}
+    if (!blob && msg.mediaObject && msg.mediaObject.mediaBlob) { try { blob = msg.mediaObject.mediaBlob.forceToBlob(); } catch (_) {} }
+    if (!blob) return { err: 'áudio não ficou disponível' };
+    return { blob, mime: msg.mimetype || 'audio/ogg' };
+  }
+  async function toB64(blob) {
+    const u = new Uint8Array(await blob.arrayBuffer());
+    let s = '';
+    for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  async function audioTick() {
+    if (transcribing || reading || busy || paused) return;
+    if (Date.now() - lastAudio < AUDIO_MS) return;
+    lastAudio = Date.now(); transcribing = true;
+    try {
+      const todo = await api({ action: 'audio_todo' });
+      if (todo.status !== 200 || !todo.ready) return; // server not set up yet (no Cloudflare key) or offline
+      for (const it of (todo.items || [])) {
+        if (busy || paused) break;
+        const a = await audioBlob(it.wa_message_id);
+        if (a.err) { console.warn('[CreditSales] audio', it.wa_message_id, a.err); await api({ action: 'audio_fail', wid: it.wa_message_id, reason: a.err }); continue; }
+        if (a.blob.size > 5 * 1024 * 1024) { await api({ action: 'audio_fail', wid: it.wa_message_id, reason: 'áudio grande demais' }); continue; }
+        const r = await api({ action: 'audio_transcribe', wid: it.wa_message_id, mime: a.mime, b64: await toB64(a.blob) }, 90000);
+        if (r.status === 200 && r.ok) { audioDone++; show('🎤 ' + audioDone + ' áudio(s) transcrito(s)'); }
+        else console.warn('[CreditSales] transcribe', it.wa_message_id, r.status, r.error, r.detail);
+      }
+    } catch (e) {
+      console.warn('[CreditSales] audioTick', e);
+    } finally { transcribing = false; }
+  }
+
   async function tick() {
-    if (paused || busy) return show();
+    if (paused || busy || transcribing) return show();
     if (!searchInput()) return show('aguardando o WhatsApp carregar');
     if (!GM_getValue('pw', '')) { askPassword(); if (!GM_getValue('pw', '')) return show('sem senha'); }
     if (composer() && composerText()) return show('alguém está digitando, espero');
@@ -288,5 +336,5 @@
   show('iniciando');
   setTimeout(() => { mountBadge(); tick(); }, 8000);
   setInterval(tick, POLL_MS);
-  setInterval(() => { if (GM_getValue('pw', '')) readTick(); }, 15000);
+  setInterval(() => { if (GM_getValue('pw', '')) readTick().then(audioTick); }, 15000);
 })();
