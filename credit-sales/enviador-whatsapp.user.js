@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.4.0
+// @version      1.5.0
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -229,6 +229,53 @@
     let t; const to = new Promise((_, rej) => { t = setTimeout(() => rej(new Error(what + ': demorou demais')), ms); });
     try { return await Promise.race([p, to]); } finally { clearTimeout(t); }
   }
+  // moto video (private storage, short-lived link from the server): downloaded once, sent as a normal video
+  function fetchBytes(url, timeout) {
+    return new Promise((resolve) => {
+      GM_xmlhttpRequest({
+        method: 'GET', url, responseType: 'arraybuffer', timeout: timeout || 90000,
+        onload: (r) => resolve(r.status === 200 && r.response ? { buf: r.response } : { err: 'download ' + r.status }),
+        onerror: () => resolve({ err: 'download: rede' }),
+        ontimeout: () => resolve({ err: 'download: demorou demais' }),
+      });
+    });
+  }
+  async function sendVideo(job) {
+    const title = norm(job.chat_title);
+    if (!job.video_url) return 'Vídeo "' + (job.video_name || job.media_key) + '" não encontrado na pasta motos: não enviado.';
+    const W = W_();
+    const C = store();
+    const OpaqueData = req(['WAWebMediaOpaqueData'], (m) => (m.default && m.default.createFromData ? m.default : (m.createFromData ? m : null)));
+    const prepRawMedia = req(['WAWebPrepRawMedia', 'WAWebMediaPrep'], (m) => m.prepRawMedia);
+    if (!C || !C.Chat || !OpaqueData || !prepRawMedia) return 'Não achei as peças de mídia do WhatsApp Web (versão nova?). Vídeo não enviado.';
+    const dl = await fetchBytes(job.video_url);
+    if (dl.err) return 'Não consegui baixar o vídeo (' + dl.err + '): não enviado.';
+
+    const no = await openChat(title, job.chat_ref);
+    if (no) return no;
+    const chat = (C.Chat.getActive && C.Chat.getActive()) || C.Chat.getModelsArray().find((c) => c.active);
+    if (!chat || norm(chat.formattedTitle) !== title) return 'A conversa aberta não confere com "' + title + '": vídeo não enviado.';
+    await sleep(2000 + Math.floor(Math.random() * 3000));
+    if (headerTitle() !== title) return 'A conversa mudou antes do envio: vídeo não enviado.';
+    if (composer() && composerText()) return 'Alguém começou a digitar nessa conversa: vídeo não enviado.';
+
+    const mime = 'video/mp4';
+    const file = new W.File([new W.Uint8Array(dl.buf)], job.video_name || 'moto.mp4', { type: mime });
+    const beforeIds = new Set(chat.msgs.getModelsArray().map((m) => String(m.id._serialized || m.id)));
+    try {
+      const od = await OpaqueData.createFromData(file, mime);
+      const mp = prepRawMedia(od, {});
+      await withTimeout(mp.waitForPrep(), 90000, 'preparar o vídeo');
+      const sent = mp.sendToChat.length === 1 ? mp.sendToChat({ chat, options: {} }) : mp.sendToChat(chat, {});
+      if (sent && sent.catch) sent.catch((e) => console.warn('[CreditSales] sendToChat video', e));
+    } catch (e) {
+      return 'O WhatsApp não aceitou o vídeo: ' + (e && e.message || e);
+    }
+    const msg = await waitFor(() => chat.msgs.getModelsArray().slice(-6).find((m) => m.id && m.id.fromMe && !beforeIds.has(String(m.id._serialized || m.id)) && (m.type === 'video' || m.type === 'document')), 30000);
+    if (!msg) return 'O vídeo não apareceu na conversa: não foi enviado.';
+    await waitFor(() => (msg.ack || 0) >= 1, 120000);
+    return null;
+  }
   async function sendAudio(job) {
     const title = norm(job.chat_title);
     const a = await mediaAsset(job.media_key);
@@ -413,24 +460,24 @@
     if (now - lastSend < gap && !autoDue) return show();
     if (sentLog.length >= MAX_PER_HOUR) return show('limite de ' + MAX_PER_HOUR + '/hora');
 
-    const r = await api({ action: 'claim', audio_ok: true });
+    const r = await api({ action: 'claim', audio_ok: true, video_ok: true });
     if (r.status === 401) { GM_setValue('pw', ''); return show('senha errada'); }
     if (r.status !== 200) return show('sem conexão (' + (r.error || r.status) + ')');
     if (r.auto_phrase) autoPhrase = plain(r.auto_phrase);
     if (r.send_mode === 'off') return show('envio desligado no servidor');
     if (!r.job) return show(autoDue ? '🎤 áudio automático aguardando a hora' : 'fila vazia');
 
-    const isAudio = r.job.kind === 'audio';
-    busy = true; show((isAudio ? '🎤 mandando áudio para ' : 'enviando para ') + r.job.chat_title);
+    const isAudio = r.job.kind === 'audio', isVideo = r.job.kind === 'video';
+    busy = true; show((isAudio ? '🎤 mandando áudio para ' : isVideo ? '🎬 mandando vídeo para ' : 'enviando para ') + r.job.chat_title);
     let err = null;
-    try { err = isAudio ? await sendAudio(r.job) : await sendOne(r.job); } catch (e) { err = 'Erro no enviador: ' + (e && e.message || e); }
+    try { err = isAudio ? await sendAudio(r.job) : isVideo ? await sendVideo(r.job) : await sendOne(r.job); } catch (e) { err = 'Erro no enviador: ' + (e && e.message || e); }
     try { setSearch(''); } catch (_) {}
     lastSend = Date.now(); if (!err) sentLog.push(lastSend);
     gap = isAudio ? AFTER_AUDIO_MS[0] + Math.floor(Math.random() * (AFTER_AUDIO_MS[1] - AFTER_AUDIO_MS[0])) : MIN_GAP_MS;
     if (isAudio) setTimeout(tick, gap + 500);
     const rep = await api({ action: 'report', id: r.job.id, ok: !err, error: err });
     busy = false;
-    show((err ? '❌ ' + r.job.chat_title + ': ' + err : (isAudio ? '✔ áudio enviado para ' : '✔ enviada para ') + r.job.chat_title) + (rep.result === 'ok' ? '' : ' (status não gravado)'));
+    show((err ? '❌ ' + r.job.chat_title + ': ' + err : (isAudio ? '✔ áudio enviado para ' : isVideo ? '✔ vídeo enviado para ' : '✔ enviada para ') + r.job.chat_title) + (rep.result === 'ok' ? '' : ' (status não gravado)'));
   }
 
   // ---------- AUTO GREETING: a new contact sends the ad phrase -> the Gabi voice note goes by itself ~10 s later ----------
