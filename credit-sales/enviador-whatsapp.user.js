@@ -1,10 +1,10 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.2.0
+// @version      1.3.0
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
-// @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
+// @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
 // @match        https://web.whatsapp.com/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
@@ -23,6 +23,7 @@
   const API = 'https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/wa-sender';
   const POLL_MS = 20000;          // checks the queue every 20 s
   const MIN_GAP_MS = 30000;       // at least 30 s between two sends
+  const AFTER_AUDIO_MS = [8000, 15000]; // the text that follows a greeting audio goes 8-15 s later, like a person typing
   const MAX_PER_HOUR = 20;        // hard cap, keeps volume low
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const norm = (s) => String(s || '').normalize('NFC').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/g, '')).join('\n').trim();
@@ -33,6 +34,7 @@
   let lastSend = 0;
   let sentLog = [];
   let lastNote = '';
+  let gap = MIN_GAP_MS;
 
   // ---------- small status badge ----------
   const badge = document.createElement('div');
@@ -137,13 +139,9 @@
   }
   async function waitFor(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(250); } return null; }
 
-  // ---------- one job: open the exact chat, type the exact text, send once ----------
-  async function sendOne(job) {
-    const title = norm(job.chat_title);
-    const text = norm(job.text);
+  // ---------- open the exact chat (one match in Conversas, header must match) ----------
+  async function openChat(title) {
     if (!title || /^contato sem nome/i.test(title)) return 'Contato sem nome salvo no WhatsApp: envie à mão.';
-    if (!text) return 'Texto vazio.';
-
     if (!setSearch(title)) return 'Não achei a busca do WhatsApp Web.';
     await sleep(1800);
     let hits = chatRowsMatching(title);
@@ -157,6 +155,16 @@
     const aria = composer().getAttribute('aria-label') || '';
     if (/ para /.test(aria) && norm(aria.split(' para ').slice(1).join(' para ')) !== title) return `O campo de texto não é da conversa "${title}".`;
     if (composerText()) return 'Já havia texto digitado nessa conversa: não mexi.';
+    return null;
+  }
+
+  // ---------- one job: open the exact chat, type the exact text, send once ----------
+  async function sendOne(job) {
+    const title = norm(job.chat_title);
+    const text = norm(job.text);
+    if (!text) return 'Texto vazio.';
+    const no = await openChat(title);
+    if (no) return no;
 
     const before = rowKey(lastRow());
     const c = composer(); c.focus();
@@ -178,6 +186,74 @@
     return seen ? null : null; // sent either way once the composer emptied; never resend
   }
 
+
+  // ---------- GREETING AUDIO: the voice note approved together with a new lead's first reply ----------
+  // Sent with WhatsApp Web's own media pipeline as a voice note (PTT), the same path as a recorded audio.
+  // The bytes come from the server (private), cached here by their SHA-256.
+  const W_ = () => (typeof unsafeWindow !== 'undefined' ? unsafeWindow : window);
+  function req(names, pick) {
+    for (const n of names) { try { const m = W_().require(n); const v = pick(m); if (v) return v; } catch (_) {} }
+    return null;
+  }
+  async function mediaAsset(key) {
+    const cached = GM_getValue('media:' + key, null);
+    const head = await api({ action: 'media', key, sha_only: true });
+    if (head.status !== 200) return { err: 'áudio não encontrado no servidor (' + (head.error || head.status) + ')' };
+    if (cached && cached.sha256 === head.sha256) return cached;
+    const a = await api({ action: 'media', key }, 60000);
+    if (a.status !== 200 || !a.b64) return { err: 'não consegui baixar o áudio do servidor' };
+    const keep = { key, mime: a.mime, seconds: a.seconds, waveform: a.waveform, sha256: a.sha256, b64: a.b64 };
+    GM_setValue('media:' + key, keep);
+    return keep;
+  }
+  async function withTimeout(p, ms, what) {
+    let t; const to = new Promise((_, rej) => { t = setTimeout(() => rej(new Error(what + ': demorou demais')), ms); });
+    try { return await Promise.race([p, to]); } finally { clearTimeout(t); }
+  }
+  async function sendAudio(job) {
+    const title = norm(job.chat_title);
+    const a = await mediaAsset(job.media_key);
+    if (a.err) return a.err;
+    const W = W_();
+    const C = store();
+    const OpaqueData = req(['WAWebMediaOpaqueData'], (m) => (m.default && m.default.createFromData ? m.default : (m.createFromData ? m : null)));
+    const prepRawMedia = req(['WAWebPrepRawMedia', 'WAWebMediaPrep'], (m) => m.prepRawMedia);
+    if (!C || !C.Chat || !OpaqueData || !prepRawMedia) return 'Não achei as peças de áudio do WhatsApp Web (versão nova?). Áudio não enviado; o texto segue normal.';
+
+    const no = await openChat(title);
+    if (no) return no;
+    const chat = (C.Chat.getActive && C.Chat.getActive()) || C.Chat.getModelsArray().find((c) => c.active);
+    if (!chat || norm(chat.formattedTitle) !== title) return 'A conversa aberta não confere com "' + title + '": áudio não enviado.';
+
+    // a short human pause before the voice note goes
+    await sleep(3000 + Math.floor(Math.random() * 4000));
+    if (headerTitle() !== title) return 'A conversa mudou antes do envio: áudio não enviado.';
+    if (composer() && composerText()) return 'Alguém começou a digitar nessa conversa: áudio não enviado.';
+
+    const bin = atob(a.b64);
+    const bytes = new W.Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const mime = 'audio/ogg; codecs=opus';
+    const file = new W.File([bytes], 'saudacao.ogg', { type: mime });
+    const beforeIds = new Set(chat.msgs.getModelsArray().map((m) => String(m.id._serialized || m.id)));
+    const opts = { isPtt: true };
+    if (Array.isArray(a.waveform) && a.seconds) opts.precomputedFields = { duration: Math.round(a.seconds), waveform: W.Uint8Array.from(a.waveform) };
+    try {
+      const od = await OpaqueData.createFromData(file, mime);
+      const mp = prepRawMedia(od, opts);
+      await withTimeout(mp.waitForPrep(), 30000, 'preparar o áudio');
+      const sent = mp.sendToChat.length === 1 ? mp.sendToChat({ chat, options: {} }) : mp.sendToChat(chat, {});
+      if (sent && sent.catch) sent.catch((e) => console.warn('[CreditSales] sendToChat', e));
+    } catch (e) {
+      return 'O WhatsApp não aceitou o áudio: ' + (e && e.message || e);
+    }
+    // the voice note must show up in the chat; after that WhatsApp delivers it on its own (never resend)
+    const msg = await waitFor(() => chat.msgs.getModelsArray().slice(-6).find((m) => m.id && m.id.fromMe && !beforeIds.has(String(m.id._serialized || m.id)) && (m.type === 'ptt' || m.type === 'audio')), 20000);
+    if (!msg) return 'O áudio não apareceu na conversa: não foi enviado.';
+    await waitFor(() => (msg.ack || 0) >= 1, 45000);
+    if (msg.type !== 'ptt') console.warn('[CreditSales] greeting went as a normal audio file, not a voice note');
+    return null;
+  }
 
   // ---------- READER: new messages + phone numbers, straight from WhatsApp Web's memory ----------
   // Reads the in-page data store, so it never opens a chat and never marks anything as read.
@@ -314,23 +390,26 @@
     if (composer() && composerText()) return show('alguém está digitando, espero');
     const now = Date.now();
     sentLog = sentLog.filter((t) => now - t < 3600000);
-    if (now - lastSend < MIN_GAP_MS) return show();
+    if (now - lastSend < gap) return show();
     if (sentLog.length >= MAX_PER_HOUR) return show('limite de ' + MAX_PER_HOUR + '/hora');
 
-    const r = await api({ action: 'claim' });
+    const r = await api({ action: 'claim', audio_ok: true });
     if (r.status === 401) { GM_setValue('pw', ''); return show('senha errada'); }
     if (r.status !== 200) return show('sem conexão (' + (r.error || r.status) + ')');
     if (r.send_mode === 'off') return show('envio desligado no servidor');
     if (!r.job) return show('fila vazia');
 
-    busy = true; show('enviando para ' + r.job.chat_title);
+    const isAudio = r.job.kind === 'audio';
+    busy = true; show((isAudio ? '🎤 mandando áudio para ' : 'enviando para ') + r.job.chat_title);
     let err = null;
-    try { err = await sendOne(r.job); } catch (e) { err = 'Erro no enviador: ' + (e && e.message || e); }
+    try { err = isAudio ? await sendAudio(r.job) : await sendOne(r.job); } catch (e) { err = 'Erro no enviador: ' + (e && e.message || e); }
     try { setSearch(''); } catch (_) {}
     lastSend = Date.now(); if (!err) sentLog.push(lastSend);
+    gap = isAudio ? AFTER_AUDIO_MS[0] + Math.floor(Math.random() * (AFTER_AUDIO_MS[1] - AFTER_AUDIO_MS[0])) : MIN_GAP_MS;
+    if (isAudio) setTimeout(tick, gap + 500);
     const rep = await api({ action: 'report', id: r.job.id, ok: !err, error: err });
     busy = false;
-    show((err ? '❌ ' + r.job.chat_title + ': ' + err : '✔ enviada para ' + r.job.chat_title) + (rep.result === 'ok' ? '' : ' (status não gravado)'));
+    show((err ? '❌ ' + r.job.chat_title + ': ' + err : (isAudio ? '✔ áudio enviado para ' : '✔ enviada para ') + r.job.chat_title) + (rep.result === 'ok' ? '' : ' (status não gravado)'));
   }
 
   show('iniciando');
