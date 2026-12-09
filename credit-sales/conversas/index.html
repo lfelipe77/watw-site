@@ -52,6 +52,7 @@ body{overflow:hidden;background:var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
 .chip{flex:none;font:13px var(--fb);border:0;background:var(--surface);color:var(--mute);border-radius:16px;padding:0 13px;min-height:32px;cursor:pointer}
 .chip b{font-weight:600;opacity:.75;margin-left:3px}
+.alr{display:flex;align-items:center;gap:8px;margin:0 12px 8px;padding:8px 12px;border:0;border-radius:10px;background:#fdecea;color:#8a1c12;font:13px var(--fb);text-align:left;cursor:pointer;width:calc(100% - 24px)}.alr b{font-weight:700}
 .chip[aria-pressed=true]{background:rgba(124,240,197,.18);color:var(--mint)}
 .cl{flex:1;overflow-y:auto}
 .row{display:flex;gap:12px;padding:10px 14px;cursor:pointer;border:0;background:none;color:var(--ink);width:100%;text-align:left;font:inherit;border-bottom:1px solid rgba(34,52,84,.5)}
@@ -133,6 +134,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 <aside class="col sd">
  <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v4 conversas · áudio</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
  <div class="sb"><input id="q" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar nome ou telefone" autocomplete="off"></div>
+ <button class="alr" id="alr" data-f="need" hidden></button>
  <div class="chips" id="fl"></div>
  <div class="cl" id="cl"></div>
 </aside>
@@ -167,26 +169,31 @@ const dlabel=iso=>{const d=new Date(iso);if(isNaN(d))return String(iso||'').spli
 const lt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso).split('-').reverse().slice(0,2).join('/');return d.toLocaleDateString('pt-BR')===new Date().toLocaleDateString('pt-BR')?hm(iso):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
 const ERR={generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.'};
 const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'')+(m.transcript?': “'+m.transcript+'”':'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
-let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,panel:!matchMedia('(max-width:1100px)').matches,pins:new Set(),g:{mode:'off',seconds:null,elig:new Set(),ob:new Map()},gx:{}};
+let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,panel:!matchMedia('(max-width:1100px)').matches,pins:new Set(),videos:[],vx:{},g:{mode:'off',seconds:null,elig:new Set(),ob:new Map()},gx:{}};
 let last=null;
 function toast(t,undo){$('toastTxt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},6000)}
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').hidden=true});
-function derive(ms,ob){
+function derive(ms,ob,l){
  const ins=ms.filter(m=>m.dir==='in');const lastIn=ins.length?new Date(ins[ins.length-1].at).getTime():0;
  if(ob&&(ob.status==='queued'||ob.status==='sending'))return {st:'sending'};
  if(ob&&ob.status==='failed')return {st:'failed'};
  if(ob&&ob.status==='sent'){const t=new Date(ob.sent_at||ob.approved_at).getTime();return {st:lastIn&&lastIn>t?'new':'waiting'}}
  if(ob&&ob.status==='skipped'){const t=new Date(ob.approved_at).getTime();return {st:lastIn&&lastIn>t?'new':'skipped'}}
- if(ms.length&&ms[ms.length-1].dir==='out')return {st:'waiting'};
+ // WhatsApp Business' automatic greeting is not a reply; the server's needs_reply has the last word
+ const lr=[...ms].reverse().find(m=>m.msg_type!=='automated_greeting_message');
+ if(lr&&lr.dir==='out'&&!(l&&l.needs_reply===true))return {st:'waiting'};
+ // new lead: only the Gabi audio goes first; no text until the lead answers it (server sets needs_reply=false)
+ if(lr&&lr.dir==='in'&&l&&l.needs_reply===false)return {st:'waiting'};
  return {st:'new'};
 }
 function ingest(d){
  const MS=new Map();(d.messages||[]).forEach(m=>{(MS.get(m.lead_id)||MS.set(m.lead_id,[]).get(m.lead_id)).push({dir:m.direction==='out'?'out':'in',text:m.body,at:m.sent_at,msg_type:m.msg_type,audio_seconds:m.audio_seconds,transcript:m.transcript})});
  const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
- const G=d.greeting||{};S.g={mode:G.mode||'off',seconds:G.seconds||null,elig:new Set(G.eligible||[]),ob:new Map((G.outbox||[]).map(r=>[r.lead_id,r]))};
+ const G=d.greeting||{};S.videos=Array.isArray(d.videos)?d.videos:[];S.g={mode:G.mode||'off',seconds:G.seconds||null,elig:new Set(G.eligible||[]),ob:new Map((G.outbox||[]).map(r=>[r.lead_id,r]))};
  S.items=(d.leads||[]).filter(l=>l.status!=='sold').map(l=>{
-  const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const ob=OB.get(l.id)||null;const dv=derive(ms,ob);
+  const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const ob=OB.get(l.id)||null;const dv=derive(ms,ob,l);
   const obT=ob&&['sent','queued','sending'].includes(ob.status)?new Date(ob.approved_at||ob.sent_at||0).getTime():0;const sug=l.draft_reply&&!(obT&&!(l.draft_updated_at&&new Date(l.draft_updated_at).getTime()>obT))?l.draft_reply:'';
+  const fu=l.qual&&l.qual.followup&&!l.qual.followup.closed&&sug&&dv.st==='waiting'?(Number(l.qual.followup.n)||1):0;if(fu)dv.st='retomar';
   const hist=ms.length?ms:ex.map(m=>({dir:'in',text:m.text,at:m.date}));
   let unread=0;for(let i=hist.length-1;i>=0&&hist[i].dir==='in';i--)unread++;
   const at=hist.length?hist[hist.length-1].at:(l.last_contact_at||'');
@@ -194,23 +201,25 @@ function ingest(d){
    suggestion:sug,safe:!!l.draft_safe&&!!sug&&!l.opted_out&&l.draft_handoff!==true&&l.status!=='check'&&l.status!=='not-lead',
    qual:l.qual&&typeof l.qual==='object'?l.qual:null,paused:!!l.human_until&&new Date(l.human_until)>new Date(),
    temp:(l.qual&&l.qual.temp)||({hot:'hot',warm:'warm',cold:'cold'})[l.status]||'',notLead:l.status==='not-lead',
-   greet:S.g.elig.has(l.id),gob:S.g.ob.get(l.id)||null,
-   key:(l.draft_updated_at||'')+'|'+(l.draft_reply||'')+'|'+dv.st+'|'+(S.g.elig.has(l.id)?'g':'')+'|'+((S.g.ob.get(l.id)||{}).status||'')};});
+   fu,greet:S.g.elig.has(l.id),gob:S.g.ob.get(l.id)||null,
+   key:(l.draft_updated_at||'')+'|'+((l.qual&&l.qual.video)||'')+'|'+(l.draft_reply||'')+'|'+dv.st+'|'+(S.g.elig.has(l.id)?'g':'')+'|'+((S.g.ob.get(l.id)||{}).status||'')};});
  if(!S.sel||!S.items.some(x=>x.id===S.sel)){S.sel=null;if(!matchMedia('(max-width:700px)').matches){const v=vis();if(v[0])S.sel=v[0].id}}
  renderAll();
 }
 const needs=x=>x.st==='new'||x.st==='failed';
+const DEZ=new Date('2026-12-01T03:00:00Z');const isDez=x=>x.hist.length&&new Date(x.hist[0].at)>=DEZ;
 const pinned=x=>S.pins.has(x.id)||/teste/i.test(x.l.label||'')||/7188$/.test(String(x.l.wa_chat_id||x.phone||'').replace(/\D/g,''));
 function match(x){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(/\D/g,'');return norm(x.name).includes(q)||(dq.length>=3&&x.phone.replace(/\D/g,'').includes(dq))||norm(x.hist.length?x.hist[x.hist.length-1].text:'').includes(q)}
-const FIL={all:x=>!x.notLead,need:x=>needs(x)&&x.hist.length&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,out:x=>x.notLead};
-const FLAB=[['all','Todas'],['need','Não atendidas'],['done','Atendidas'],['fresh','Sem abrir'],['hot','Quentes'],['out','Não leads']];
+const FIL={all:x=>!x.notLead,need:x=>needs(x)&&isDez(x)&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,retomar:x=>x.st==='retomar'&&!x.notLead,ligar:x=>!x.notLead&&x.hist.length&&new Date(x.hist[0].at)>=new Date('2026-12-01T03:00:00Z')&&(x.temp==='hot'||x.l.draft_handoff===true||!!(x.qual&&x.qual.known&&x.qual.known['Ligação'])),out:x=>x.notLead};
+const FLAB=[['all','Todas'],['need','Não atendidas'],['retomar','Retomar'],['ligar','Ligar'],['done','Atendidas'],['fresh','Sem abrir'],['hot','Quentes'],['out','Não leads']];
 function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(FIL[S.f]||FIL.all)(x)))
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||new Date(b.at||0)-new Date(a.at||0))}
 function renderList(){
  const v=vis();
+ {const al=S.items.filter(FIL.need),a=$('alr');a.hidden=!al.length;if(al.length){const od=Math.min(...al.map(x=>{const li=x.hist.filter(m=>m.dir==='in').pop();return li?new Date(li.at).getTime():Date.now()}));const h=Math.max(0,Math.round((Date.now()-od)/36e5));a.innerHTML=`⚠ <span><b>${al.length} lead${al.length>1?'s':''} de dezembro sem resposta</b> · o mais antigo esperando há ${h<1?'menos de 1 h':h<48?h+' h':Math.round(h/24)+' dias'}. Toque para ver.</span>`}}
  $('fl').innerHTML=FLAB.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`).join('');
  $('cl').innerHTML=v.length?v.map(x=>{const lm=x.hist.length?x.hist[x.hist.length-1]:null;
-  return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
+  return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='retomar'?'<span class="tg">Retomar '+x.fu+'/3</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
  const safe=S.items.filter(x=>x.st==='new'&&x.safe).length;const bt=$('batch');bt.hidden=!safe;bt.textContent=safe?'✓✓ Aprovar '+safe+' seguras':'';delete bt.dataset.c;
  if(S.view==='board')renderBoard();
 }
@@ -230,7 +239,13 @@ function renderChat(){
 }
 const mmss=s=>s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'';
 const wantG=x=>x.greet&&S.gx[x.id]!==false;
-function greetHtml(x){
+const vidOf=x=>{if(x.id in S.vx)return S.vx[x.id];const k=x.qual&&x.qual.video;return k&&x.suggestion&&S.videos.includes(k)?k:''};
+function greetHtml(x){return greetHtml0(x)+videoHtml(x)}
+function videoHtml(x){
+ if(!S.videos.length)return '';const v=vidOf(x);const sug=x.qual&&x.qual.video&&S.videos.includes(x.qual.video)?x.qual.video:'';
+ return `<div class="gr"><label>🎬 Vídeo da moto depois da mensagem: <select id="vsel"><option value="">sem vídeo</option>${S.videos.map(k=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(k.toUpperCase())}${k===sug?' (sugerido pela IA)':''}</option>`).join('')}</select></label></div>`;
+}
+function greetHtml0(x){
  const g=x.gob;let err='';
  if(g&&(g.status==='failed'||g.status==='cancelled')&&g.send_error)err=`<span class="ge">O áudio de saudação não saiu: ${esc(g.send_error)}</span>`;
  if(!x.greet)return err?`<div class="gr">${err}</div>`:'';
@@ -250,7 +265,7 @@ function renderComposer(force){
  if(same&&!force&&(S.dirty[x.id]||cp.dataset.key===x.key)){updSend(x);return}
  if(!S.dirty[x.id])S.txt[x.id]=x.suggestion;
  const v=S.txt[x.id]??'';
- const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">✨ Sugestão da IA${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
+ const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">${x.st==='retomar'?'↻ Retomada '+x.fu+' de 3 sugerida pela IA (o cliente parou de responder)':'✨ Sugestão da IA'}${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
  cp.innerHTML=`${sg}${greetHtml(x)}<div class="cr"><textarea id="ta" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem">${esc(v)}</textarea><button class="sn" id="sn" aria-label="Enviar">➤</button></div><div class="hint" id="ht" role="status">${esc(S.hint[x.id]||'')}</div><div class="kb">Enter envia · Shift+Enter nova linha · Alt+↑/↓ troca de conversa</div>`;
  cp.dataset.id=x.id;cp.dataset.key=x.key;autoh($('ta'));updSend(x);
 }
@@ -271,7 +286,7 @@ function renderPanel(){
  <h4>Ações</h4><div class="pb"><button data-a="skip">Pular (sem responder)</button><button data-a="pause">${x.paused?'Retomar IA':'Pausar IA (24 h)'}</button><button data-a="pin">${S.pins.has(x.id)?'Desafixar':'Fixar no topo'}</button><button class="dn" data-a="notlead">${x.notLead?'É lead (voltar)':'Não é lead'}</button></div>`;
 }
 
-const STL=x=>!x.hist.length?['Sem abrir','w']:x.st==='new'?['Não atendida','new']:x.st==='failed'?['Falhou','new']:x.st==='sending'?['Na fila','ok']:x.st==='waiting'?['Atendida','ok']:['Pulada','w'];
+const STL=x=>!x.hist.length?['Sem abrir','w']:x.st==='new'?['Não atendida','new']:x.st==='failed'?['Falhou','new']:x.st==='sending'?['Na fila','ok']:x.st==='retomar'?['Retomar '+x.fu+'/3','new']:x.st==='waiting'?['Atendida','ok']:['Pulada','w'];
 S.view='chat';S.pick=new Set();
 function setView(v){S.view=v;$('wa').classList.toggle('board',v==='board');$('vw').textContent=v==='board'?'💬 Conversas':'▦ Quadro';v==='board'?renderBoard():renderAll()}
 function renderBoard(){
@@ -318,9 +333,9 @@ function send(){
  S.cf=null;S.busy[x.id]=1;hint('');updSend(x);
  const nxt=nextNeeding(x.id);
  const key=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
- const withG=wantG(x);
- call({action:'approve',lead_id:x.id,text:txt,idem_key:key,greeting:withG}).then(r=>{delete S.busy[x.id];S.dirty[x.id]=false;delete S.txt[x.id];S.hint[x.id]='';ingest(r);
-   toast('Na fila para enviar: '+x.name+(withG&&r.batch&&r.batch.greeting?' (com áudio de saudação)':''),()=>call({action:'cancel',lead_id:x.id}).then(ingest).catch(()=>{}));
+ const withG=wantG(x),withV=vidOf(x);
+ call({action:'approve',lead_id:x.id,text:txt,idem_key:key,greeting:withG,video:withV||undefined}).then(r=>{delete S.busy[x.id];delete S.vx[x.id];S.dirty[x.id]=false;delete S.txt[x.id];S.hint[x.id]='';ingest(r);
+   toast('Na fila para enviar: '+x.name+(withG&&r.batch&&r.batch.greeting?' (com áudio de saudação)':'')+(withV&&r.batch&&r.batch.video?' + vídeo '+withV.toUpperCase():''),()=>call({action:'cancel',lead_id:x.id}).then(ingest).catch(()=>{}));
    if(nxt&&S.sel===x.id)select(nxt.id)})
  .catch(e=>{delete S.busy[x.id];hint((e&&e.rej&&ERR[e.rej])||'Não consegui enviar. Tente de novo.');updSend(x);if(e&&e.rej==='already_queued'){toast(ERR.already_queued,null);refresh()}});
 }
@@ -345,7 +360,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#sn')){send();return}
  const a=e.target.closest('[data-a]');if(a)act(a.dataset.a);
 });
-document.addEventListener('change',e=>{if(e.target.id==='grc'){const x=S.items.find(i=>i.id===S.sel);if(x)S.gx[x.id]=e.target.checked}});
+document.addEventListener('change',e=>{if(e.target.id==='grc'){const x=S.items.find(i=>i.id===S.sel);if(x)S.gx[x.id]=e.target.checked}if(e.target.id==='vsel'){const x=S.items.find(i=>i.id===S.sel);if(x)S.vx[x.id]=e.target.value}});
 document.addEventListener('input',e=>{if(e.target.id==='ta'){const x=S.items.find(i=>i.id===S.sel);if(x){S.txt[x.id]=e.target.value;S.dirty[x.id]=true;S.cf=null;updSend(x)}autoh(e.target)}});
 document.addEventListener('keydown',e=>{
  if(e.target.id==='ta'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(max-width:700px)').matches){e.preventDefault();send();return}
