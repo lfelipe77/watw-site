@@ -4,6 +4,10 @@ const LIGAVOLT_CONTATO={
   whatsapp:"",                    // DDI+DDD+número, só dígitos (ex.: "5547999999999"). Vazio = mostra "número a definir"
   email:"contato@ligavolt.com"    // criar no Cloudflare Email Routing (encaminha para o seu Gmail)
 };
+// ====== Parceiros mostrados no site público ======
+// false = some do site tudo que tem data-parceiro="blev" (seção "Escola parceira" e o card no Ecossistema)
+const MOSTRAR_PARCEIRO_BLEV=true;
+if(!MOSTRAR_PARCEIRO_BLEV)document.querySelectorAll('[data-parceiro="blev"]').forEach(e=>e.remove());
 (()=>{
 const AGENT="agent_4001m8qqb83hfb1tm8h1xcpax6nn",SDK="/talk-ai-assets/elevenlabs-client.iife.js?v=1",AGENDAR="/agendar";
 const $=id=>document.getElementById(id);

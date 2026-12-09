@@ -1,0 +1,93 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wallbox em casa, hotel, pousada, Airbnb e frotas · LigaVolt</title>
+<meta name="description" content="Wallbox instalado no padrão em casas e pequenos negócios. Para hotéis e Airbnb, recarga vira diferencial. Para frotas, controle por carro.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://ligavolt.com/servicos/casa-e-negocios/">
+<meta property="og:title" content="LigaVolt · Casa e pequenos negócios"><meta property="og:description" content="Wallbox instalado no padrão em casas e pequenos negócios. Para hotéis e Airbnb, recarga vira diferencial. Para frotas, controle por carro."><meta property="og:image" content="https://ligavolt.com/og.png"><meta property="og:url" content="https://ligavolt.com/servicos/casa-e-negocios/"><meta name="theme-color" content="#05080f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lv.css?v=2">
+<style>
+/* VOICE a direct service sheet: what you get, how it goes, who it's for
+   IDEA one big number band, six 'what's included' tiles, four steps, then the other five services as square tiles */
+.shero{padding-block:clamp(44px,6vw,96px) clamp(30px,4vw,60px)}
+.shero .top{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.shero .ic{width:72px;height:72px;border-radius:20px;background:rgba(42,212,255,.1);display:grid;place-items:center;flex:none}
+.shero .ic svg{width:40px;height:40px}
+.shero .n{font-weight:900;font-stretch:120%;color:var(--cy);letter-spacing:.08em}
+.bigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+@media(max-width:760px){.bigs{grid-template-columns:1fr}}
+.bigs div{border-top:3px solid var(--cy);padding-top:14px}
+.bigs b{display:block;font-size:clamp(30px,3.6vw,48px);font-weight:900;font-stretch:120%;line-height:1;color:var(--cy)}
+.bigs span{color:var(--mute)}
+.inc{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px;margin-top:30px}
+.inc div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.inc i{font-style:normal;font-size:28px;display:block;margin-bottom:10px}
+.inc p{color:var(--mute);margin:6px 0 0;font-size:15.5px}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:30px;counter-reset:s}
+@media(max-width:860px){.how{grid-template-columns:1fr 1fr}}@media(max-width:480px){.how{grid-template-columns:1fr}}
+.how div{counter-increment:s;position:relative;padding:22px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.how div::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--cy);color:#04121c;font-weight:900;margin-bottom:12px}
+.how p{color:var(--mute);margin:4px 0 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:700}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px;margin-top:26px}
+.tiles a{aspect-ratio:1;display:grid;align-content:space-between;padding:20px;border-radius:22px;background:var(--panel);border:1px solid var(--line);text-decoration:none;transition:.2s}
+.tiles a:hover{border-color:var(--cy);transform:translateY(-3px)}
+.tiles svg{width:36px;height:36px}
+.tiles b{font-size:18px;font-stretch:112%;line-height:1.15}.tiles small{display:block;color:var(--cy);font-weight:900;letter-spacing:.08em;margin-bottom:6px}
+</style></head><body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt <small>Serviços</small></a>
+  <div class="links"><a href="/">Início</a><a href="/#servicos">Todos os serviços</a><a href="#inclui">O que inclui</a><a href="#como">Como funciona</a><a href="#contato">Contato</a></div>
+  <div id="voltSlot"></div>
+</div></nav>
+
+<header class="shero"><div class="wrap">
+  <div class="top"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 15 16 5l12 10M7 13v15h18V13"/><path d="M17 15l-4 6h4l-2 5 5-7h-4z" fill="#2ad4ff" stroke="none"/></svg></span><span class="n">SERVIÇO 05 DE 06 · CASA E PEQUENOS NEGÓCIOS</span></div>
+  <h1>Carregar onde o carro dorme. <span class="hl">Em casa, na pousada, na frota.</span></h1>
+  <p class="lead" style="margin-top:20px">Wallbox instalado no padrão em casas e pequenos negócios. Para hotéis e Airbnb, recarga vira diferencial. Para frotas, controle por carro.</p>
+  <div class="ctas"><a class="btn" href="#contato">Quero um carregador</a><a class="btn ghost" href="#" data-volt="">⚡ Perguntar ao Volt (IA)</a></div>
+  <div class="bigs"><div class="rv"><b>7 a 22 kW</b><span>wallbox AC para uso diário</span></div><div class="rv"><b>1 visita</b><span>para orçamento e instalação</span></div><div class="rv"><b>Por carro</b><span>controle de consumo na frota</span></div></div>
+</div></header>
+
+<section class="band alt" id="inclui"><div class="wrap">
+  <span class="eyebrow">O que inclui</span>
+  <h2 class="rv">Tudo o que entra no serviço</h2>
+  <div class="inc"><div class="rv"><i>🏠</i><h3>Wallbox residencial</h3><p>Escolha do carregador, instalação com proteção certa e circuito dedicado.</p></div><div class="rv"><i>🛏️</i><h3>Hotéis, pousadas e Airbnb</h3><p>Carregador para hóspedes, com cobrança por uso ou incluída na diária.</p></div><div class="rv"><i>🚐</i><h3>Frotas</h3><p>Carregadores na garagem da empresa com controle de energia por carro e motorista.</p></div><div class="rv"><i>☀️</i><h3>Solar</h3><p>Quando já existe energia solar, ajustamos a recarga para aproveitar melhor a geração.</p></div><div class="rv"><i>📱</i><h3>App e cobrança</h3><p>Para quem quer cobrar: cobrança por app, Pix e relatório do mês.</p></div><div class="rv"><i>🛡️</i><h3>Garantia e suporte</h3><p>Suporte depois da instalação e manutenção quando precisar.</p></div></div>
+</div></section>
+
+<section class="band tight" id="como"><div class="wrap">
+  <span class="eyebrow">Como funciona</span>
+  <h2 class="rv">Quatro passos</h2>
+  <div class="how"><div class="rv"><h3>Foto do quadro</h3><p>Mande fotos do quadro de luz e do local.</p></div><div class="rv"><h3>Orçamento</h3><p>Carregador e instalação com preço fechado.</p></div><div class="rv"><h3>Instalação</h3><p>Normalmente em um dia.</p></div><div class="rv"><h3>Pronto</h3><p>Primeira recarga acompanhada.</p></div></div>
+  <h3 style="margin-top:40px">Para quem é</h3>
+  <div class="chips"><span>Donos de carro elétrico</span><span>Hotéis, pousadas e Airbnb</span><span>Empresas com frota</span><span>Comércio local</span></div>
+</div></section>
+
+<section class="band alt"><div class="wrap split">
+  <div class="rv"><h2>Perguntas rápidas</h2>
+    <div class="founder" style="margin-top:28px;display:flex;gap:14px;align-items:center"><div style="width:52px;height:52px;border-radius:50%;background:var(--cy);color:#04121c;display:grid;place-items:center;font-weight:900;font-size:22px;flex:none">F</div><div><b>Felipe, fundador da LigaVolt</b><p class="note" style="margin:6px 0 0">Você fala direto comigo. Cada projeto passa pela minha mesa.</p></div></div>
+  </div>
+  <div><details open><summary>Quanto custa um wallbox instalado?</summary><p>Wallbox AC de 7 a 22 kW começa em cerca de R$ 7 mil por ponto, mais instalação. O orçamento fechado sai depois das fotos ou da visita.</p></details><details><summary>Posso usar a tomada comum?</summary><p>Para uso eventual, o carregador portátil funciona, mas é lento e não é recomendado para uso diário. Em garagens de prédio em SC, a IN 23 dos Bombeiros exige carregador próprio.</p></details><details><summary>Comprei um BYD. Vocês instalam o carregador?</summary><p>Sim. Veja também os pacotes para quem compra BYD na página de concessionárias.</p></details></div>
+</div></section>
+
+<section class="band" id="contato"><div class="wrap split">
+  <div class="rv"><span class="eyebrow">Contato</span><h2>Quero um carregador</h2><p class="lead">Conte o que você precisa. Respondemos no mesmo dia útil.</p><div data-contact style="margin-top:22px"></div></div>
+  <form class="lf" data-tipo="Casa e pequenos negócios" novalidate>
+    <label>Nome<input name="nome" autocomplete="name"></label>
+    <label>WhatsApp<input name="tel" type="tel" autocomplete="tel" placeholder="(47) 9 9999-9999"></label>
+    <input type="hidden" name="perfil" value="Casa e pequenos negócios">
+    <label class="full">Cidade e o que você precisa<textarea name="msg" placeholder="Ex.: Itajaí, quero saber se meu terreno serve para um posto rápido"></textarea></label>
+    <input name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <button class="btn red" style="justify-self:start">Enviar</button>
+    <div class="ok" hidden></div>
+  </form>
+</div></section>
+
+<section class="band tight alt"><div class="wrap">
+  <h2 class="rv">Os outros serviços</h2>
+  <div class="tiles"><a href="/condominios/"><span><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 29V5h14v24M20 12h6v17M3 29h26"/><path d="M10 10h2M14 10h2M10 15h2M14 15h2M10 20h2M14 20h2"/></svg></span><span><small>01</small><b>Condomínios</b></span></a><a href="/servicos/viabilidade/"><span><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h12l6 6v20H8z"/><path d="M20 3v6h6M12 16h10M12 21h10M12 26h6"/></svg></span><span><small>02</small><b>Viabilidade e papelada</b></span></a><a href="/servicos/instalacao/"><span><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M19 5a6 6 0 0 0-6 8L4 22l6 6 9-9a6 6 0 0 0 8-6l-4 4-4-1-1-4z"/></svg></span><span><small>03</small><b>Instalação e manutenção</b></span></a><a href="/servicos/locais/"><span><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M16 29s9-9 9-16a9 9 0 0 0-18 0c0 7 9 16 9 16z"/><circle cx="16" cy="13" r="3.5"/></svg></span><span><small>04</small><b>Prospecção de locais</b></span></a><a href="/servicos/operacao/"><span><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="6" width="24" height="16" rx="3"/><path d="M8 18l4-5 4 3 6-7M12 27h8M16 22v5"/></svg></span><span><small>06</small><b>Operação do posto</b></span></a></div>
+</div></section>
+
+<footer class="ft"><div class="wrap"><div><a class="logo" href="/">LigaVolt</a><p style="margin-top:8px">Valores são referências para conversa.</p></div><div><p><a href="/">Início</a> · <a href="/#servicos">Serviços</a> · <a href="/simulador">Simulador</a> · <a href="/condominios/">Condomínios</a></p></div></div></footer>
+<script src="/assets/lv.js?v=3" defer></script>
+</body></html>
