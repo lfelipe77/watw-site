@@ -171,13 +171,15 @@ let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,pa
 let last=null;
 function toast(t,undo){$('toastTxt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},6000)}
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').hidden=true});
-function derive(ms,ob){
+function derive(ms,ob,l){
  const ins=ms.filter(m=>m.dir==='in');const lastIn=ins.length?new Date(ins[ins.length-1].at).getTime():0;
  if(ob&&(ob.status==='queued'||ob.status==='sending'))return {st:'sending'};
  if(ob&&ob.status==='failed')return {st:'failed'};
  if(ob&&ob.status==='sent'){const t=new Date(ob.sent_at||ob.approved_at).getTime();return {st:lastIn&&lastIn>t?'new':'waiting'}}
  if(ob&&ob.status==='skipped'){const t=new Date(ob.approved_at).getTime();return {st:lastIn&&lastIn>t?'new':'skipped'}}
- if(ms.length&&ms[ms.length-1].dir==='out')return {st:'waiting'};
+ // WhatsApp Business' automatic greeting is not a reply; the server's needs_reply has the last word
+ const lr=[...ms].reverse().find(m=>m.msg_type!=='automated_greeting_message');
+ if(lr&&lr.dir==='out'&&!(l&&l.needs_reply===true))return {st:'waiting'};
  return {st:'new'};
 }
 function ingest(d){
@@ -185,7 +187,7 @@ function ingest(d){
  const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
  const G=d.greeting||{};S.videos=Array.isArray(d.videos)?d.videos:[];S.g={mode:G.mode||'off',seconds:G.seconds||null,elig:new Set(G.eligible||[]),ob:new Map((G.outbox||[]).map(r=>[r.lead_id,r]))};
  S.items=(d.leads||[]).filter(l=>l.status!=='sold').map(l=>{
-  const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const ob=OB.get(l.id)||null;const dv=derive(ms,ob);
+  const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const ob=OB.get(l.id)||null;const dv=derive(ms,ob,l);
   const obT=ob&&['sent','queued','sending'].includes(ob.status)?new Date(ob.approved_at||ob.sent_at||0).getTime():0;const sug=l.draft_reply&&!(obT&&!(l.draft_updated_at&&new Date(l.draft_updated_at).getTime()>obT))?l.draft_reply:'';
   const fu=l.qual&&l.qual.followup&&!l.qual.followup.closed&&sug&&dv.st==='waiting'?(Number(l.qual.followup.n)||1):0;if(fu)dv.st='retomar';
   const hist=ms.length?ms:ex.map(m=>({dir:'in',text:m.text,at:m.date}));
