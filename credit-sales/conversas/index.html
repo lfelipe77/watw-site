@@ -205,7 +205,7 @@ function ingest(d){
 const needs=x=>x.st==='new'||x.st==='failed';
 const pinned=x=>S.pins.has(x.id)||/teste/i.test(x.l.label||'')||/7188$/.test(String(x.l.wa_chat_id||x.phone||'').replace(/\D/g,''));
 function match(x){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(/\D/g,'');return norm(x.name).includes(q)||(dq.length>=3&&x.phone.replace(/\D/g,'').includes(dq))||norm(x.hist.length?x.hist[x.hist.length-1].text:'').includes(q)}
-const FIL={all:x=>!x.notLead,need:x=>needs(x)&&x.hist.length&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,retomar:x=>x.st==='retomar'&&!x.notLead,ligar:x=>!x.notLead&&(x.temp==='hot'||x.l.draft_handoff===true||!!(x.qual&&x.qual.known&&x.qual.known['Ligação'])),out:x=>x.notLead};
+const FIL={all:x=>!x.notLead,need:x=>needs(x)&&x.hist.length&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,retomar:x=>x.st==='retomar'&&!x.notLead,ligar:x=>!x.notLead&&x.hist.length&&new Date(x.hist[0].at)>=new Date('2026-12-01T03:00:00Z')&&(x.temp==='hot'||x.l.draft_handoff===true||!!(x.qual&&x.qual.known&&x.qual.known['Ligação'])),out:x=>x.notLead};
 const FLAB=[['all','Todas'],['need','Não atendidas'],['retomar','Retomar'],['ligar','Ligar'],['done','Atendidas'],['fresh','Sem abrir'],['hot','Quentes'],['out','Não leads']];
 function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(FIL[S.f]||FIL.all)(x)))
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||new Date(b.at||0)-new Date(a.at||0))}
