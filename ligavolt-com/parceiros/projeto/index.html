@@ -97,13 +97,13 @@
     <div><b>26</b><span>passos, de A a Z</span></div>
     <div><b>12 meses</b><span>até a plataforma completa</span></div>
     <div><b>~5 meses</b><span>até o primeiro posto cobrando</span></div>
-    <div><b>8%</b><span>taxa ao dono do posto (mercado: até 10%)</span></div>
+    <div><b>9</b><span>contratos, do NDA ao roaming</span></div>
   </div>
   <div class="map4">
-    <a class="hot" href="/parceiros/proposta/"><b>Proposta ao parceiro</b><span>Divisão, rampa, o que pedir à BYD</span><i>Abrir →</i></a>
+    <a class="hot" href="/parceiros/proposta/"><b>Proposta ao parceiro</b><span>A história de A a Z, o que pedir à BYD, as decisões</span><i>Abrir →</i></a>
     <a href="/parceiros/tecnologia/"><b>Tecnologia e custos</b><span>OCPP, OCPI, dinheiro, plano de 12 meses</span><i>Abrir →</i></a>
     <a href="/parceiros/operacao/"><b>Central de operação</b><span>Status real e telas clicáveis</span><i>Abrir →</i></a>
-    <a href="/parceiros/gestao/"><b>Simulação de receita</b><span>Painel ao vivo e 36 meses de receita</span><i>Abrir →</i></a>
+    <a href="/parceiros/operacao/rede/"><b>Painel do dono</b><span>Protótipo clicável com dados simulados</span><i>Abrir →</i></a>
   </div>
   <p class="note" style="margin-top:18px">As telas são protótipos com dados simulados. Nenhum carregador está conectado ainda; o plano para construir está em Tecnologia.</p>
 </div></header>
@@ -113,7 +113,7 @@
   <div class="roles">
     <div class="card"><h3><span>🏷️</span>Parceiro (dono da marca)</h3><p>Põe a marca na plataforma, traz os donos de posto, cuida da relação com a BYD. Fica com a maior parte do resultado.</p></div>
     <div class="card"><h3><span>⚙️</span>LigaVolt</h3><p>Constrói, hospeda, mantém e opera: servidor, app, pagamentos, notas, suporte, roaming. A marca e a tecnologia LigaVolt seguem da LigaVolt.</p></div>
-    <div class="card"><h3><span>🔌</span>Dono do posto</h3><p>Usa a plataforma e paga 8% do faturamento, com 6 meses de carência. Recebe o dinheiro direto na conta dele.</p></div>
+    <div class="card"><h3><span>🔌</span>Dono do posto</h3><p>Usa a plataforma e paga uma taxa sobre o faturamento, com carência de entrada (termos a negociar).</p></div>
     <div class="card"><h3><span>🚗</span>Motorista</h3><p>Acha o posto, paga no Pix ou cartão e recebe a nota. No app da marca ou, com roaming, no BYD Recharge.</p></div>
     <div class="card"><h3><span>🔗</span>BYD e Tupi</h3><p>O BYD Recharge é operado pela Tupi. A entrada é por acordo de roaming OCPI, como outras redes já fizeram.</p></div>
     <div class="card"><h3><span>🏦</span>Gateway, contador, jurídico</h3><p>Gateway faz o split. Contador define a nota. Jurídico redige os contratos e a LGPD.</p></div>
@@ -143,7 +143,7 @@
         <div class="lt"><div class="side"><b>⚡ Sua Marca</b><span class="on">Visão geral</span><span>Postos</span><span>Sessões</span><span>Repasses</span><span>Preços</span><span>Notas fiscais</span><span>Suporte</span></div>
           <div class="main">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:18px">Posto Shopping Centro · dezembro</b><span style="font-size:12px;color:#4d5a6b">dados simulados</span></div>
-            <div class="k4"><div><small>Faturamento</small><b id="dFat">R$ 0</b></div><div><small>kWh vendidos</small><b id="dKwh">0</b></div><div><small>Recargas</small><b id="dSes">0</b></div><div><small>Repasse previsto</small><b id="dRep">R$ 0</b></div></div>
+            <div class="k4"><div><small>Faturamento</small><b id="dFat">R$ 0</b></div><div><small>kWh vendidos</small><b id="dKwh">0</b></div><div><small>Recargas</small><b id="dSes">0</b></div><div><small>Ticket médio</small><b id="dRep">R$ 0</b></div></div>
             <div class="chart"><svg id="dChart" viewBox="0 0 600 150" preserveAspectRatio="none"></svg></div>
             <table><thead><tr><th>Hora</th><th>Carregador</th><th>kWh</th><th>Valor</th><th>Status</th></tr></thead><tbody id="dTb"></tbody></table>
           </div></div></div>
@@ -159,9 +159,9 @@
     <thead><tr><th>#</th><th>Contrato</th><th>Entre</th><th>O que define</th><th>Quando</th></tr></thead>
     <tbody>
       <tr><td>1</td><td><b>Carta de intenções (MOU)</b></td><td>Parceiro × LigaVolt</td><td>Objetivo, exclusividade ou não, prazo do piloto, confidencialidade</td><td>Passo A</td></tr>
-      <tr><td>2</td><td><b>Licença white-label + SLA</b></td><td>Parceiro × LigaVolt</td><td>Uso da marca do parceiro, tecnologia e marca LigaVolt seguem da LigaVolt, divisão do resultado (sugestão 60/40), disponibilidade (ex.: 99,5%), prazo, saída</td><td>Passo D</td></tr>
+      <tr><td>2</td><td><b>Licença white-label + SLA</b></td><td>Parceiro × LigaVolt</td><td>Uso da marca do parceiro, tecnologia e marca LigaVolt seguem da LigaVolt, divisão do resultado (a negociar), disponibilidade, prazo, saída</td><td>Passo D</td></tr>
       <tr><td>3</td><td><b>Tratamento de dados (LGPD)</b></td><td>Parceiro × LigaVolt</td><td>Quem é controlador e operador dos dados de motoristas e donos</td><td>Passo F</td></tr>
-      <tr><td>4</td><td><b>Adesão do dono do posto</b></td><td>Dono × plataforma</td><td>Taxa de 8%, rampa (0% por 6 meses até R$ 20 mil), split, suporte, saída sem multa</td><td>Passo O</td></tr>
+      <tr><td>4</td><td><b>Adesão do dono do posto</b></td><td>Dono × plataforma</td><td>Taxa e carência (a negociar), split, suporte, saída sem multa</td><td>Passo O</td></tr>
       <tr><td>5</td><td><b>Termo de anfitrião</b></td><td>Dono do local × dono do posto</td><td>Repasse por recarga, vaga, energia, prazo</td><td>Por posto</td></tr>
       <tr><td>6</td><td><b>Termos de uso e privacidade do app</b></td><td>Motorista × plataforma</td><td>Cobrança, cancelamento, estorno, dados</td><td>Passo J</td></tr>
       <tr><td>7</td><td><b>Conta de pagamentos (gateway)</b></td><td>Plataforma × gateway; dono × gateway</td><td>Subcontas, split, prazos de recebimento, chargeback</td><td>Passo G</td></tr>
@@ -191,10 +191,10 @@ const $=id=>document.getElementById(id);
 // ---- A to Z ----
 const COL={lv:"#2ad4ff",pa:"#ff6b72",am:"#7ef0a0",ex:"#ffc145"},LBL={lv:"LigaVolt",pa:"Parceiro",am:"Ambos",ex:"Terceiro"};
 const STG=[
- ["Acordo","semanas 1–2",[["A","am","Carta de intenções","Conversa, escopo do piloto e confidencialidade."],["B","am","Marca da plataforma","Nome e domínio do app (marca do parceiro). Busca no INPI para a marca LigaVolt também."],["C","lv","CNPJ e CNAEs","Software (6203-1/00), hospedagem (6311-9/00), instalação (4321-5/00), engenharia (7112-0/00)."],["D","am","Licença white-label + divisão","Contrato com SLA e divisão do resultado (sugestão 60% parceiro, 40% LigaVolt)."],["E","ex","Contador","Natureza fiscal da recarga, regime, emissão de NFS-e por município."],["F","ex","LGPD","Termos de uso, política de privacidade e contrato de dados."]]],
+ ["Acordo","semanas 1–2",[["A","am","Carta de intenções","Conversa, escopo do piloto e confidencialidade."],["B","am","Marca da plataforma","Nome e domínio do app (marca do parceiro). Busca no INPI para a marca LigaVolt também."],["C","lv","CNPJ e CNAEs","Software (6203-1/00), hospedagem (6311-9/00), instalação (4321-5/00), engenharia (7112-0/00)."],["D","am","Licença white-label + divisão","Contrato com SLA e divisão do resultado (a negociar)."],["E","ex","Contador","Natureza fiscal da recarga, regime, emissão de NFS-e por município."],["F","ex","LGPD","Termos de uso, política de privacidade e contrato de dados."]]],
  ["Base técnica","meses 1–2",[["G","lv","Conta no gateway","Conta principal e subcontas para cada dono, com verificação (KYC)."],["H","lv","Bancada de testes","Carregador AC com OCPP e simuladores ligados."],["I","lv","Servidor OCPP no ar","ocpp.suamarca.com.br, seguro (TLS), com monitoramento."],["J","lv","App web do motorista","QR code → pagar → carregar. Sem baixar nada."]]],
  ["Piloto","meses 2–5",[["K","am","Piloto com 3 a 5 postos","De duas marcas diferentes, indicados pelo parceiro."],["L","lv","Pix e cartão com split","O dinheiro cai dividido na hora."],["M","lv","Nota fiscal automática","NFS-e por API em cada recarga e repasse."],["N","lv","Painel do dono","Faturamento, sessões, repasses e preços com dados reais."]]],
- ["Lançamento","meses 5–6",[["O","pa","Adesão dos donos","Contrato simples, rampa de 6 meses e cadastro em 1 dia."],["P","lv","Suporte 24/7","Volt (IA) atende primeiro; plantão humano resolve."],["Q","pa","Venda para a base","Material pronto: “troque de plataforma sem trocar carregador”."],["R","lv","Migração","Troca do endereço OCPP no carregador. Leva minutos por posto."]]],
+ ["Lançamento","meses 5–6",[["O","pa","Adesão dos donos","Contrato simples, carência de entrada e cadastro em 1 dia."],["P","lv","Suporte 24/7","Volt (IA) atende primeiro; plantão humano resolve."],["Q","pa","Venda para a base","Material pronto: “troque de plataforma sem trocar carregador”."],["R","lv","Migração","Troca do endereço OCPP no carregador. Leva minutos por posto."]]],
  ["BYD Recharge","meses 6–9",[["S","lv","Módulo OCPI","OCPI 2.2.1 como operador: locais, tarifas, sessões e comprovantes."],["T","pa","Pedido à BYD","O parceiro apresenta a rede à BYD e pede o roaming."],["U","am","Testes com a Tupi","Integração técnica com a operadora do BYD Recharge."],["V","am","Contrato de roaming","Tarifa entre redes, acerto mensal e SLA."],["W","am","No ar no app da BYD","Postos da rede aparecendo para todo motorista BYD."]]],
  ["Escala","meses 9–12",[["X","lv","Certificação","Certificado OCPP (Open Charge Alliance) e teste de invasão."],["Y","lv","Pronto para o Inmetro","Registro de medição à prova de alteração (regra prevista para 2028)."],["Z","am","Escala","100+ postos, app nativo e novas cidades."]]]
 ];
@@ -221,7 +221,7 @@ document.querySelectorAll("#apTabs button").forEach(b=>b.onclick=()=>scr(b.textC
 const days=[...Array(30)].map((_,i)=>Math.round(320+i*9+Math.sin(i*1.3)*90+(i%7>4?120:0)));
 const tot=days.reduce((a,b)=>a+b,0),kwh=tot/2.3;
 const brl=v=>"R$ "+Math.round(v).toLocaleString("pt-BR");
-$("dFat").textContent=brl(tot);$("dKwh").textContent=Math.round(kwh).toLocaleString("pt-BR");$("dSes").textContent=Math.round(kwh/21);$("dRep").textContent=brl(tot*(1-.08-.0099));
+$("dFat").textContent=brl(tot);$("dKwh").textContent=Math.round(kwh).toLocaleString("pt-BR");$("dSes").textContent=Math.round(kwh/21);$("dRep").textContent=brl(tot/Math.max(1,Math.round(kwh/21)));
 const mx=Math.max(...days),NS="http://www.w3.org/2000/svg",sv=$("dChart");
 days.forEach((v,i)=>{const r=document.createElementNS(NS,"rect");r.setAttribute("x",i*20+3);r.setAttribute("width",14);r.setAttribute("y",150-v/mx*140);r.setAttribute("height",v/mx*140);r.setAttribute("rx",3);r.setAttribute("fill",i===29?"#e3262f":"#0077b3");sv.appendChild(r)});
 const rows=[["14:52","BC-014 · DC 60","20,0","R$ 46,00","ok"],["14:31","BC-015 · AC 22","9,8","R$ 22,54","ok"],["13:58","BC-014 · DC 60","31,2","R$ 71,76","ok"],["13:40","BC-016 · DC 60","—","—","wa"],["12:15","BC-015 · AC 22","14,1","R$ 32,43","ok"]];
