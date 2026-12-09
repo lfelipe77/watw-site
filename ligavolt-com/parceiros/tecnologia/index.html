@@ -1,0 +1,312 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tecnologia · LigaVolt</title>
+<meta name="description" content="Como a plataforma LigaVolt funciona: OCPP para falar com o carregador, OCPI para roaming com outros apps, pagamento com divisão automática e nota fiscal. O que já existe, o que falta, prazos e custos.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#05080f">
+<meta property="og:title" content="Tecnologia LigaVolt"><meta property="og:description" content="OCPP, OCPI, pagamento dividido e nota fiscal, explicados. Com plano, prazos e custos."><meta property="og:image" content="https://ligavolt.com/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lv.css?v=2">
+<style>
+/* VOICE an engineer explaining to a business owner over coffee: plain words first, protocol names second
+   IDEA follow one R$ 46 recharge from the plug to everyone's bank account
+   PICTURE a three-box wiring diagram (charger, platform, other apps) with a pulse travelling the wires; then the money splitting into coloured streams */
+.dia{margin-top:36px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,32px)}
+.dia svg{width:100%;height:auto}
+.dia text{font-family:Archivo,sans-serif}
+.wire{stroke:#2b4466;stroke-width:2.5;fill:none;stroke-dasharray:6 7;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.pulse{fill:#7ef0ff;filter:drop-shadow(0 0 8px #2ad4ff)}
+.words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:30px}
+.words .card h3{display:flex;gap:10px;align-items:baseline}
+.words .card h3 small{font-size:13px;color:var(--cy);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.words .card .eg{font-size:14px;border-left:3px solid var(--cy);padding-left:10px;margin-top:10px;color:var(--ink)}
+/* stepper */
+.stepper{display:grid;grid-template-columns:300px 1fr;gap:24px;margin-top:30px}
+@media(max-width:900px){.stepper{grid-template-columns:1fr}}
+.stl{display:grid;gap:6px;align-content:start}
+.stl button{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:center;text-align:left;font:700 15px Archivo;color:var(--mute);background:transparent;border:1px solid transparent;border-radius:12px;padding:10px 12px;cursor:pointer}
+.stl button i{width:28px;height:28px;border-radius:8px;background:#132036;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px}
+.stl button.on{color:var(--ink);background:var(--panel);border-color:var(--line)}.stl button.on i{background:var(--cy);color:#04121c}
+.stl button.done i{background:rgba(126,240,160,.2);color:var(--lime)}
+.stv{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;min-height:360px;display:grid;align-content:start;gap:14px}
+.stv .who{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px;background:#132036;color:var(--mute)}
+.chip.on{background:rgba(42,212,255,.16);color:var(--cy)}
+.msg{font-family:ui-monospace,Menlo,monospace;font-size:13.5px;background:#05080f;border:1px solid var(--line);border-radius:12px;padding:14px;color:#a8e9ff;white-space:pre-wrap;overflow-x:auto}
+.stv .bar{height:6px;background:#132036;border-radius:3px;overflow:hidden}.stv .bar i{display:block;height:100%;background:var(--cy);transition:width .4s}
+.stnav{display:flex;gap:10px;margin-top:6px}
+/* money */
+.money{display:grid;grid-template-columns:340px 1fr;gap:28px;margin-top:30px}
+@media(max-width:900px){.money{grid-template-columns:1fr}}
+.stack{display:flex;height:70px;border-radius:14px;overflow:hidden;margin:18px 0}
+.stack div{transition:flex-basis .4s;display:grid;place-items:center;font-weight:900;font-size:13px;color:#04121c;overflow:hidden;white-space:nowrap}
+.legend{display:grid;gap:8px}
+.legend div{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;font-size:15px}
+.legend i{width:14px;height:14px;border-radius:4px}
+.legend b{font-variant-numeric:tabular-nums}
+.sub{margin-left:24px;font-size:13.5px;color:var(--mute)}
+/* compare */
+.tbl td.y{color:var(--lime);font-weight:700}.tbl td.p{color:var(--amb);font-weight:700}.tbl td.n{color:#ff7b82;font-weight:700}
+/* plan */
+.gantt{margin-top:30px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;overflow-x:auto}
+.gantt .gr{display:grid;grid-template-columns:230px repeat(12,minmax(38px,1fr));align-items:center;gap:0;min-width:760px}
+.gantt .gr+.gr{border-top:1px solid var(--line)}
+.gantt .lbl{font-weight:800;font-size:14px;padding:10px 10px 10px 0}
+.gantt .lbl small{display:block;color:var(--mute);font-weight:600}
+.gantt .m{font-size:12px;color:var(--mute);text-align:center;padding:6px 0}
+.gantt .bar{height:22px;border-radius:7px;margin:0 2px}
+.phases{display:grid;gap:14px;margin-top:26px}
+.ph{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;display:grid;grid-template-columns:1fr 220px;gap:24px}
+@media(max-width:800px){.ph{grid-template-columns:1fr}}
+.ph h3{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.ph .n{font-size:13px;font-weight:900;border-radius:8px;padding:3px 9px;color:#04121c}
+.ph ul{margin:10px 0 0;padding-left:18px;color:var(--mute)}.ph li{margin-bottom:5px}
+.ph .done{margin-top:10px;font-size:14px}.ph .done b{color:var(--lime)}
+.ph .cost{border-left:1px solid var(--line);padding-left:22px;display:grid;align-content:start;gap:4px}
+@media(max-width:800px){.ph .cost{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+.ph .cost b{font-size:28px;font-weight:900;font-stretch:120%;color:var(--cy);line-height:1.05}
+.ph .cost span{font-size:13px;color:var(--mute)}
+.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:26px}
+.tot .card b{display:block;font-size:clamp(30px,3.4vw,44px);font-weight:900;font-stretch:120%;color:var(--cy);line-height:1.05}
+.be{display:grid;grid-template-columns:340px 1fr;gap:28px;margin-top:24px}
+@media(max-width:900px){.be{grid-template-columns:1fr}}
+.be svg{width:100%;height:260px}
+.est{display:inline-block;font-size:12px;font-weight:800;color:var(--amb);border:1px solid rgba(255,193,69,.4);border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:middle}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.toc a{font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:7px 14px;color:var(--mute)}
+.toc a:hover{color:var(--ink);border-color:var(--cy)}
+</style></head><body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="../"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt <small>Tecnologia · parceiros</small></a>
+  <div class="links"><a href="#palavras">Conceitos</a><a href="#recarga">Uma recarga</a><a href="#dinheiro">Dinheiro</a><a href="#roaming">Roaming</a><a href="#plano">Plano e custos</a></div>
+  <div id="voltSlot"></div>
+</div></nav>
+
+<header class="band" style="padding-bottom:40px"><div class="wrap">
+  <span class="tag"><i></i>Plataforma LigaVolt</span>
+  <h1>Três caixas e dois fios.<br><span class="hl">É assim que um eletroposto vira negócio.</span></h1>
+  <p class="lead" style="margin-top:18px">O carregador fala com a plataforma. A plataforma cobra, divide o dinheiro e conversa com outros apps. Explicado sem sopa de letrinhas, e com a verdade sobre o que já existe.</p>
+  <div class="toc"><a href="#palavras">4 palavras</a><a href="#recarga">Uma recarga, passo a passo</a><a href="#dinheiro">Para onde vai o dinheiro</a><a href="#roaming">Roaming e BYD Recharge</a><a href="#hoje">Protótipo × real</a><a href="#plano">Plano, prazos e custos</a><a href="#regras">Regras e homologação</a></div>
+  <div class="dia" aria-label="Diagrama: carregador conversa com a plataforma por OCPP; plataforma conversa com outros apps por OCPI; motorista paga por Pix ou cartão e o dinheiro é dividido">
+    <svg viewBox="0 0 1000 360" id="dia">
+      <g font-weight="800">
+        <path id="w1" class="wire" d="M215 150 H395"/><path id="w2" class="wire" d="M605 150 H785"/><path id="w3" class="wire" d="M500 220 V290"/>
+        <rect x="35" y="90" width="180" height="120" rx="18" fill="#132036" stroke="#2b4466"/>
+        <rect x="395" y="70" width="210" height="150" rx="20" fill="#2ad4ff"/>
+        <rect x="785" y="90" width="180" height="120" rx="18" fill="#132036" stroke="#2b4466"/>
+        <rect x="340" y="290" width="320" height="56" rx="16" fill="#0b1426" stroke="#2b4466"/>
+        <text x="125" y="140" text-anchor="middle" fill="#eaf1f8" font-size="22">Carregador</text><text x="125" y="168" text-anchor="middle" fill="#9aabbf" font-size="15" font-weight="600">no posto</text>
+        <text x="500" y="135" text-anchor="middle" fill="#04121c" font-size="26">Plataforma</text><text x="500" y="162" text-anchor="middle" fill="#04121c" font-size="15" font-weight="600">o cérebro (CSMS)</text><text x="500" y="186" text-anchor="middle" fill="#04121c" font-size="13" font-weight="600">painel · preço · cobrança · repasse</text>
+        <text x="875" y="140" text-anchor="middle" fill="#eaf1f8" font-size="22">Outros apps</text><text x="875" y="168" text-anchor="middle" fill="#9aabbf" font-size="15" font-weight="600">BYD Recharge, redes</text>
+        <text x="500" y="324" text-anchor="middle" fill="#eaf1f8" font-size="17">Pix / cartão → divisão → nota fiscal</text>
+        <rect x="262" y="118" width="86" height="28" rx="14" fill="#05080f" stroke="#2ad4ff"/><text x="305" y="137" text-anchor="middle" fill="#2ad4ff" font-size="15">OCPP</text>
+        <rect x="652" y="118" width="86" height="28" rx="14" fill="#05080f" stroke="#e3262f"/><text x="695" y="137" text-anchor="middle" fill="#ff7b82" font-size="15">OCPI</text>
+        <text x="305" y="182" text-anchor="middle" fill="#9aabbf" font-size="13" font-weight="600">“a língua do carregador”</text>
+        <text x="695" y="182" text-anchor="middle" fill="#9aabbf" font-size="13" font-weight="600">“a ponte entre redes”</text>
+        <circle r="7" class="pulse"><animateMotion dur="2.4s" repeatCount="indefinite" path="M215 150 H395"/></circle>
+        <circle r="7" class="pulse"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M605 150 H785"/></circle>
+        <circle r="7" class="pulse" style="fill:#7ef0a0"><animateMotion dur="1.8s" begin=".6s" repeatCount="indefinite" path="M500 220 V290"/></circle>
+      </g>
+    </svg>
+  </div>
+</div></header>
+
+<section class="band tight alt" id="palavras"><div class="wrap">
+  <h2>Só 4 palavras para entender tudo</h2>
+  <div class="words">
+    <div class="card rv"><h3>OCPP <small>carregador ↔ plataforma</small></h3><p>A língua que o carregador fala com o sistema. Liga, desliga, mede kWh, avisa defeito. É aberta: qualquer marca séria fala.</p><p class="eg">Por isso o dono não fica preso: troca de sistema sem trocar carregador.</p></div>
+    <div class="card rv"><h3>CSMS <small>a plataforma</small></h3><p>O cérebro. Guarda postos, preços, clientes e sessões. Manda o carregador ligar e calcula quanto cobrar.</p><p class="eg">É isso que Tupi, EZVolt e outras vendem cobrando 8 a 10% do faturamento.</p></div>
+    <div class="card rv"><h3>OCPI <small>rede ↔ rede</small></h3><p>A ponte entre plataformas. Faz o posto de uma rede aparecer no app de outra e acerta a conta entre elas (roaming).</p><p class="eg">Foi assim que outras redes entraram no app BYD Recharge.</p></div>
+    <div class="card rv"><h3>Split <small>o dinheiro</small></h3><p>O pagamento já chega dividido: dono, plataforma e anfitrião recebem cada um na sua conta, no mesmo Pix.</p><p class="eg">Ninguém segura dinheiro de ninguém. A plataforma não vira banco.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="recarga"><div class="wrap">
+  <span class="eyebrow">Passo a passo</span>
+  <h2>Uma recarga, do QR code à nota fiscal</h2>
+  <p class="lead">Clique nos passos. Em cada um: quem fala com quem e a mensagem que vai pelo fio.</p>
+  <div class="stepper">
+    <div class="stl" id="stl" role="tablist"></div>
+    <div class="stv" id="stv" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="dinheiro"><div class="wrap">
+  <span class="eyebrow">Para onde vai o dinheiro</span>
+  <h2>Mexa nos números de uma recarga</h2>
+  <p class="lead">O motorista paga uma vez. A plataforma divide na hora.</p>
+  <div class="money">
+    <div class="card">
+      <div class="ctrl"><label>kWh na recarga <output id="okwh"></output></label><input type="range" id="kwh" min="5" max="60" step="1" value="20"></div>
+      <div class="ctrl"><label>Preço por kWh <output id="opre"></output></label><input type="range" id="pre" min="1.2" max="3.5" step=".05" value="2.3"></div>
+      <div class="ctrl"><label>Taxa da plataforma <output id="ofee"></output></label><input type="range" id="fee" min="0" max="12" step=".5" value="8"></div>
+      <div class="ctrl"><label>Anfitrião (dono do local) <output id="oanf"></output></label><input type="range" id="anf" min="0" max="25" step="1" value="10"></div>
+      <div class="ctrl"><label>Marca parceira fica com <output id="osh"></output> da taxa</label><input type="range" id="sh" min="0" max="80" step="5" value="60"></div>
+      <p class="note">Pix a 0,99% (Pagar.me, tabela pública 2026). Energia a R$ 0,90/kWh e imposto de 8% são referências: cada posto tem os seus.</p>
+    </div>
+    <div>
+      <div class="big" id="tot">R$ 0</div><p class="note">pagos pelo motorista</p>
+      <div class="stack" id="stack"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="roaming"><div class="wrap split">
+  <div class="rv">
+    <span class="eyebrow">Roaming</span>
+    <h2>Como um posto aparece no app da BYD</h2>
+    <p class="lead">Não existe API aberta da BYD. O app BYD Recharge é feito pela Tupi, e a WEG comprou 54% da Tupi em 2025.</p>
+    <p>O caminho que já funcionou para outras redes é o roaming OCPI: a plataforma vira um operador (CPO) que compartilha mapa, preço e status com o app da BYD, e as contas são acertadas entre as redes.</p>
+    <p class="note">Custos, prazos e regras desse acordo não são públicos. A relação comercial com a BYD é do parceiro que leva a proposta.</p>
+  </div>
+  <div class="grid rv">
+    <div class="card"><div class="big">450</div><p>postos da EZVolt entraram no BYD Recharge via OCPI (mai/2025)</p></div>
+    <div class="card"><div class="big">170</div><p>postos da YellotMob, pelo mesmo caminho (jul/2025)</p></div>
+    <div class="card"><h3>O que a plataforma precisa ter</h3><p>OCPI 2.2.1 como CPO: módulos de locais, tarifas, sessões, CDRs (comprovantes de recarga) e tokens. Teste de integração com a outra rede antes de ligar.</p></div>
+  </div>
+</div></section>
+
+<section class="band tight alt" id="hoje"><div class="wrap">
+  <h2>Protótipo × real</h2>
+  <p class="lead">O que já dá para ver, e o que precisa ser construído para funcionar de verdade.</p>
+  <div class="scroll" style="margin-top:24px"><table class="tbl">
+    <thead><tr><th>Peça</th><th>Hoje</th><th>Para virar real</th><th>Fase</th></tr></thead>
+    <tbody>
+      <tr><td><b>Painel do dono</b></td><td class="p">Protótipo clicável</td><td>Ligar nos dados reais de sessões e repasses</td><td>3</td></tr>
+      <tr><td><b>Sala de operação</b></td><td class="p">Protótipo clicável</td><td>Balanceamento e comandos reais via OCPP</td><td>1 e 3</td></tr>
+      <tr><td><b>App do motorista</b></td><td class="p">Protótipo clicável</td><td>App web (QR → pagar → carregar); nativo depois</td><td>1</td></tr>
+      <tr><td><b>Conexão com carregador</b></td><td class="n">Não existe</td><td>Servidor OCPP 1.6J/2.0.1 + testes com 2 marcas</td><td>1</td></tr>
+      <tr><td><b>Pagamento Pix/cartão com split</b></td><td class="n">Não existe</td><td>Integração com gateway (subcontas por dono)</td><td>2</td></tr>
+      <tr><td><b>Nota fiscal</b></td><td class="n">Não existe</td><td>NFS-e por API em cada venda e repasse</td><td>2</td></tr>
+      <tr><td><b>Roaming OCPI</b></td><td class="n">Não existe</td><td>Módulo CPO + acordo comercial com cada rede</td><td>4</td></tr>
+      <tr><td><b>Simulador de investimento</b></td><td class="y">No ar</td><td>—</td><td>—</td></tr>
+      <tr><td><b>Volt, consultor de IA</b></td><td class="y">No ar</td><td>Vira suporte 24/7 do motorista na fase 3</td><td>3</td></tr>
+    </tbody></table></div>
+</div></section>
+
+<section class="band" id="plano"><div class="wrap">
+  <span class="eyebrow">Plano de construção</span>
+  <h2>De protótipo a plataforma em 12 meses</h2>
+  <p class="lead">Seis fases. A partir da fase 2 o primeiro posto já cobra de verdade. Tudo abaixo é <b>estimativa</b> para decisão, não orçamento fechado.</p>
+  <div class="gantt" id="gantt"></div>
+  <div class="phases" id="phases"></div>
+
+  <div class="tot">
+    <div class="card"><span class="note">Até o 1º posto cobrando (fases 0 a 2)</span><b>R$ 165–300 mil</b><span class="note">~5 meses</span></div>
+    <div class="card"><span class="note">Plataforma completa (fases 0 a 5)</span><b>R$ 330–620 mil</b><span class="note">~12 meses</span></div>
+    <div class="card"><span class="note">Para manter rodando</span><b>R$ 10–26 mil/mês</b><span class="note">nuvem, notas, ferramentas, suporte</span></div>
+    <div class="card"><span class="note">Time</span><b>2,5 pessoas</b><span class="note">líder técnico, dev, design/QA parcial</span></div>
+  </div>
+  <p class="note" style="margin-top:14px">Base: time PJ (líder sênior R$ 20–28 mil/mês, dev pleno R$ 12–16 mil, design/QA parcial R$ 4–8 mil), servidor OCPP open source CitrineOS (Apache 2.0, OCPP 1.6 e 2.0.1, módulo OCPI), preços públicos de gateway e API de nota em nov/2026. Não inclui: app nativo (+R$ 80–150 mil), hardware dos postos, abertura de empresa e contador.</p>
+
+  <h3 style="margin-top:50px">Quando a plataforma se paga <span class="est">estimativa</span></h3>
+  <div class="be">
+    <div class="card">
+      <div class="ctrl"><label>Postos na plataforma <output id="obp"></output></label><input type="range" id="bp" min="5" max="320" step="5" value="100"></div>
+      <div class="ctrl"><label>Faturamento por posto/mês <output id="obf"></output></label><input type="range" id="bf" min="3000" max="25000" step="500" value="12000"></div>
+      <div class="ctrl"><label>Taxa da plataforma <output id="obt"></output></label><input type="range" id="bt" min="3" max="10" step=".5" value="8"></div>
+      <div id="beOut"></div>
+      <p class="note">Custo: R$ 15 mil/mês fixo + R$ 60 por posto. Sem a rampa de entrada (0% nos 6 primeiros meses), que atrasa o retorno em ~6 meses por posto novo.</p>
+    </div>
+    <div class="card"><svg id="beSvg" viewBox="0 0 600 260" preserveAspectRatio="none" aria-label="Lucro mensal da plataforma por número de postos"></svg><p class="note">Lucro mensal da plataforma (linha) por número de postos. Abaixo da linha zero, a operação ainda não se paga.</p></div>
+  </div>
+
+  <div class="grid g2" style="margin-top:40px">
+    <div class="card rv"><span class="badge b-plan">Plano B</span><h3 style="margin-top:12px">Começar alugando, construir em paralelo</h3><p>Há plataformas white-label no mercado a R$ 100–200 por ponto/mês. Dá para pôr os primeiros postos no ar em semanas com a marca do parceiro, e migrar para a plataforma própria na fase 3. Margem menor no começo, mas receita desde o mês 1.</p></div>
+    <div class="card rv"><span class="badge b-build">Riscos</span><h3 style="margin-top:12px">O que pode atrasar ou encarecer</h3><p>Firmware de carregador que foge do padrão; acordo de roaming sem prazo garantido; regra nova do Inmetro (2028); natureza fiscal da recarga (serviço ou energia) a confirmar com contador; chargeback no cartão.</p></div>
+  </div>
+</div></section>
+
+<section class="band tight alt" id="regras"><div class="wrap">
+  <h2>Regras e homologação</h2>
+  <p class="lead">“Homologação” tem vários sentidos. Só alguns são obrigatórios hoje.</p>
+  <div class="scroll" style="margin-top:22px"><table class="tbl">
+    <thead><tr><th>Quem</th><th>O que pede</th><th>Obrigatório?</th></tr></thead>
+    <tbody>
+      <tr><td><b>ANEEL</b> (REN 1.000, art. 550–554)</td><td>Recarga com preço livre; carregador público com protocolo aberto. Não existe licença para operar.</td><td class="y">Regra geral</td></tr>
+      <tr><td><b>Concessionária</b></td><td>Pedido de ligação ou aumento de carga, cadastro da estação, projeto com ART/TRT.</td><td class="y">Sim, todo posto</td></tr>
+      <tr><td><b>Anatel</b></td><td>Carregador com Wi-Fi, 4G ou Bluetooth precisa de certificado para ser vendido.</td><td class="y">Sim</td></tr>
+      <tr><td><b>Bombeiros</b> (ex.: CBMSC IN 23)</td><td>Regras para garagens de prédios: desligamento de emergência, detecção.</td><td class="y">Sim, em edificações</td></tr>
+      <tr><td><b>Inmetro</b></td><td>Hoje não há certificação obrigatória. A Consulta Pública 19/2026 propõe modelo aprovado para AC a partir de 01/01/2028, incluindo cálculo da cobrança e segurança do software.</td><td class="p">Ainda não</td></tr>
+      <tr><td><b>Open Charge Alliance</b></td><td>Certificado de que a plataforma fala OCPP certo. Até €6.500.</td><td class="p">Opcional (fase 5)</td></tr>
+    </tbody></table></div>
+  <p class="note" style="margin-top:16px">Fontes: ANEEL REN 1.000/2021; Celesc I-321.0043; Anatel Res. 715/2019; CBMSC IN 23; Inmetro CP 19/2026 (SAVE-CA); Open Charge Alliance; CitrineOS (LF Energy); notícias BYD Brasil e ABVE (2025); tabelas públicas Pagar.me, Asaas, Focus NFe, FiscalAPI (nov/2026).</p>
+</div></section>
+
+<footer class="ft"><div class="wrap"><div><a class="logo" href="../">LigaVolt</a><p style="margin-top:8px">Valores são estimativas para decisão.</p></div><div><p><a href="../operacao/">Operação</a> · <a href="../">Projeto A–Z</a></p></div></div></footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const brl=v=>"R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const brl0=v=>"R$ "+Math.round(v).toLocaleString("pt-BR");
+const mil=v=>Math.abs(v)>=1000?"R$ "+(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil":brl0(v);
+
+// ---- stepper ----
+const ST=[
+ ["Motorista chega","Motorista, App","Escaneia o QR code do carregador ou escolhe o posto no app. Vê preço por kWh e tempo estimado.","GET /postos/BC-014\n→ { status: \"Disponível\", preco_kwh: 2.30, potencia: \"60 kW\" }"],
+ ["Pagamento pré-autorizado","App, Gateway","O app reserva um valor no Pix ou no cartão. Só é cobrado o que for usado.","Pix cobrança R$ 60,00 (pré-autorização)\n→ aprovado"],
+ ["Plataforma manda ligar","Plataforma → Carregador (OCPP)","A plataforma envia o comando pelo fio OCPP. O carregador trava o cabo e começa.","OCPP RemoteStartTransaction\n{ connectorId: 1, idTag: \"APP-8F21\" }\n← StartTransaction { meterStart: 104230 }"],
+ ["Carregando","Carregador → Plataforma (OCPP)","A cada minuto o carregador manda quantos kWh já foram. O app mostra ao vivo.","OCPP MeterValues\n{ \"Energy.Active.Import.Register\": 112.6 kWh,\n  \"Power.Active.Import\": 58.2 kW, \"SoC\": 64% }"],
+ ["Fim da recarga","Carregador → Plataforma (OCPP)","Motorista para pelo app ou o carro enche. O carregador manda a leitura final.","OCPP StopTransaction\n{ meterStop: 124230, reason: \"EVDisconnected\" }\n= 20,0 kWh"],
+ ["Cobrança","Plataforma, Gateway","Plataforma calcula: 20 kWh × R$ 2,30 = R$ 46,00. Captura só esse valor.","captura R$ 46,00 · libera R$ 14,00"],
+ ["Divisão (split)","Gateway → contas","O mesmo pagamento cai dividido: dono do posto, plataforma e anfitrião. Cada um na sua conta.","split: dono 81% · plataforma 8% · anfitrião 10% · gateway ~1%"],
+ ["Nota fiscal","Plataforma → API fiscal","A nota sai sozinha por API, com o CNPJ do posto. O motorista recebe por e-mail.","POST /nfse { valor: 46.00, tomador: \"motorista\" }\n→ autorizada"],
+ ["Painel e repasse","Plataforma → Dono","A recarga entra no painel do dono, no relatório do mês e, se houver roaming, no acerto com a outra rede.","painel.sessoes += 1 · receita_mes += 46,00\nOCPI CDR → rede parceira (se roaming)"]
+];
+let si=0;
+$("stl").innerHTML=ST.map((s,i)=>`<button role="tab" data-i="${i}"><i>${i+1}</i>${s[0]}</button>`).join("");
+function show(i){si=i;const s=ST[i];
+  document.querySelectorAll("#stl button").forEach((b,k)=>{b.classList.toggle("on",k===i);b.classList.toggle("done",k<i);b.setAttribute("aria-selected",k===i)});
+  $("stv").innerHTML=`<div class="bar"><i style="width:${(i+1)/ST.length*100}%"></i></div><span class="note">Passo ${i+1} de ${ST.length}</span><h3 style="font-size:28px">${s[0]}</h3><div class="who">${s[1].split(/, | → /).map(w=>`<span class="chip on">${w}</span>`).join("")}</div><p class="lead" style="font-size:18px">${s[2]}</p><div class="msg">${s[3]}</div><div class="stnav"><button class="btn ghost" ${i?"":"disabled"} id="sp">←</button><button class="btn" id="sn">${i<ST.length-1?"Próximo passo →":"Recomeçar"}</button></div>`;
+  $("sp").onclick=()=>show(Math.max(0,si-1));$("sn").onclick=()=>show(si<ST.length-1?si+1:0);}
+document.querySelectorAll("#stl button").forEach(b=>b.onclick=()=>show(+b.dataset.i));show(0);
+
+// ---- money split ----
+const C={gw:"#9aabbf",par:"#e3262f",lv:"#2ad4ff",anf:"#ffc145",ene:"#5b6b82",imp:"#3c4a60",dono:"#7ef0a0"};
+function money(){
+  const k=+$("kwh").value,p=+$("pre").value,f=+$("fee").value/100,a=+$("anf").value/100,sh=+$("sh").value/100;
+  $("okwh").textContent=k+" kWh";$("opre").textContent=brl(p);$("ofee").textContent=(f*100).toLocaleString("pt-BR")+"%";$("oanf").textContent=Math.round(a*100)+"%";$("osh").textContent=Math.round(sh*100)+"%";
+  const t=k*p,gw=t*.0099,fee=t*f,par=fee*sh,lv=fee-par,anf=t*a,ene=k*.9,imp=t*.08,dono=t-gw-fee-anf-ene-imp;
+  $("tot").textContent=brl(t);
+  const parts=[["Gateway (Pix)",gw,C.gw],["Marca parceira",par,C.par],["LigaVolt (operação)",lv,C.lv],["Anfitrião",anf,C.anf],["Energia",ene,C.ene],["Imposto",imp,C.imp],["Dono do posto (lucro)",dono,C.dono]];
+  $("stack").innerHTML=parts.map(([n,v,c])=>`<div style="flex-basis:${Math.max(0,v)/t*100}%;background:${c}" title="${n}">${v/t>.09?Math.round(v/t*100)+"%":""}</div>`).join("");
+  $("legend").innerHTML=parts.map(([n,v,c])=>`<div><i style="background:${c}"></i><span>${n}</span><b style="color:${v<0?"#ff7b82":"inherit"}">${brl(v)}</b></div>`).join("")+`<div class="sub">Taxa da plataforma (${(f*100).toLocaleString("pt-BR")}%) = marca parceira + LigaVolt. Sem parceiro, 100% LigaVolt.</div>`;
+}
+["kwh","pre","fee","anf","sh"].forEach(id=>$(id).addEventListener("input",money));money();
+
+// ---- plan ----
+const PH=[
+ ["0","Fundação","#9aabbf",0,1,"R$ 15–30 mil","semanas 1–3",["Empresa com os CNAEs certos e contrato com parceiros","Bancada de testes: 1 carregador AC OCPP + simuladores gratuitos","Nuvem, domínio, repositório, segurança básica"],"bancada ligada e contrato assinado"],
+ ["1","Conexão OCPP + app web","#2ad4ff",0,3,"R$ 90–160 mil","meses 1–3",["Servidor OCPP 1.6J e 2.0.1 (base CitrineOS)","Cadastro de postos, liga/desliga remoto, medição, preço por kWh","App web do motorista: QR → carregar","Piloto com 3 a 5 postos de 2 marcas diferentes"],"5 postos reais ligados, 50 recargas sem erro"],
+ ["2","Pagamento, split e nota","#7ef0a0",2,5,"R$ 60–110 mil","meses 3–5",["Pix e cartão com pré-autorização","Split: dono, plataforma, anfitrião em subcontas","NFS-e automática por API","Conciliação diária e estorno"],"primeiro posto cobrando de verdade, nota emitida"],
+ ["3","Painel do dono e white-label","#ffc145",3,6,"R$ 50–90 mil","meses 4–6",["Painel do dono e da operação com dados reais","Marca do parceiro: logo, cores, domínio, app","Alertas de posto offline, relatórios, multiusuário","Suporte 24/7 (Volt + plantão humano)"],"parceiro operando 20+ postos sozinho no painel"],
+ ["4","Roaming OCPI","#e3262f",5,9,"R$ 60–120 mil","meses 6–9",["OCPI 2.2.1 como CPO: locais, tarifas, sessões, CDRs","Testes com a primeira rede parceira","Pedido de entrada no BYD Recharge (acordo comercial)"],"postos visíveis em pelo menos 1 app de outra rede"],
+ ["5","Certificação e escala","#b18cff",8,12,"R$ 55–110 mil","meses 9–12",["Certificação OCPP (Open Charge Alliance, até €6.500)","Teste de invasão e LGPD","Registros de medição prontos para a regra Inmetro 2028","Balanceamento de carga e reservas"],"certificado OCA e 100+ postos estáveis"]
+];
+const M=["m1","m2","m3","m4","m5","m6","m7","m8","m9","m10","m11","m12"];
+$("gantt").innerHTML=`<div class="gr"><div class="lbl"></div>${M.map(m=>`<div class="m">${m}</div>`).join("")}</div>`+PH.map(p=>`<div class="gr"><div class="lbl">Fase ${p[0]} · ${p[1]}<small>${p[5]}</small></div><div class="bar" style="background:${p[2]};grid-column:${p[3]+2} / ${p[4]+2}"></div></div>`).join("");
+$("phases").innerHTML=PH.map(p=>`<div class="ph rv"><div><h3><span class="n" style="background:${p[2]}">FASE ${p[0]}</span>${p[1]}</h3><ul>${p[7].map(x=>`<li>${x}</li>`).join("")}</ul><p class="done"><b>Pronto quando:</b> ${p[8]}</p></div><div class="cost"><span>Custo estimado</span><b>${p[5]}</b><span>${p[6]}</span></div></div>`).join("");
+
+// ---- break-even ----
+const NS="http://www.w3.org/2000/svg";
+function be(){
+  const n=+$("bp").value,f=+$("bf").value,t=+$("bt").value/100;
+  $("obp").textContent=n;$("obf").textContent=brl0(f);$("obt").textContent=(t*100).toLocaleString("pt-BR")+"%";
+  const lucro=x=>x*(f*t-60)-15000;
+  const per=f*t-60,beN=per>0?Math.ceil(15000/per):Infinity,L=lucro(n);
+  $("beOut").innerHTML=`<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px;margin:4px 0 12px"><div><span class="note">Lucro/mês da plataforma</span><div style="font-size:30px;font-weight:900;font-stretch:120%;color:${L>=0?"var(--lime)":"#ff7b82"}">${mil(L)}</div></div><div><span class="note">Empata com</span><div style="font-size:30px;font-weight:900;font-stretch:120%;color:var(--cy)">${isFinite(beN)?beN+" postos":"—"}</div></div><div><span class="note">Parceiro (60%)</span><div style="font-size:22px;font-weight:900">${mil(Math.max(0,L)*.6)}</div></div><div><span class="note">LigaVolt (40%)</span><div style="font-size:22px;font-weight:900">${mil(Math.max(0,L)*.4)}</div></div></div><p class="note">Fase 0–2 (R$ 165–300 mil) volta em ~${L>0?Math.ceil(232000/L):"—"} meses com ${n} postos.</p>`;
+  const s=$("beSvg");s.innerHTML="";const W=600,H=260,mx=320,vals=[];for(let x=0;x<=mx;x+=5)vals.push(lucro(x));
+  const hi=Math.max(...vals,1),lo=Math.min(...vals,0),y=v=>H-14-(v-lo)/(hi-lo)*(H-28),xx=x=>x/mx*W;
+  const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);s.appendChild(e);return e};
+  mk("line",{x1:0,x2:W,y1:y(0),y2:y(0),stroke:"#33465f","stroke-dasharray":"4 4"});
+  mk("path",{d:"M"+vals.map((v,i)=>xx(i*5)+","+y(v)).join("L")+`L${W},${y(lo)}L0,${y(lo)}Z`,fill:"rgba(42,212,255,.10)"});
+  mk("polyline",{points:vals.map((v,i)=>xx(i*5)+","+y(v)).join(" "),fill:"none",stroke:"#2ad4ff","stroke-width":3,"vector-effect":"non-scaling-stroke"});
+  mk("line",{x1:xx(n),x2:xx(n),y1:0,y2:H,stroke:"#7ef0a0","stroke-width":2,"vector-effect":"non-scaling-stroke"});
+  mk("circle",{cx:xx(n),cy:y(L),r:6,fill:"#7ef0a0"});
+}
+["bp","bf","bt"].forEach(id=>$(id).addEventListener("input",be));be();
+})();
+</script>
+<script src="/assets/lv.js?v=2" defer></script>
+</body></html>

@@ -1,0 +1,154 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Wallbox em condomínio, dentro da IN 23 · LigaVolt Condomínios</title>
+<meta name="description" content="Carregador de carro elétrico na garagem do prédio, dentro da IN 23 dos Bombeiros de SC: laudo, projeto com ART, infraestrutura, wallbox na vaga e cobrança individual por morador.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://ligavolt.com/condominios/">
+<meta property="og:title" content="LigaVolt Condomínios · wallbox no prédio, dentro da norma"><meta property="og:description" content="Laudo, projeto, wallbox na vaga e cobrança por morador."><meta property="og:image" content="https://ligavolt.com/og.png"><meta name="theme-color" content="#05080f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lv.css?v=2">
+<style>
+/* VOICE a calm engineer speaking to a síndico: rule, risk, solution, price
+   IDEA the building cut open: garage floors light up wallbox by wallbox
+   PICTURE animated tower cross-section; then the residents' monthly saving */
+.hero{padding-block:clamp(40px,6vw,90px)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr}}
+.tower{width:100%;max-width:440px;justify-self:center}
+.tower .w{fill:#132036}.tower .w.lit{fill:#ffc145;opacity:.85}
+.tower .wb{fill:#1d2b42;transition:fill .5s}.tower .wb.on{fill:#2ad4ff;filter:drop-shadow(0 0 6px #2ad4ff)}
+.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:28px}
+@media(max-width:860px){.rule{grid-template-columns:1fr}}
+.rule .card b{display:block;font-size:clamp(34px,3.6vw,50px);font-weight:900;font-stretch:120%;line-height:1;color:var(--cy);margin-bottom:8px}
+.off{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+@media(max-width:1000px){.off{grid-template-columns:1fr 1fr}}@media(max-width:560px){.off{grid-template-columns:1fr}}
+.off .card{display:grid;gap:8px;align-content:start}
+.off .n{font-size:13px;font-weight:900;color:var(--cy);letter-spacing:.06em}
+.off .pr{font-size:26px;font-weight:900;font-stretch:115%;margin-top:6px}
+.off .pr small{font-size:13px;color:var(--mute);font-weight:600}
+.off .who{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.calc{display:grid;grid-template-columns:360px 1fr;gap:28px;margin-top:26px}
+@media(max-width:900px){.calc{grid-template-columns:1fr}}
+.bars{display:grid;gap:14px}
+.bars .r{display:grid;grid-template-columns:120px 1fr 110px;gap:12px;align-items:center}
+.bars .t{height:34px;border-radius:10px;background:#132036;overflow:hidden}.bars .t i{display:block;height:100%;border-radius:10px;transition:width .4s}
+.bars b{text-align:right;font-variant-numeric:tabular-nums}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;counter-reset:s}
+@media(max-width:1000px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.steps>div{counter-increment:s;border-top:3px solid var(--cy);padding-top:16px}
+.steps>div::before{content:"0" counter(s);font-weight:900;font-stretch:120%;font-size:40px;color:#1d3352;display:block;line-height:1;margin-bottom:8px}
+.steps p{color:var(--mute);font-size:15px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(28px,5vw,70px);align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+</style></head><body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt <small>Condomínios</small></a>
+  <div class="links"><a href="/">Início</a><a href="#regra">A regra</a><a href="#pacote">Pacote</a><a href="#economia">Economia</a><a href="#contato">Contato</a></div>
+  <div id="voltSlot"></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="tag"><i></i>Condomínios · Santa Catarina</span>
+    <h1>Carro elétrico na garagem do prédio. <span class="hl">Dentro da norma.</span></h1>
+    <p class="lead" style="margin-top:20px">Laudo, projeto com ART, infraestrutura, wallbox na vaga e cobrança individual. O síndico aprova uma vez, e a gente cuida do resto.</p>
+    <div class="ctas"><a class="btn" href="#contato">Pedir laudo do meu prédio</a><a class="btn ghost" href="#" data-volt="Condomínio">⚡ Tirar dúvida com o Volt</a></div>
+    <div class="trust"><span>IN 23 dos Bombeiros</span><span>NBR 17019 e 5410</span><span>Cada morador paga o que usa</span></div>
+  </div>
+  <svg class="tower" id="tower" viewBox="0 0 400 460" aria-label="Prédio em corte com as vagas da garagem ganhando carregadores (animação)"></svg>
+</div></header>
+
+<section class="band tight alt" id="regra"><div class="wrap">
+  <h2>A regra mudou em junho</h2>
+  <p class="lead">Desde 25/06/2026, a IN 23 do Corpo de Bombeiros de SC proíbe carregar carro elétrico em tomada comum na garagem coberta.</p>
+  <div class="rule">
+    <div class="card"><b>só wallbox</b><p>Na garagem coberta, só carregador próprio, em circuito exclusivo e com proteções.</p></div>
+    <div class="card"><b>50% + 1</b><p>A obra útil é aprovada por maioria simples na assembleia. Levamos tudo pronto para votar.</p></div>
+    <div class="card"><b>R$ 0</b><p>de rateio de energia: a medição é por vaga e cada morador paga a sua recarga.</p></div>
+  </div>
+  <p class="note" style="margin-top:14px">Fontes: CBMSC IN 23; cartilha CREA-SC/Celesc; Celesc I-321.0043. Confirme sempre com o projeto do seu prédio.</p>
+</div></section>
+
+<section class="band" id="pacote"><div class="wrap">
+  <span class="eyebrow">O pacote</span>
+  <h2>Quatro peças. Um contrato.</h2>
+  <p class="lead">O condomínio pode contratar só o laudo e decidir depois.</p>
+  <div class="off">
+    <div class="card"><span class="n">01</span><h3>Laudo + projeto</h3><p>Carga disponível no prédio, projeto pela IN 23 e ART do engenheiro. Vira a apresentação da assembleia.</p><div class="pr">R$ 3–6 mil<small> · referência</small></div><span class="who">Quem paga: condomínio</span></div>
+    <div class="card"><span class="n">02</span><h3>Infra pronta para elétricos</h3><p>Quadro, eletrocalha, botão de emergência, sinalização. A garagem fica preparada para todas as vagas.</p><div class="pr">R$ 20–55 mil<small> · por prédio</small></div><span class="who">Quem paga: condomínio (rateio)</span></div>
+    <div class="card"><span class="n">03</span><h3>Wallbox na vaga</h3><p>Carregador de 7,4 kW com medição, ligado na infraestrutura pronta. Instalado em poucos dias.</p><div class="pr">R$ 5–8 mil<small> · por vaga</small></div><span class="who">Quem paga: morador</span></div>
+    <div class="card"><span class="n">04</span><h3>Gestão e cobrança</h3><p>Quem carregou, quanto, e a cobrança vai direto no boleto do condomínio. Relatório mensal ao síndico.</p><div class="pr">R$ 39–59<small> · por vaga/mês</small></div><span class="who">Quem paga: morador</span></div>
+  </div>
+  <p class="note" style="margin-top:14px">Valores de referência de mercado (nov/2026). O orçamento do seu prédio sai depois da visita técnica.</p>
+</div></section>
+
+<section class="band alt" id="economia"><div class="wrap">
+  <span class="eyebrow">Para o morador</span>
+  <h2>Quanto economiza carregando em casa</h2>
+  <div class="calc">
+    <div class="card">
+      <div class="ctrl"><label>Km rodados por mês <output id="okm"></output></label><input type="range" id="km" min="300" max="4000" step="100" value="1200"></div>
+      <p class="note">Elétrico médio a 0,15 kWh/km com energia a R$ 0,97/kWh, mais R$ 49 de gestão. Gasolina a R$ 6,30 num carro de 11 km/l. Referências; cada carro e cada conta são diferentes.</p>
+    </div>
+    <div>
+      <div class="big" id="eco">R$ 0</div><p class="note">de economia por mês</p>
+      <div class="bars" style="margin-top:20px">
+        <div class="r"><span>Gasolina</span><div class="t"><i id="bg" style="background:#e3262f"></i></div><b id="vg"></b></div>
+        <div class="r"><span>Wallbox no prédio</span><div class="t"><i id="be" style="background:#2ad4ff"></i></div><b id="ve"></b></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Do primeiro contato à primeira recarga</h2>
+  <div class="steps" style="margin-top:28px">
+    <div><h3>Visita</h3><p>Olhamos quadro, garagem e conta de energia do prédio.</p></div>
+    <div><h3>Laudo</h3><p>Quanto o prédio aguenta e quanto custa por vaga.</p></div>
+    <div><h3>Assembleia</h3><p>Levamos a apresentação, a enquete e as respostas.</p></div>
+    <div><h3>Obra</h3><p>Pedido na concessionária, infraestrutura e regularização.</p></div>
+    <div><h3>Vagas</h3><p>Cada morador pede a sua wallbox quando quiser.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap split">
+  <h2>Perguntas de síndico</h2>
+  <div>
+    <details open><summary>Precisa aumentar a carga do prédio?</summary><p>Nem sempre. Com balanceamento de carga, as wallboxes dividem a potência disponível. Quando precisa, a concessionária permite uma ligação adicional só para recarga.</p></details>
+    <details><summary>E se só um morador tiver elétrico?</summary><p>O condomínio pode aprovar só a infraestrutura e cada morador instala a sua wallbox quando comprar o carro. Ninguém paga pelo carro do vizinho.</p></details>
+    <details><summary>Quem responde se der problema?</summary><p>O projeto tem ART de engenheiro, a instalação segue NBR 17019 e 5410 e a regra dos Bombeiros. Fazemos a manutenção e o acompanhamento mensal.</p></details>
+    <details><summary>Atendem administradoras com vários prédios?</summary><p>Sim. Um relatório por prédio, uma pessoa de contato e prioridade na agenda.</p></details>
+  </div>
+</div></section>
+
+<section class="band" id="contato"><div class="wrap split">
+  <div><span class="eyebrow">Contato</span><h2>Peça o laudo do seu prédio</h2><p class="lead">Deixe o nome do prédio e a cidade. O Felipe responde em até 1 dia útil.</p><div class="ct" data-contact style="display:grid;gap:10px;margin-top:20px"></div></div>
+  <form class="lf" data-tipo="Condomínio" novalidate>
+    <label>Nome<input name="nome" autocomplete="name"></label>
+    <label>WhatsApp<input name="tel" type="tel" autocomplete="tel" placeholder="(47) 9 9999-9999"></label>
+    <label class="full">Eu sou<select name="perfil"><option>Síndico</option><option>Administradora</option><option>Morador</option><option>Construtora</option></select></label>
+    <label class="full">Prédio, cidade e nº de vagas<textarea name="msg" placeholder="Ex.: Edifício Mar Azul, Itajaí, 80 vagas"></textarea></label>
+    <input name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <button class="btn red" style="justify-self:start">Quero o laudo</button>
+    <div class="ok" hidden></div>
+  </form>
+</div></section>
+
+<footer class="ft"><div class="wrap"><div><a class="logo" href="/">LigaVolt</a><p style="margin-top:8px">Valores são referências para discussão.</p></div><div><p><a href="/">Início</a> · <a href="/#servicos">Serviços</a></p></div></div></footer>
+<script>
+(()=>{const $=id=>document.getElementById(id);const NS="http://www.w3.org/2000/svg",s=$("tower");
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);s.appendChild(e);return e};
+el("rect",{x:0,y:440,width:400,height:20,fill:"#0b1426"});
+el("rect",{x:90,y:20,width:220,height:300,fill:"#0e1726",stroke:"#2b4466"});
+for(let f=0;f<9;f++)for(let c=0;c<5;c++)el("rect",{x:104+c*42,y:34+f*31,width:28,height:18,rx:2,class:"w"+(Math.random()<.35?" lit":"")});
+el("rect",{x:40,y:320,width:320,height:120,fill:"#0a1120",stroke:"#2b4466"});
+el("line",{x1:40,y1:380,x2:360,y2:380,stroke:"#2b4466"});
+const wbs=[];for(let r=0;r<2;r++)for(let c=0;c<8;c++){el("rect",{x:52+c*38,y:336+r*60,width:30,height:30,rx:4,fill:"none",stroke:"#1d2b42","stroke-dasharray":"3 3"});wbs.push(el("rect",{x:60+c*38,y:338+r*60,width:8,height:12,rx:2,class:"wb"}))}
+el("text",{x:200,y:455,"text-anchor":"middle",fill:"#9aabbf","font-size":12,"font-family":"Archivo","font-weight":700}).textContent="garagem";
+let i=0;const lite=()=>{wbs.forEach((w,k)=>w.classList.toggle("on",k<i));i=i>=wbs.length?0:i+1};
+if(matchMedia("(prefers-reduced-motion: reduce)").matches){i=10;lite()}else setInterval(lite,600);
+const brl=v=>"R$ "+Math.round(v).toLocaleString("pt-BR");
+function calc(){const km=+$("km").value;$("okm").textContent=km.toLocaleString("pt-BR")+" km";
+ const g=km/11*6.3,e=km*.15*.97+49;$("eco").textContent=brl(g-e);$("vg").textContent=brl(g);$("ve").textContent=brl(e);$("bg").style.width="100%";$("be").style.width=(e/g*100)+"%"}
+$("km").addEventListener("input",calc);calc();})();
+</script>
+<script src="/assets/lv.js?v=2" defer></script>
+</body></html>

@@ -1,0 +1,200 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<title>LigaVolt Rede</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: console de dono de eletroposto (rede + app de motoristas)
+   IDEA o painel de um "marketplace de recarga": seus pontos aparecem num app com milhares de motoristas
+   PICTURE gráfico de receita de 30 dias grande + sessões ao vivo ao lado
+   COLOUR branco, tinta midnight #05080f, ciano LigaVolt #0aa5d6 lidera, vermelho #e3262f só em alerta
+   TYPE Archivo 800 + Inter
+   LAYOUT barra de abas no topo; painel = números grandes em linha, gráfico 2/3 + ao vivo 1/3; celular empilha */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#05080f);--bg2:light-dark(#f3f7fa,#0b1220);--line:light-dark(#dfe7ee,#1c2a42);--ink:light-dark(#05080f,#eaf2ff);--mute:light-dark(#566577,#8da2c0);--cy:light-dark(#0a8fc0,#2ad4ff);--cyS:light-dark(#d9f3fc,#0c2c3d);--red:#e3262f;--ok:light-dark(#0f9b52,#5fe39a);--amb:light-dark(#b9770a,#ffc24a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3,.big{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.top{display:flex;align-items:center;gap:12px;padding-block:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font:800 20px Archivo,sans-serif}
+.logo i{width:28px;height:28px;border-radius:8px;background:var(--cy);display:grid;place-items:center;color:#fff;font-style:normal}
+.tag{font-size:13px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.who{margin-left:auto;font-size:13px;color:var(--mute)}
+nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{padding:10px 12px;color:var(--mute);text-decoration:none;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--cy)}
+main{padding-block:24px 60px;max-width:1280px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{font-size:clamp(28px,4vw,40px)}
+.head p{margin:4px 0 0;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--bg2);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font:800 clamp(26px,3.4vw,36px) Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi em{font-style:normal;font-size:13px;color:var(--ok);font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.card h3{font-size:18px;margin-bottom:10px}
+.bars{display:flex;align-items:flex-end;gap:3px;height:230px;padding-top:24px;position:relative}
+.bars div{flex:1;background:var(--cy);border-radius:3px 3px 0 0;position:relative;opacity:.85}
+.bars div:hover{opacity:1}
+.bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-size:12px;padding:3px 6px;border-radius:6px;white-space:nowrap;margin-bottom:4px}
+.axis{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:6px}
+.live{display:grid;gap:10px}
+.ses{background:var(--bg2);border-radius:10px;padding:10px 12px}
+.ses .r{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.ses .r b{font-size:15px}
+.meter{height:6px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);transition:width .8s}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.on-l{background:var(--ok)}.chg{background:var(--cy)}.off{background:var(--red)}.wait{background:var(--amb)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{font:600 14px Inter,sans-serif;border:0;border-radius:10px;padding:10px 14px;background:var(--cy);color:#fff;cursor:pointer;min-height:40px}
+.btn.g{background:var(--bg2);color:var(--ink);border:1px solid var(--line)}
+.btn:active{transform:translateY(1px)}
+input,select,textarea{font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;width:100%}
+label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:12px;align-items:end}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters select,.filters input{width:auto}
+.pill{font-size:12px;font-weight:600;border-radius:99px;padding:2px 8px;background:var(--cyS);color:var(--cy);white-space:nowrap}
+.pill.r{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
+.pill.a{background:color-mix(in srgb,var(--amb) 18%,transparent);color:var(--amb)}
+.pill.o{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.phone{width:260px;max-width:100%;margin:0 auto;border-radius:34px;background:linear-gradient(160deg,#0f2a44,#05080f);padding:56px 14px 120px;position:relative;border:8px solid #111}
+.phone::before{content:"";position:absolute;top:12px;left:50%;width:80px;height:22px;transform:translateX(-50%);background:#111;border-radius:20px}
+.phone .clock{color:#fff;text-align:center;font:800 46px Archivo,sans-serif;margin-bottom:20px}
+.notif{background:rgba(255,255,255,.85);color:#05080f;border-radius:16px;padding:10px 12px;font-size:13px}
+.notif b{display:block}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;z-index:9}
+.note{font-size:13px;color:var(--mute);margin-top:14px}
+.sum{display:grid;gap:6px;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:10px}
+.sum .t{border-top:1px solid var(--line);padding-top:8px;font-weight:700;font-size:18px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}.who{display:none}}
+</style>
+</head><body style="margin:0">
+<div class="proto-strip" style="position:sticky;top:0;z-index:999;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:8px 16px;background:#ffc145;color:#1a1200;font:700 13px/1.3 Archivo,system-ui,sans-serif"><a href="../" style="color:#1a1200">← LigaVolt</a><span>PROTÓTIPO · Painel do dono · dados simulados, nenhum carregador conectado</span></div>
+
+
+<header class="pad">
+  <div class="top"><div class="logo"><i>⚡</i>LigaVolt Rede</div><span class="tag">Rede + app · protótipo</span><span class="who">Conta: Posto Exemplo Ltda · dados simulados</span></div>
+  <nav id="nav"></nav>
+</header>
+<main class="pad" id="app"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const R=v=>'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const R0=v=>'R$ '+Math.round(v).toLocaleString('pt-BR');
+const N=(v,d=0)=>v.toLocaleString('pt-BR',{maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FEE=0.10;
+const segs=['Casa/Condomínio','Empresa','Supermercado','Hotel','Estacionamento','Frota'];
+let pts=[
+ {id:'LV-0101',nome:'Supermercado Bom Preço',seg:'Supermercado',marca:'Autel',modelo:'MaxiCharger DC 60',kw:60,tipo:'DC',preco:2.39,ocio:1.0,st:'chg'},
+ {id:'LV-0102',nome:'Supermercado Bom Preço',seg:'Supermercado',marca:'XCharge',modelo:'C6 AC 22',kw:22,tipo:'AC',preco:1.69,ocio:0.5,st:'on'},
+ {id:'LV-0201',nome:'Hotel Mirante',seg:'Hotel',marca:'Wallbox',modelo:'Commander 2 22',kw:22,tipo:'AC',preco:1.89,ocio:0.5,st:'chg'},
+ {id:'LV-0301',nome:'Estacionamento Centro',seg:'Estacionamento',marca:'Sinexcel',modelo:'DC 120',kw:120,tipo:'DC',preco:2.59,ocio:1.5,st:'chg'},
+ {id:'LV-0302',nome:'Estacionamento Centro',seg:'Estacionamento',marca:'Infypower',modelo:'DC 60',kw:60,tipo:'DC',preco:2.39,ocio:1.0,st:'off'},
+ {id:'LV-0401',nome:'Condomínio Jardim Sul',seg:'Casa/Condomínio',marca:'WEG',modelo:'WEMOB AC 7',kw:7,tipo:'AC',preco:1.29,ocio:0,st:'on'}];
+const nomes=['Ana P.','Bruno S.','Carla M.','Diego R.','Eduarda L.','Fábio T.','Gabriela N.','Heitor A.','Isabela C.','João V.','Karen F.','Lucas B.','Marina D.','Nicolas G.','Olívia K.','Pedro H.'];
+const carros=['BYD Dolphin','BYD Dolphin Mini','BYD Seal','BYD Song Plus','BYD Yuan Plus','BYD King','GWM Ora 03','Volvo EX30','Renault Kwid E-Tech','BYD Dolphin Mini'];
+const clientes=nomes.map((n,i)=>({n,car:carros[i%carros.length],tel:'(11) 9555-0'+(100+i)}));
+const pags=['Cartão no app','Pix','Cartão no app','Carteira LigaVolt'];
+let ses=[];const today=new Date(2026,11,2);
+for(let d=29;d>=0;d--){pts.forEach(p=>{const k=p.tipo=='DC'?(p.kw>=100?7:4):(p.seg=='Casa/Condomínio'?1:2);const n=Math.round(k*(0.5+rnd()));for(let j=0;j<n;j++){const c=clientes[Math.floor(rnd()*clientes.length)];const kwh=+(p.tipo=='DC'?18+rnd()*30:8+rnd()*20).toFixed(1);const dt=new Date(today);dt.setDate(dt.getDate()-d);dt.setHours(7+Math.floor(rnd()*15),Math.floor(rnd()*60));ses.push({dt,pt:p.id,c:c.n,car:c.car,kwh,val:kwh*p.preco,min:Math.round(kwh/(p.kw*0.8)*60+5),pag:pags[Math.floor(rnd()*4)]})}})}
+ses.sort((a,b)=>b.dt-a.dt);
+let live=[{pt:'LV-0101',c:'Marina D.',car:'BYD Seal',soc:38,kw:57},{pt:'LV-0201',c:'Heitor A.',car:'BYD Dolphin',soc:61,kw:21},{pt:'LV-0301',c:'Lucas B.',car:'BYD Song Plus',soc:22,kw:96}];
+let cupons=[{cod:'BEMVINDO10',pct:10,val:'31/12/2026',uso:42,lim:200},{cod:'HOTEL15',pct:15,val:'15/01/2027',uso:9,lim:50}];
+let nfs={};let n2=false;
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2200)};
+const P=id=>pts.find(p=>p.id==id);
+const stL={on:['on-l','Disponível'],chg:['chg','Carregando'],off:['off','Offline'],wait:['wait','Aguardando conexão']};
+const tabs=[['painel','Painel'],['recargas','Recargas'],['pontos','Pontos de recarga'],['tarifas','Tarifas'],['clientes','Clientes e carros'],['marketing','Marketing'],['financeiro','Financeiro'],['suporte','Suporte N2/N3']];
+const head=(t,s,right='')=>`<div class="head"><div><h1>${t}</h1><p>${s}</p></div>${right}</div>`;
+
+const V={
+painel(){
+ const m=ses.filter(s=>(today-s.dt)/864e5<30);const rec=m.reduce((a,s)=>a+s.val,0),kwh=m.reduce((a,s)=>a+s.kwh,0);
+ const days=[];for(let d=29;d>=0;d--){const dt=new Date(today);dt.setDate(dt.getDate()-d);const v=ses.filter(s=>s.dt.toDateString()==dt.toDateString()).reduce((a,s)=>a+s.val,0);days.push([dt,v])}
+ const mx=Math.max(...days.map(d=>d[1]));
+ const occ=Math.round(m.reduce((a,s)=>a+s.min,0)/(pts.length*30*24*60)*100);
+ return head('Sua rede hoje','Últimos 30 dias · '+pts.length+' pontos · visível para 20 mil motoristas no app')+
+ `<div class="kpis"><div class="kpi"><span>Receita bruta</span><b>${R0(rec)}</b><em>+18% vs mês anterior</em></div><div class="kpi"><span>Você recebe (−10%)</span><b>${R0(rec*(1-FEE))}</b><span>repasse dia 5</span></div><div class="kpi"><span>Energia vendida</span><b>${N(kwh)} kWh</b></div><div class="kpi"><span>Recargas</span><b>${m.length}</b><span>ocupação ${occ}%</span></div></div>
+ <div class="grid2"><div class="card"><h3>Receita por dia</h3><div class="bars">${days.map(([d,v])=>`<div style="height:${Math.max(2,v/mx*100)}%" data-t="${d.getDate()}/${d.getMonth()+1}: ${R0(v)}"></div>`).join('')}</div><div class="axis"><span>${days[0][0].getDate()}/${days[0][0].getMonth()+1}</span><span>hoje</span></div></div>
+ <div class="card"><h3><span class="dot chg"></span>Ao vivo agora</h3><div class="live" id="live"></div></div></div>
+ <div class="card" style="margin-top:16px"><h3>Status dos pontos</h3><div class="scroll"><table class="stack"><thead><tr><th>Ponto</th><th>Local</th><th>Carregador</th><th>Status</th></tr></thead><tbody>${pts.map(p=>`<tr><td data-l="Ponto"><b>${p.id}</b></td><td data-l="Local">${esc(p.nome)}</td><td data-l="Carregador">${esc(p.marca)} ${p.kw} kW ${p.tipo}</td><td data-l="Status"><span class="dot ${stL[p.st][0]}"></span>${stL[p.st][1]}</td></tr>`).join('')}</tbody></table></div></div>`},
+recargas(){
+ return head('Recargas','Cada sessão, com cliente, carro, energia e pagamento')+
+ `<div class="filters"><select id="fpt"><option value="">Todos os pontos</option>${pts.map(p=>`<option>${p.id}</option>`).join('')}</select><select id="fdias"><option value="1">Hoje</option><option value="7" selected>7 dias</option><option value="30">30 dias</option></select><input id="fq" placeholder="Buscar cliente ou carro"></div>
+ <div class="kpis" id="rsum"></div><div class="card scroll"><table class="stack"><thead><tr><th>Data</th><th>Ponto</th><th>Cliente</th><th>Carro</th><th class="n">kWh</th><th class="n">Tempo</th><th class="n">Valor</th><th>Pagamento</th></tr></thead><tbody id="rtb"></tbody></table></div>`},
+pontos(){
+ return head('Pontos de recarga','Cadastre um carregador e ele aparece no app em minutos')+
+ `<div class="card" style="margin-bottom:16px"><h3>Novo ponto</h3><form class="form" id="fnew"><label>Nome do local<input id="nn" required value="Padaria Pão Quente"></label><label>Segmento<select id="ns">${segs.map(s=>`<option>${s}</option>`).join('')}</select></label><label>Marca<select id="nm">${['Autel','XCharge','Wallbox','Sinexcel','Infypower','Kehua','Huawei','WEG','Outra (OCPP 1.6J)'].map(s=>`<option>${s}</option>`).join('')}</select></label><label>Potência (kW)<select id="nk"><option>7</option><option>22</option><option selected>40</option><option>60</option><option>80</option><option>120</option></select></label><button class="btn">Cadastrar ponto</button></form><p class="note" id="ocppmsg">Depois de cadastrar, configure no carregador o endereço OCPP que aparece aqui.</p></div>
+ <div class="card scroll"><table class="stack"><thead><tr><th>ID</th><th>Local</th><th>Segmento</th><th>Carregador</th><th>Endereço OCPP</th><th>Status</th></tr></thead><tbody>${pts.map(p=>`<tr><td data-l="ID"><b>${p.id}</b></td><td data-l="Local">${esc(p.nome)}</td><td data-l="Segmento">${esc(p.seg)}</td><td data-l="Carregador">${esc(p.marca)} · ${p.kw} kW ${p.tipo}</td><td data-l="OCPP" style="font-size:12px;overflow-wrap:anywhere">wss://ocpp.ligavolt.app/rede/${p.id}</td><td data-l="Status"><span class="dot ${stL[p.st][0]}"></span>${stL[p.st][1]}</td></tr>`).join('')}</tbody></table></div>`},
+tarifas(){
+ return head('Tarifas','Você define o preço. Muda na hora no app.')+
+ `<div class="card scroll"><table class="stack"><thead><tr><th>Ponto</th><th>Carregador</th><th>R$/kWh</th><th>Ociosidade R$/min</th><th class="n">kWh/mês</th><th class="n">Receita/mês</th></tr></thead><tbody>${pts.map((p,i)=>{const k=ses.filter(s=>s.pt==p.id).reduce((a,s)=>a+s.kwh,0);return `<tr><td data-l="Ponto"><b>${p.id}</b><br><span style="font-size:12px;color:var(--mute)">${esc(p.nome)}</span></td><td data-l="Carregador">${p.kw} kW ${p.tipo}</td><td data-l="R$/kWh"><input type="number" step="0.05" min="0" value="${p.preco}" data-i="${i}" data-f="preco" style="width:90px"></td><td data-l="Ociosidade"><input type="number" step="0.1" min="0" value="${p.ocio}" data-i="${i}" data-f="ocio" style="width:90px"></td><td class="n" data-l="kWh/mês">${N(k)}</td><td class="n" data-l="Receita/mês" id="tr${i}">${R0(k*p.preco)}</td></tr>`}).join('')}</tbody></table></div>
+ <div class="card" style="margin-top:16px"><h3>Regras extras</h3><div class="form"><label>Horário de pico (preço +)<select><option>Sem diferença</option><option selected>18h–21h · +15%</option><option>18h–21h · +25%</option></select></label><label>Ociosidade começa após<select><option>10 min</option><option selected>15 min</option><option>30 min</option></select></label><label>Acesso<select><option>Público</option><option>Só moradores/funcionários</option><option>Público + preço especial p/ grupo</option></select></label><button class="btn" id="tsave">Salvar tarifas</button></div></div>`},
+clientes(){
+ const agg={};ses.forEach(s=>{const a=agg[s.c]||(agg[s.c]={n:s.c,car:s.car,q:0,kwh:0,v:0,last:s.dt});a.q++;a.kwh+=s.kwh;a.v+=s.val;if(s.dt>a.last)a.last=s.dt});
+ const L=Object.values(agg).sort((a,b)=>b.v-a.v);const cars={};L.forEach(c=>cars[c.car]=(cars[c.car]||0)+1);const cm=Math.max(...Object.values(cars));
+ return head('Clientes e carros','Quem recarrega na sua rede, com qual carro, quanto gasta')+
+ `<div class="grid2"><div class="card scroll"><table class="stack"><thead><tr><th>Cliente</th><th>Carro</th><th class="n">Recargas</th><th class="n">kWh</th><th class="n">Gasto</th><th>Última</th></tr></thead><tbody>${L.map(c=>`<tr><td data-l="Cliente"><b>${esc(c.n)}</b></td><td data-l="Carro">${esc(c.car)}</td><td class="n" data-l="Recargas">${c.q}</td><td class="n" data-l="kWh">${N(c.kwh)}</td><td class="n" data-l="Gasto">${R0(c.v)}</td><td data-l="Última">${c.last.toLocaleDateString('pt-BR')}</td></tr>`).join('')}</tbody></table></div>
+ <div class="card"><h3>Carros na sua rede</h3>${Object.entries(cars).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(k)}</span><b>${v}</b></div><div class="meter"><i style="width:${v/cm*100}%;background:var(--cy)"></i></div></div>`).join('')}</div></div>`},
+marketing(){
+ return head('Marketing','Traga mais motoristas: cupons, push e e-mail')+
+ `<div class="grid2"><div style="display:grid;gap:16px"><div class="card"><h3>Novo cupom</h3><form class="form" id="fcup"><label>Código<input id="cc" value="FIMDEANO20" required></label><label>Desconto %<input id="cp" type="number" value="20" min="1" max="100"></label><label>Limite de usos<input id="cl" type="number" value="100"></label><button class="btn">Criar cupom</button></form>
+ <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Cupom</th><th class="n">Desc.</th><th class="n">Usos</th><th>Validade</th></tr></thead><tbody id="ctb"></tbody></table></div></div>
+ <div class="card"><h3>Campanha push / e-mail</h3><div class="form" style="grid-template-columns:minmax(0,1fr)"><label>Público<select id="pa"><option value="16">Todos que já recarregaram (16)</option><option value="5">Sem recarga há 15 dias (5)</option><option value="20000">Motoristas do app perto dos seus pontos (≈2.300)</option></select></label><label>Título<input id="pt" value="Recarga 20% off neste fim de semana"></label><label>Mensagem<textarea id="pm" rows="2">Use FIMDEANO20 no Supermercado Bom Preço. Válido sáb e dom.</textarea></label><div class="chips"><button class="btn" id="psend">Enviar push</button><button class="btn g" id="esend">Enviar e-mail</button></div></div></div></div>
+ <div class="card"><h3>Como o motorista vê</h3><div class="phone"><div class="clock">9:41</div><div class="notif"><b>⚡ LigaVolt · agora</b><b id="ptv"></b><span id="pmv"></span></div></div></div></div>`},
+financeiro(){
+ const months=[];for(let i=5;i>=0;i--){const d=new Date(2026,11-i,1);const b=i==0?ses.reduce((a,s)=>a+s.val,0):[5400,6100,7400,8800,9900][5-i];months.push({k:d.toLocaleDateString('pt-BR',{month:'short',year:'numeric'}),b})}
+ const t=months.reduce((a,m)=>a+m.b,0);
+ return head('Financeiro','Receita, taxa da plataforma, repasse e notas fiscais')+
+ `<div class="kpis"><div class="kpi"><span>Receita 6 meses</span><b>${R0(t)}</b></div><div class="kpi"><span>Taxa plataforma (10%)</span><b>${R0(t*FEE)}</b></div><div class="kpi"><span>Repassado a você</span><b>${R0(t*(1-FEE))}</b></div></div>
+ <div class="card scroll"><table class="stack"><thead><tr><th>Mês</th><th class="n">Receita bruta</th><th class="n">Taxa 10%</th><th class="n">Repasse</th><th>Nota fiscal</th></tr></thead><tbody>${months.map((m,i)=>`<tr><td data-l="Mês"><b>${m.k}</b></td><td class="n" data-l="Bruta">${R(m.b)}</td><td class="n" data-l="Taxa">−${R(m.b*FEE)}</td><td class="n" data-l="Repasse"><b>${R(m.b*(1-FEE))}</b></td><td data-l="NF">${i==5&&!nfs[i]?`<button class="btn g" data-nf="${i}">Emitir NF</button>`:`<span class="pill o">Emitida</span>`}</td></tr>`).join('')}</tbody></table></div>
+ <p class="note">Repasse mensal via Pix/TED na conta do dono. Taxa de cartão já incluída nos 10% neste modelo (a confirmar).</p>`},
+suporte(){
+ const al=[['r','LV-0302 offline há 47 min','Sem comunicação OCPP. Verificar internet do local.'],['a','LV-0102 firmware antigo','Atualização disponível para XCharge C6.'],['a','LV-0301 conector travado 2x hoje','Sugestão: reinício remoto fora do pico.'],['o','LV-0101 saudável','99,6% online nos últimos 30 dias.']];
+ return head('Suporte N2/N3','Alertas de saúde da rede e atendimento 24/7 aos seus clientes')+
+ `<div class="grid2"><div class="card"><h3>Alertas da rede</h3>${al.map(a=>`<div class="ses" style="margin-bottom:8px"><div class="r"><b>${a[1]}</b><span class="pill ${a[0]}">${a[0]=='r'?'Crítico':a[0]=='a'?'Atenção':'OK'}</span></div><div style="font-size:13px;color:var(--mute)">${a[2]}</div>${a[0]!='o'?'<button class="btn g" style="margin-top:8px" data-rst>Reiniciar remoto</button>':''}</div>`).join('')}</div>
+ <div class="card"><h3>Plano de suporte</h3><div class="sum"><div><span>N1: motorista liga no 0800</span><b>Incluso</b></div><div><span>N2: diagnóstico remoto</span><b>${n2?'Ativo':'Opcional'}</b></div><div><span>N3: técnico em campo</span><b>${n2?'Ativo':'Opcional'}</b></div></div><button class="btn" id="n2" style="margin-top:14px;width:100%">${n2?'Cancelar N2/N3':'Contratar N2/N3'}</button><p class="note">Preço do pacote N2/N3 a definir.</p></div></div>`}
+};
+
+function renderRec(){const fp=document.getElementById('fpt').value,fd=+document.getElementById('fdias').value,q=document.getElementById('fq').value.toLowerCase();
+ const L=ses.filter(s=>(!fp||s.pt==fp)&&(today-s.dt)/864e5<fd&&(!q||(s.c+s.car).toLowerCase().includes(q)));
+ document.getElementById('rsum').innerHTML=`<div class="kpi"><span>Recargas</span><b>${L.length}</b></div><div class="kpi"><span>Energia</span><b>${N(L.reduce((a,s)=>a+s.kwh,0))} kWh</b></div><div class="kpi"><span>Receita</span><b>${R0(L.reduce((a,s)=>a+s.val,0))}</b></div>`;
+ document.getElementById('rtb').innerHTML=L.slice(0,80).map(s=>`<tr><td data-l="Data">${s.dt.toLocaleDateString('pt-BR')} ${String(s.dt.getHours()).padStart(2,'0')}:${String(s.dt.getMinutes()).padStart(2,'0')}</td><td data-l="Ponto">${s.pt}</td><td data-l="Cliente">${esc(s.c)}</td><td data-l="Carro">${esc(s.car)}</td><td class="n" data-l="kWh">${N(s.kwh,1)}</td><td class="n" data-l="Tempo">${s.min} min</td><td class="n" data-l="Valor">${R(s.val)}</td><td data-l="Pagamento">${s.pag}</td></tr>`).join('')||'<tr><td colspan="8">Nenhuma recarga com esses filtros.</td></tr>'}
+function renderLive(){const el=document.getElementById('live');if(!el)return;el.innerHTML=live.map(l=>`<div class="ses"><div class="r"><b>${esc(l.car)}</b><span>${l.pt}</span></div><div class="r"><span>${esc(l.c)} · ${l.kw} kW</span><b>${Math.round(l.soc)}%</b></div><div class="meter"><i style="width:${l.soc}%"></i></div></div>`).join('')}
+function renderCup(){document.getElementById('ctb').innerHTML=cupons.map(c=>`<tr><td><b>${esc(c.cod)}</b></td><td class="n">${c.pct}%</td><td class="n">${c.uso}/${c.lim}</td><td>${c.val}</td></tr>`).join('')}
+function pushPrev(){document.getElementById('ptv').textContent=document.getElementById('pt').value;document.getElementById('pmv').textContent=document.getElementById('pm').value}
+
+function go(){const h=location.hash.slice(1);const t=V[h]?h:'painel';document.getElementById('nav').innerHTML=tabs.map(([k,l])=>`<a href="#${k}" class="${k==t?'on':''}">${l}</a>`).join('');document.getElementById('app').innerHTML=V[t]()+'<p class="note">Protótipo LigaVolt. Todos os nomes, valores e clientes são exemplos.</p>';bind(t);document.querySelector('nav a.on')?.scrollIntoView({inline:'center',block:'nearest'})}
+function bind(t){
+ if(t=='painel')renderLive();
+ if(t=='recargas'){['fpt','fdias','fq'].forEach(i=>document.getElementById(i).addEventListener('input',renderRec));renderRec()}
+ if(t=='pontos')document.getElementById('fnew').addEventListener('submit',e=>{e.preventDefault();const kw=+document.getElementById('nk').value;const id='LV-0'+(500+pts.length);const p={id,nome:document.getElementById('nn').value||'Novo local',seg:document.getElementById('ns').value,marca:document.getElementById('nm').value,kw,tipo:kw>22?'DC':'AC',preco:kw>22?2.39:1.69,ocio:0.5,st:'wait'};pts.push(p);go();toast('Ponto '+id+' cadastrado');setTimeout(()=>{p.st='on';if(location.hash=='#pontos')go();toast(id+' conectou via OCPP e já aparece no app')},3500)});
+ if(t=='tarifas'){document.querySelectorAll('input[data-i]').forEach(inp=>inp.addEventListener('input',()=>{const p=pts[+inp.dataset.i];p[inp.dataset.f]=+inp.value||0;const k=ses.filter(s=>s.pt==p.id).reduce((a,s)=>a+s.kwh,0);document.getElementById('tr'+inp.dataset.i).textContent=R0(k*p.preco)}));document.getElementById('tsave').onclick=()=>toast('Tarifas salvas. O app já mostra os novos preços.')}
+ if(t=='marketing'){renderCup();pushPrev();['pt','pm'].forEach(i=>document.getElementById(i).addEventListener('input',pushPrev));document.getElementById('fcup').addEventListener('submit',e=>{e.preventDefault();cupons.unshift({cod:document.getElementById('cc').value.toUpperCase(),pct:+document.getElementById('cp').value,val:'31/01/2027',uso:0,lim:+document.getElementById('cl').value});renderCup();toast('Cupom criado')});const send=k=>()=>toast(k+' agendado para '+document.getElementById('pa').selectedOptions[0].text);document.getElementById('psend').onclick=send('Push');document.getElementById('esend').onclick=send('E-mail')}
+ if(t=='financeiro')document.querySelectorAll('[data-nf]').forEach(b=>b.onclick=()=>{nfs[b.dataset.nf]=1;go();toast('NF de serviço emitida')});
+ if(t=='suporte'){document.querySelectorAll('[data-rst]').forEach(b=>b.onclick=()=>{b.textContent='Comando enviado ✓';b.disabled=true});document.getElementById('n2').onclick=()=>{n2=!n2;go()}}
+}
+setInterval(()=>{live.forEach(l=>{l.soc=Math.min(100,l.soc+0.6*l.kw/40);if(l.soc>=100){l.soc=12+rnd()*30;l.c=nomes[Math.floor(rnd()*nomes.length)];l.car=carros[Math.floor(rnd()*carros.length)]}});renderLive()},1500);
+addEventListener('hashchange',go);go();
+}
+</script>
+
+</body></html>

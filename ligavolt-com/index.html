@@ -1,0 +1,309 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LigaVolt · Eletropostos e wallbox, do projeto à operação</title>
+<meta name="description" content="LigaVolt cuida do seu eletroposto de ponta a ponta: condomínios, viabilidade e papelada, instalação e manutenção, prospecção de locais, wallbox em casa e operação. Simule e fale com o Volt, nosso consultor de IA.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="canonical" href="https://ligavolt.com/">
+<meta property="og:title" content="LigaVolt · Do laudo à primeira recarga"><meta property="og:description" content="Eletropostos e wallbox: viabilidade, papelada, instalação, manutenção e operação."><meta property="og:type" content="website"><meta property="og:url" content="https://ligavolt.com/"><meta property="og:image" content="https://ligavolt.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#05080f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lv.css?v=2">
+<style>
+/* VOICE hub of a young charging company: confident, honest, numbers first
+   IDEA one switchboard: every LigaVolt front, screen and plan reachable in one click
+   PICTURE a night map of Brazil-like grid where stations light up and energy pulses travel between them */
+.hero{min-height:min(92vh,880px);display:grid;align-items:center;overflow:hidden;padding-block:clamp(40px,6vw,90px)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr}}
+.hero h1 .hl{background:linear-gradient(90deg,#2ad4ff,#7ef0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.map{position:relative;aspect-ratio:1/1;max-height:600px;justify-self:center;width:100%}
+.map svg{width:100%;height:100%}
+.live{position:absolute;left:0;bottom:6%;background:rgba(11,20,38,.88);border:1px solid var(--line);border-radius:16px;padding:14px 16px;backdrop-filter:blur(8px);min-width:220px;box-shadow:0 20px 50px -20px #000}
+.live .k{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;justify-content:space-between;gap:12px}
+.live b{display:block;font-size:34px;font-weight:900;font-stretch:120%;color:var(--cy);line-height:1.05}
+.live small{color:var(--mute)}
+.node{fill:#0e2038;stroke:#2ad4ff;stroke-width:1.5}
+.node.on{fill:#2ad4ff}
+.ring{fill:none;stroke:#2ad4ff;stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.ring.go{animation:ring 1.8s ease-out}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(5)}}
+.edge{stroke:#1d2b42;stroke-width:1.2}
+.spark{fill:#7ef0ff;filter:drop-shadow(0 0 6px #2ad4ff)}
+/* audience */
+.aud{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.au{position:relative;display:grid;gap:10px;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px;text-decoration:none;transition:border-color .2s,transform .2s;overflow:hidden}
+.au:hover{border-color:var(--cy);transform:translateY(-3px)}
+.au .ic{width:46px;height:46px;border-radius:14px;background:rgba(42,212,255,.12);display:grid;place-items:center;font-size:24px}
+.au .n{font-size:clamp(34px,3.6vw,48px);font-weight:900;font-stretch:120%;color:var(--cy);line-height:1;letter-spacing:-.02em}
+.au .n small{font-size:15px;color:var(--mute);font-weight:600;font-stretch:100%;letter-spacing:0;margin-left:6px}
+.au h3{margin:0}.au p{color:var(--mute);margin:0}
+.au .go{font-weight:800;color:var(--cy);margin-top:6px}
+.au.red .n,.au.red .go{color:#ff6b72}.au.red .ic{background:rgba(227,38,47,.14)}
+/* systems */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.filters button{font:700 14px Archivo;border-radius:999px;padding:8px 16px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.filters button.on{background:var(--ink);color:var(--night);border-color:var(--ink)}
+.sys{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px}
+.sy{display:grid;grid-template-rows:auto 1fr;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;text-decoration:none;transition:transform .2s,border-color .2s}
+.sy:hover{transform:translateY(-3px);border-color:#2b4466}
+.sy .pv{height:150px;background:linear-gradient(160deg,#0b1a30,#08101e);position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.sy .pv svg{width:100%;height:100%}
+.sy .bd{padding:20px 22px 22px;display:grid;gap:8px;align-content:start}
+.sy .bd .top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.sy .bd p{color:var(--mute);margin:0;font-size:15px}
+.sy .bd .who{font-size:13px;color:var(--mute)}
+.sy[hidden]{display:none}
+/* real today */
+.real{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.real{grid-template-columns:1fr}}
+.real .card ul{margin:10px 0 0;padding-left:18px;color:var(--mute)}
+.real .card li{margin-bottom:6px}
+/* problems */
+.pb{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.pb>div{background:var(--night);padding:26px}
+.pb .x{color:#ff6b72;font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+.pb h3{margin:8px 0}.pb p{color:var(--mute);margin:0}
+.pb .fix{margin-top:12px;color:var(--ink)}.pb .fix::before{content:"LigaVolt → ";color:var(--cy);font-weight:800}
+/* videos */
+.reels{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,260px);gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
+.reel{scroll-snap-align:start;display:grid;gap:10px}
+.reel video{width:100%;aspect-ratio:9/16;border-radius:18px;background:#000;object-fit:cover;border:1px solid var(--line)}
+.reel b{font-size:15px}.reel span{font-size:13px;color:var(--mute)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:s}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:560px){.steps{grid-template-columns:1fr}}
+.steps>div{counter-increment:s;border-top:3px solid var(--cy);padding-top:18px}
+.steps>div::before{content:"0" counter(s);font-weight:900;font-stretch:120%;font-size:44px;color:#1d3352;display:block;line-height:1;margin-bottom:10px}
+.steps p{color:var(--mute)}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(28px,5vw,70px);align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.wl{background:radial-gradient(120% 120% at 100% 0%,rgba(42,212,255,.16),transparent 55%),var(--night2)}
+
+/* services */
+.svc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin-top:34px}
+.sv{position:relative;display:grid;gap:12px;align-content:start;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;transition:border-color .25s,transform .25s,box-shadow .25s}
+.sv:hover{transform:translateY(-3px);border-color:#2b4466}
+.sv.pick{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 20px 60px -30px rgba(42,212,255,.6)}
+.sv.dim{opacity:.38}
+.sv .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sv .num{font-size:15px;font-weight:900;color:var(--cy);letter-spacing:.06em}
+.sv .ic{width:54px;height:54px;border-radius:16px;background:rgba(42,212,255,.1);display:grid;place-items:center}
+.sv .ic svg{width:30px;height:30px}
+.sv h3{font-size:clamp(22px,2vw,27px)}
+.sv p{color:var(--mute);margin:0}
+.sv ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:7px}
+.sv li{padding-left:24px;position:relative;font-size:15.5px}
+.sv li::before{content:"";position:absolute;left:2px;top:8px;width:10px;height:10px;border-radius:3px;background:var(--cy);opacity:.8}
+.sv .for{font-size:13.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.sv .go{font-weight:800;color:var(--cy);text-decoration:none}
+.pick-tag{position:absolute;top:-12px;right:22px;background:var(--cy);color:#04121c;font-size:12px;font-weight:900;border-radius:999px;padding:4px 12px;opacity:0;transform:translateY(4px);transition:.25s}
+.sv.pick .pick-tag{opacity:1;transform:none}
+.who{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.who button{font:800 15px Archivo;border-radius:999px;padding:11px 18px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:.2s}
+.who button:hover{border-color:var(--cy)}
+.who button.on{background:var(--cy);color:#04121c;border-color:var(--cy)}
+.plan-out{margin-top:18px;min-height:28px;font-size:18px;color:var(--mute)}
+.plan-out b{color:var(--ink)}
+/* simulator band */
+.simb{background:radial-gradient(90% 120% at 0% 0%,rgba(42,212,255,.14),transparent 60%),var(--night2)}
+.scen{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:22px}
+
+.scen>div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.scen b{display:block;font-size:clamp(26px,2.6vw,36px);font-weight:900;font-stretch:120%;color:var(--cy);line-height:1}
+.scen span{font-size:14px;color:var(--mute)}
+.scen .k{font-size:13px;font-weight:800;color:var(--ink);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px}
+.founder{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px}
+.founder .av{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,#2ad4ff,#0b1630);display:grid;place-items:center;font-size:36px;font-weight:900;color:#04121c}
+.ct{display:grid;gap:10px;margin-top:22px}
+.ct div{display:flex;gap:12px;align-items:center;font-weight:700}
+.ct small{color:var(--amb);font-weight:700}
+.dealer{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;background:linear-gradient(120deg,#160a0c,#0a1120 60%);border:1px solid #3a1a1f;border-radius:26px;padding:clamp(24px,4vw,44px)}
+@media(max-width:800px){.dealer{grid-template-columns:1fr}}
+</style></head><body>
+
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt</a>
+  <div class="links"><a href="#servicos">Serviços</a><a href="#simulador">Simulador</a><a href="/condominios/">Condomínios</a><a href="#videos">Vídeos</a><a href="#contato">Contato</a></div>
+  <div id="voltSlot"></div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <span class="tag"><i></i>Eletropostos e wallbox · do projeto à operação</span>
+    <h1>Do laudo à primeira recarga. <span class="hl">E tudo o que vem depois.</span></h1>
+    <p class="lead" style="margin-top:20px">A LigaVolt cuida da parte difícil de um carregador de carro elétrico: conta, papelada, instalação, manutenção e operação. Para condomínios, empresas, casas e quem investe.</p>
+    <div class="ctas"><a class="btn" href="#servicos">Ver os 6 serviços</a><a class="btn ghost" href="#" data-volt="">⚡ Falar com o Volt (IA)</a></div>
+    <div class="trust"><span>Engenheiro responsável e ART</span><span>Qualquer marca com OCPP</span><span>Consultoria grátis em 2 minutos</span></div>
+  </div>
+  <div class="map" aria-label="Rede de eletropostos se acendendo num mapa à noite (animação ilustrativa)">
+    <svg id="net" viewBox="0 0 600 600"></svg>
+    <div class="live" aria-live="off"><div class="k"><span>Rede demo</span><span class="badge b-proto">ilustração</span></div><b id="lkwh">0 kWh</b><small id="lses">recargas hoje</small></div>
+  </div>
+</div></header>
+
+<section class="band tight alt"><div class="wrap">
+  <div class="stats rv">
+    <div><b>21</b><span>carros plug-in por ponto público no Brasil. A média mundial é cerca de 11</span></div>
+    <div><b>+77%</b><span>de pontos públicos no país em 12 meses, e ainda falta infraestrutura</span></div>
+    <div><b>jun/26</b><span>em SC, a IN 23 dos Bombeiros proibiu carregar elétrico em tomada comum na garagem</span></div>
+  </div>
+  <p class="note" style="margin-top:22px">Dados públicos de 2026 (ABVE, IEA, operadoras, CBMSC), arredondados.</p>
+</div></section>
+
+<section class="band" id="servicos"><div class="wrap">
+  <span class="eyebrow">Serviços</span>
+  <h2 class="rv">Seis serviços. Escolha um ou todos.</h2>
+  <p class="lead rv">Diga quem você é e a gente mostra o que faz sentido para você.</p>
+  <div class="who" role="group" aria-label="Quem é você">
+    <button data-p="0,1,5" data-s="Condomínio">Sou síndico</button>
+    <button data-p="1,3,2,5" data-s="Investidor">Quero investir</button>
+    <button data-p="1,2,5" data-s="Dono de local (anfitrião)">Tenho um local</button>
+    <button data-p="4,2" data-s="Dono ou comprador de carro elétrico">Tenho um elétrico</button>
+    <button data-p="4,1,2,5" data-s="Frota ou empresa">Tenho uma frota</button>
+    <button data-p="2,5" data-s="Já tenho eletroposto">Já tenho posto</button>
+  </div>
+  <div class="plan-out" id="planOut" aria-live="polite"></div>
+  <div class="svc" id="svc"><article class="sv rv" data-i="0"><span class="pick-tag">Recomendado</span><div class="hd"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linejoin="round"><path d="M6 29V5h14v24M20 12h6v17M3 29h26"/><path d="M10 10h2M14 10h2M10 15h2M14 15h2M10 20h2M14 20h2"/></svg></span><span class="num">01</span></div><h3>Condomínios</h3><p>Wallbox na garagem do prédio, dentro da norma. Cada morador paga só o que usa.</p><ul><li>Laudo e projeto pela IN 23 dos Bombeiros (SC)</li><li>Infraestrutura coletiva pronta para elétricos</li><li>Wallbox na vaga e cobrança individual</li></ul><span class="for">Para: Síndicos, administradoras, construtoras</span><a class="go" href="/condominios/" data-svc="Condomínios">Ver Condomínios →</a></article><article class="sv rv" data-i="1"><span class="pick-tag">Recomendado</span><div class="hd"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linejoin="round"><path d="M8 3h12l6 6v20H8z"/><path d="M20 3v6h6M12 16h10M12 21h10M12 26h6"/></svg></span><span class="num">02</span></div><h3>Viabilidade e papelada</h3><p>Antes de gastar, a conta certa. Depois, toda a burocracia resolvida por nós.</p><ul><li>Estudo de viabilidade com nota do ponto (0 a 100)</li><li>Projeto elétrico e pedido na concessionária</li><li>ART do engenheiro e cadastro da estação</li></ul><span class="for">Para: Quem quer abrir um eletroposto</span><a class="go" href="#contato" data-svc="Viabilidade e papelada">Pedir um estudo →</a></article><article class="sv rv" data-i="2"><span class="pick-tag">Recomendado</span><div class="hd"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linecap="round"><path d="M19 5a6 6 0 0 0-6 8L4 22l6 6 9-9a6 6 0 0 0 8-6l-4 4-4-1-1-4z"/></svg></span><span class="num">03</span></div><h3>Instalação e manutenção</h3><p>Equipe com engenheiro responsável. Instalamos e cuidamos para o posto não parar.</p><ul><li>Instalação de AC e DC de qualquer marca OCPP</li><li>Manutenção preventiva e corretiva</li><li>Atendimento rápido no litoral de SC; parceiros no resto do país</li></ul><span class="for">Para: Donos de posto, empresas, investidores</span><a class="go" href="#contato" data-svc="Instalação e manutenção">Pedir orçamento →</a></article><article class="sv rv" data-i="3"><span class="pick-tag">Recomendado</span><div class="hd"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2"><path d="M16 29s9-9 9-16a9 9 0 0 0-18 0c0 7 9 16 9 16z"/><circle cx="16" cy="13" r="3.5"/></svg></span><span class="num">04</span></div><h3>Prospecção de locais</h3><p>Encontramos o ponto certo e negociamos com o dono do espaço.</p><ul><li>Mapa de demanda e concorrência</li><li>Conversa e proposta para shoppings, hotéis, postos, restaurantes</li><li>Contrato de anfitrião com repasse por recarga</li></ul><span class="for">Para: Investidores e operadores</span><a class="go" href="#contato" data-svc="Prospecção de locais">Encontrar um local →</a></article><article class="sv rv" data-i="4"><span class="pick-tag">Recomendado</span><div class="hd"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2" stroke-linejoin="round"><path d="M4 15 16 5l12 10M7 13v15h18V13"/><path d="M17 15l-4 6h4l-2 5 5-7h-4z" fill="#2ad4ff" stroke="none"/></svg></span><span class="num">05</span></div><h3>Casa e pequenos negócios</h3><p>Carregador em casa, na pousada, no hotel ou na garagem da frota.</p><ul><li>Wallbox residencial com instalação no padrão</li><li>Hotéis, pousadas e Airbnb: recarga como diferencial</li><li>Frotas: carregadores e controle por carro</li></ul><span class="for">Para: Donos de elétrico, hotéis, empresas</span><a class="go" href="#contato" data-svc="Casa e pequenos negócios">Quero um carregador →</a></article><article class="sv rv" data-i="5"><span class="pick-tag">Recomendado</span><div class="hd"><span class="ic"><svg viewBox="0 0 32 32" fill="none" stroke="#2ad4ff" stroke-width="2"><rect x="4" y="6" width="24" height="16" rx="3"/><path d="M8 18l4-5 4 3 6-7M12 27h8M16 22v5"/></svg></span><span class="num">06</span></div><h3>Operação do posto</h3><p>Depois de ligar, alguém precisa cuidar. A gente cuida.</p><ul><li>Monitoramento e alerta de posto parado</li><li>Suporte ao motorista e relatórios</li><li>Cobrança, notas e repasse acompanhados</li></ul><span class="for">Para: Quem já tem posto ou vai abrir</span><a class="go" href="#contato" data-svc="Operação do posto">Falar sobre operação →</a></article></div>
+</div></section>
+
+<section class="band simb" id="simulador"><div class="wrap">
+  <div class="split">
+    <div class="rv">
+      <span class="eyebrow">Simulador</span>
+      <h2>Quanto rende um eletroposto?</h2>
+      <p class="lead">Quem decide o retorno é o uso. Mexa nas recargas por dia, no equipamento e nos custos e veja lucro por mês, kWh vendidos e tempo de retorno.</p>
+      <div class="ctas"><a class="btn" href="/byd/#calculadora">Abrir o simulador completo</a><a class="btn ghost" href="/byd/#localizacao">Dar nota ao meu ponto</a></div>
+    </div>
+    <div class="rv">
+      <div class="scen">
+        <div><div class="k">2 recargas/dia</div><b>empata</b><span>paga os custos</span></div>
+        <div><div class="k">5 por dia</div><b>~7 anos</b><span>para voltar</span></div>
+        <div><div class="k">8 por dia</div><b>~3,6 anos</b><span>para voltar</span></div>
+        <div><div class="k">10 por dia</div><b>~2,8 anos</b><span>para voltar</span></div>
+      </div>
+      <p class="note" style="margin-top:12px">Estimativas por carregador DC 60 kW de ~R$ 130 mil instalado. Não é promessa de rentabilidade.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band tight"><div class="wrap">
+  <h2 class="rv">Como trabalhamos</h2>
+  <div class="steps" style="margin-top:28px">
+    <div class="rv"><h3>Conversa</h3><p>20 minutos com o Felipe ou 2 com o Volt. Entendemos o local e o objetivo.</p></div>
+    <div class="rv"><h3>Estudo</h3><p>Nota do ponto, conta do retorno e o que a concessionária vai pedir.</p></div>
+    <div class="rv"><h3>Obra</h3><p>Projeto, ART, pedido de ligação, instalação e teste.</p></div>
+    <div class="rv"><h3>Operação</h3><p>Monitoramento, suporte, manutenção e relatório mensal.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <span class="eyebrow">Por que tão pouca gente acerta</span>
+  <h2 class="rv">O que trava um eletroposto</h2>
+  <div class="pb" style="margin-top:28px">
+    <div class="rv"><span class="x">Erro 1</span><h3>Local errado</h3><p>Carregador bonito onde ninguém para. Ele vira enfeite.</p><p class="fix">Nota do ponto antes de investir.</p></div>
+    <div class="rv"><span class="x">Erro 2</span><h3>Conta errada</h3><p>Esquecem energia, taxas, imposto, manutenção e o tempo até o posto encher.</p><p class="fix">Simulador com custo real por carregador.</p></div>
+    <div class="rv"><span class="x">Erro 3</span><h3>Equipamento fechado</h3><p>Carregador que só fala com um sistema. O dono fica preso.</p><p class="fix">Só OCPP, com certificado Anatel.</p></div>
+    <div class="rv"><span class="x">Erro 4</span><h3>Papelada travada</h3><p>Pedido na concessionária parado, sem ART, sem cadastro da estação.</p><p class="fix">Projeto e pedido feitos por nós.</p></div>
+    <div class="rv"><span class="x">Erro 5</span><h3>Instalação fora da norma</h3><p>Sem proteção certa, sem a regra dos Bombeiros, seguro em risco.</p><p class="fix">NBR 17019, 5410 e IN 23 no projeto.</p></div>
+    <div class="rv"><span class="x">Erro 6</span><h3>Ninguém cuida depois</h3><p>Posto parado por dias e motorista sem ajuda. A nota no app despenca.</p><p class="fix">Monitoramento e suporte todo dia.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="dealer rv">
+    <div><span class="tag" style="color:#ff6b72"><i style="background:#e3262f;box-shadow:0 0 0 4px rgba(227,38,47,.2)"></i>Para concessionárias</span><h2>Vendeu o carro, a recarga já está resolvida.</h2><p class="lead">Pacotes para quem compra elétrico: wallbox instalado em casa, créditos na rede e indicação de condomínios.</p></div>
+    <div><a class="btn red" href="/byd/">Ver a proposta para concessionárias BYD</a><p class="note" style="margin-top:12px">BYD é marca da BYD Company Ltd., citada como referência de mercado.</p></div>
+  </div>
+</div></section>
+
+<section class="band alt" id="videos"><div class="wrap">
+  <span class="eyebrow">Vídeos</span>
+  <h2 class="rv">30 segundos para entender</h2>
+  <p class="lead rv">Oito vídeos curtos, um para cada tipo de cliente. Toque para assistir com som.</p>
+  <div class="reels" id="reels" style="margin-top:26px"></div>
+  <p class="note">Valores ilustrativos. Estimativas, não promessa de rentabilidade.</p>
+</div></section>
+
+<section class="band" id="faq"><div class="wrap split">
+  <div class="rv"><h2>Perguntas rápidas</h2>
+    <div class="founder" style="margin-top:28px"><div class="av">F</div><div><b>Felipe, fundador da LigaVolt</b><p class="note" style="margin:6px 0 0">Você fala direto comigo, sem call center. Cada projeto passa pela minha mesa.</p></div></div>
+  </div>
+  <div>
+    <details open><summary>Quanto custa um carregador?</summary><p>Wallbox AC de 7 a 22 kW: a partir de cerca de R$ 7 mil por ponto, mais instalação. DC de 40 a 60 kW instalado: entre R$ 90 e 150 mil. Valores de referência; o orçamento sai depois da visita.</p></details>
+    <details><summary>Preciso de licença para vender recarga?</summary><p>Não. A Resolução ANEEL 1.000/2021 deixa a recarga com preço livre e exige protocolo aberto no carregador público. A obra segue as regras da concessionária e dos Bombeiros, e isso a gente resolve.</p></details>
+    <details><summary>No condomínio, quem paga a energia?</summary><p>Cada morador paga o que usa. A medição é por vaga e a cobrança sai individual, sem rateio no condomínio.</p></details>
+    <details><summary>Vocês atendem fora de Santa Catarina?</summary><p>Estudo de viabilidade, simulação e operação: Brasil todo. Instalação com equipe própria começa no litoral de SC; nas outras regiões, com parceiros locais.</p></details>
+    <details><summary>Já tenho um posto. Vocês assumem?</summary><p>Sim. Fazemos um diagnóstico do equipamento e da operação e propomos manutenção e acompanhamento mensal.</p></details>
+  </div>
+</div></section>
+
+<section class="band alt" id="contato"><div class="wrap split">
+  <div class="rv">
+    <span class="eyebrow">Contato</span>
+    <h2>Fale com a gente</h2>
+    <p class="lead">Converse agora com o Volt por voz ou texto, agende 20 minutos ou deixe seu contato. O Felipe responde em até 1 dia útil.</p>
+    <div class="ctas"><a class="btn" href="#" data-volt="">⚡ Falar com o Volt</a><a class="btn ghost" href="/agendar" target="_blank" rel="noopener">Agendar 20 minutos</a></div>
+    <div class="ct" data-contact></div>
+  </div>
+  <form class="lf rv" data-tipo="site" novalidate>
+    <label>Nome<input name="nome" autocomplete="name"></label>
+    <label>WhatsApp<input name="tel" type="tel" autocomplete="tel" placeholder="(47) 9 9999-9999"></label>
+    <label class="full">Serviço<select name="perfil" id="fServ"><option>Condomínios</option><option>Viabilidade e papelada</option><option>Instalação e manutenção</option><option>Prospecção de locais</option><option>Casa e pequenos negócios</option><option>Operação do posto</option><option>Ainda não sei</option></select></label>
+    <label class="full">Mensagem<textarea name="msg" placeholder="Cidade, endereço, número de vagas, o que você precisa..."></textarea></label>
+    <input name="site" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <button class="btn red" style="justify-self:start">Quero ser contatado</button>
+    <div class="ok" hidden></div>
+  </form>
+</div></section>
+
+<footer class="ft"><div class="wrap">
+  <div><a class="logo" href="/">LigaVolt</a><p style="margin-top:10px">Eletropostos e wallbox, do projeto à operação.<br>Números são estimativas para discussão.</p></div>
+  <div><p><a href="/condominios/">Condomínios</a> · <a href="/byd/">Concessionárias</a> · <a href="/byd/#calculadora">Simulador</a> · <a href="/parceiros/">Área de parceiros</a></p><p>© 2026 LigaVolt</p></div>
+</div></footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+// ---- hero network map ----
+const NS="http://www.w3.org/2000/svg",svg=$("net");
+const el=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e};
+// rough Brazil-like blob of points (deterministic)
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const shape=(x,y)=>{const dx=(x-300)/250,dy=(y-300)/260;const r=Math.hypot(dx*(y<300?1:1.25),dy);return r<1-(Math.sin(Math.atan2(dy,dx)*3)*.12)};
+const P=[];for(let i=0;i<900&&P.length<46;i++){const x=40+rnd()*520,y=40+rnd()*520;if(shape(x,y)&&P.every(p=>Math.hypot(p.x-x,p.y-y)>52))P.push({x,y})}
+// dot grid background
+const g0=el("g",{opacity:.5});for(let x=20;x<600;x+=20)for(let y=20;y<600;y+=20)if(shape(x,y))g0.appendChild(el("circle",{cx:x,cy:y,r:1.1,fill:"#1d3352"}));svg.appendChild(g0);
+const E=[];P.forEach((p,i)=>{P.map((q,j)=>({j,d:Math.hypot(p.x-q.x,p.y-q.y)})).filter(o=>o.j>i).sort((a,b)=>a.d-b.d).slice(0,2).forEach(o=>{if(o.d<120)E.push([i,o.j])})});
+const ge=el("g",{});E.forEach(([a,b])=>ge.appendChild(el("line",{x1:P[a].x,y1:P[a].y,x2:P[b].x,y2:P[b].y,class:"edge"})));svg.appendChild(ge);
+const gn=el("g",{});P.forEach(p=>{p.ring=el("circle",{cx:p.x,cy:p.y,r:5,class:"ring"});p.c=el("circle",{cx:p.x,cy:p.y,r:5,class:"node"});gn.appendChild(p.ring);gn.appendChild(p.c)});svg.appendChild(gn);
+const gs=el("g",{});svg.appendChild(gs);
+let kwh=0,ses=0;const fmt=n=>Math.round(n).toLocaleString("pt-BR");
+function fire(){
+  const p=P[Math.floor(Math.random()*P.length)];p.c.classList.add("on");p.ring.classList.remove("go");void p.ring.getBBox();p.ring.classList.add("go");
+  setTimeout(()=>p.c.classList.remove("on"),2600);
+  const ed=E.filter(e=>P[e[0]]===p||P[e[1]]===p);if(ed.length){const e=ed[Math.floor(Math.random()*ed.length)],a=P[e[0]]===p?P[e[0]]:P[e[1]],b=a===P[e[0]]?P[e[1]]:P[e[0]];
+    const s=el("circle",{r:3,class:"spark",cx:a.x,cy:a.y});gs.appendChild(s);const t0=performance.now();
+    const step=t=>{const k=Math.min(1,(t-t0)/900);s.setAttribute("cx",a.x+(b.x-a.x)*k);s.setAttribute("cy",a.y+(b.y-a.y)*k);if(k<1)requestAnimationFrame(step);else s.remove()};requestAnimationFrame(step)}
+  ses++;kwh+=18+Math.random()*24;$("lkwh").textContent=fmt(kwh)+" kWh";$("lses").textContent=fmt(ses)+" recargas hoje · "+fmt(kwh*2.29).replace(/^/,"R$ ");
+}
+if(!reduce){for(let i=0;i<14;i++)fire();setInterval(fire,700)}else{for(let i=0;i<30;i++)fire()}
+
+
+// ---- who are you -> recommended services ----
+const names=[...document.querySelectorAll(".sv h3")].map(h=>h.textContent);
+document.querySelectorAll(".who button").forEach(b=>b.onclick=()=>{
+  const on=!b.classList.contains("on");document.querySelectorAll(".who button").forEach(x=>x.classList.remove("on"));
+  const ids=on?b.dataset.p.split(",").map(Number):[];if(on)b.classList.add("on");
+  window.ligaSeg=on?b.dataset.s:"";
+  document.querySelectorAll(".sv").forEach(s=>{const i=+s.dataset.i;s.classList.toggle("pick",ids.includes(i));s.classList.toggle("dim",on&&!ids.includes(i))});
+  $("planOut").innerHTML=on?"Para você: <b>"+ids.map(i=>names[i]).join(" → ")+"</b>. <a href='#contato' style='color:var(--cy);font-weight:800'>Pedir proposta</a>":"";
+  if(on){const f=$("fServ");f.value=names[ids[0]]}
+});
+document.querySelectorAll(".sv .go[data-svc]").forEach(a=>a.addEventListener("click",()=>{const f=$("fServ");if([...f.options].some(o=>o.value===a.dataset.svc))f.value=a.dataset.svc}));
+// ---- reels ----
+const R=[["Dono de elétrico","Quanto custa rodar 1.000 km"],["Dono de elétrico","Como carregar"],["Investidor","Enquanto você dorme"],["Investidor","Para onde vão os R$ 46"],["Anfitrião","Sua vaga vira renda"],["Anfitrião","Seu ponto tira nota A?"],["Frota","Quanto sua empresa economiza"],["Frota","Zero carro sem bateria"]];
+$("reels").innerHTML=R.map(([a,t],i)=>`<div class="reel"><video controls preload="none" playsinline poster="/media/reel-${i+1}.webp" src="/media/reel-${i+1}.mp4"></video><b>${t}</b><span>${a}</span></div>`).join("");
+document.querySelectorAll(".reel video").forEach(v=>v.addEventListener("play",()=>document.querySelectorAll(".reel video").forEach(o=>{if(o!==v)o.pause()})));
+})();
+</script>
+<script src="/assets/lv.js?v=2" defer></script>
+</body></html>

@@ -1,0 +1,240 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Projeto Operador de A a Z · LigaVolt parceiros</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#05080f">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,300..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/lv.css?v=2">
+<style>
+/* VOICE a project binder for a partner: plain, complete, numbered
+   IDEA the alphabet as the project plan: 26 letters, A = first handshake, Z = scale
+   PICTURE a phone and a laptop side by side showing what the driver and the station owner actually see */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin-top:34px}
+.kpis div{border-top:3px solid var(--cy);padding-top:14px}
+.kpis b{display:block;font-size:clamp(36px,4vw,56px);font-weight:900;font-stretch:120%;line-height:1;color:var(--cy)}
+.kpis span{color:var(--mute);font-size:15px}
+.map4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:30px}
+.map4 a{display:grid;gap:6px;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;transition:.2s}
+.map4 a:hover{border-color:var(--cy);transform:translateY(-2px)}
+.map4 b{font-size:18px}.map4 span{color:var(--mute);font-size:14.5px}.map4 i{font-style:normal;color:var(--cy);font-weight:800;font-size:14px}
+.map4 a.hot{background:linear-gradient(135deg,rgba(227,38,47,.18),var(--panel));border-color:#4a2026}
+/* roles */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:28px}
+.roles .card h3{display:flex;gap:10px;align-items:center}
+.roles .card h3 span{font-size:22px}
+/* A-Z */
+.azf{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
+.azf button{font:700 14px Archivo;border-radius:999px;padding:8px 14px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.azf button.on{background:var(--ink);color:var(--night);border-color:var(--ink)}
+.stage{margin-top:28px}
+.stage h3{display:flex;align-items:center;gap:12px;font-size:22px;margin-bottom:14px}
+.stage h3 small{font-size:13px;color:var(--mute);font-weight:700;letter-spacing:.04em}
+.az{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}
+.st{display:grid;grid-template-columns:52px 1fr;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;align-items:start}
+.st[hidden]{display:none}
+.st .L{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:26px;font-weight:900;font-stretch:120%;color:#04121c}
+.st b{display:block;font-size:16.5px}.st p{margin:4px 0 6px;color:var(--mute);font-size:14.5px}
+.own{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;border-radius:999px;padding:3px 9px}
+.o-lv{background:rgba(42,212,255,.14);color:var(--cy)}.o-pa{background:rgba(227,38,47,.16);color:#ff7b82}.o-am{background:rgba(126,240,160,.14);color:var(--lime)}.o-ex{background:rgba(255,193,69,.14);color:var(--amb)}
+/* devices */
+.devs{display:grid;grid-template-columns:330px 1fr;gap:34px;align-items:start;margin-top:34px}
+@media(max-width:980px){.devs{grid-template-columns:1fr}}
+.phone{width:310px;max-width:100%;margin-inline:auto;aspect-ratio:9/19;background:#000;border-radius:44px;padding:12px;box-shadow:0 0 0 2px #2b4466,0 40px 80px -30px #000;position:relative}
+.phone .scr{width:100%;height:100%;border-radius:34px;overflow:hidden;background:#f4f7fb;color:#0a0f1a;position:relative;font-size:13px;display:flex;flex-direction:column}
+.phone .notch{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:90px;height:22px;background:#000;border-radius:12px;z-index:3}
+.ph-tabs{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.ph-tabs button{font:700 13px Archivo;border-radius:999px;padding:7px 12px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.ph-tabs button.on{background:var(--cy);color:#04121c;border-color:var(--cy)}
+.ap-h{background:#05080f;color:#fff;padding:44px 16px 14px;display:flex;justify-content:space-between;align-items:center}
+.ap-h b{font-size:16px}.ap-h small{color:#7ef0ff;font-weight:700}
+.ap-b{flex:1;padding:14px;display:grid;gap:10px;align-content:start;overflow:hidden}
+.ap-card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 2px 10px rgba(5,8,15,.08)}
+.ap-btn{background:#0077b3;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:800}
+.ap-map{height:200px;border-radius:16px;background:#dfe8f2;position:relative;overflow:hidden}
+.pin{position:absolute;width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.pin i{transform:rotate(45deg);font-style:normal;font-size:12px;font-weight:900;color:#fff}
+.ring2{width:150px;height:150px;margin:6px auto;position:relative}
+.ring2 svg{width:100%;height:100%}
+.ring2 b{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:900}
+.row2{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #e6ecf2}
+.laptop{background:#0b1426;border:1px solid #2b4466;border-radius:18px;overflow:hidden;box-shadow:0 40px 80px -30px #000}
+.lt-bar{display:flex;gap:7px;align-items:center;padding:10px 14px;background:#132036}
+.lt-bar i{width:11px;height:11px;border-radius:50%;background:#33465f}
+.lt-bar span{margin-left:12px;font-size:12.5px;color:var(--mute);background:#0b1426;border-radius:8px;padding:4px 12px;flex:1;max-width:360px}
+.lt{display:grid;grid-template-columns:170px 1fr;min-height:420px;background:#f4f7fb;color:#0a0f1a}
+@media(max-width:640px){.lt{grid-template-columns:1fr}.lt .side{display:none}}
+.lt .side{background:#05080f;color:#c9d6e4;padding:16px;display:grid;gap:4px;align-content:start;font-size:13.5px}
+.lt .side b{color:#fff;margin-bottom:10px;font-size:15px}
+.lt .side span{padding:7px 10px;border-radius:8px}.lt .side span.on{background:#132036;color:#fff}
+.lt .main{padding:18px;overflow-x:auto;display:grid;gap:14px;align-content:start}
+.lt .k4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:820px){.lt .k4{grid-template-columns:1fr 1fr}}
+.lt .k4 div{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 6px rgba(5,8,15,.06)}
+.lt .k4 small{color:#4d5a6b;font-size:12px}.lt .k4 b{display:block;white-space:nowrap;font-size:clamp(16px,1.6vw,22px);font-weight:900;font-stretch:115%}
+.lt .chart{background:#fff;border-radius:12px;padding:12px;height:170px}
+.lt .chart svg{width:100%;height:100%}
+.lt table{width:100%;border-collapse:collapse;font-size:13px;background:#fff;border-radius:12px;overflow:hidden}
+.lt td,.lt th{padding:8px 10px;border-bottom:1px solid #eef2f7;text-align:left}.lt th{font-size:11px;color:#4d5a6b;text-transform:uppercase}
+.ok{color:#0a8f4a;font-weight:800}.wa{color:#b77900;font-weight:800}
+.dnote{font-size:13px;color:var(--mute);margin-top:12px;text-align:center}
+/* docs */
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:14px;margin-top:26px}
+.chk .card ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:22px 1fr;gap:8px;color:var(--mute);font-size:15px}
+.chk li input{accent-color:var(--cy);width:17px;height:17px;margin-top:2px}
+.chk li label{cursor:pointer}
+</style></head><body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="/parceiros/"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt <small>Parceiros</small></a>
+  <div class="links"><a href="#az">A a Z</a><a href="#telas">Telas</a><a href="#contratos">Contratos</a><a href="#docs">Documentos</a><a href="tecnologia/">Tecnologia</a><a href="proposta/">Proposta</a></div>
+  <div id="voltSlot"></div>
+</div></nav>
+
+<header class="band" style="padding-bottom:40px"><div class="wrap">
+  <span class="tag"><i></i>Área de parceiros · confidencial</span>
+  <h1>Projeto Operador:<br><span class="hl">do aperto de mão ao posto no app da BYD.</span></h1>
+  <p class="lead" style="margin-top:18px">Uma plataforma de recarga com a marca do parceiro, construída e operada pela LigaVolt, conectada aos carregadores (OCPP) e às outras redes (OCPI). Aqui está tudo: passos, contratos, documentos, telas e custos.</p>
+  <div class="kpis">
+    <div><b>26</b><span>passos, de A a Z</span></div>
+    <div><b>12 meses</b><span>até a plataforma completa</span></div>
+    <div><b>~5 meses</b><span>até o primeiro posto cobrando</span></div>
+    <div><b>8%</b><span>taxa ao dono do posto (mercado: até 10%)</span></div>
+  </div>
+  <div class="map4">
+    <a class="hot" href="proposta/"><b>Proposta ao parceiro</b><span>Divisão, rampa, o que pedir à BYD</span><i>Abrir →</i></a>
+    <a href="tecnologia/"><b>Tecnologia e custos</b><span>OCPP, OCPI, dinheiro, plano de 12 meses</span><i>Abrir →</i></a>
+    <a href="operacao/"><b>Central de operação</b><span>Status real e telas clicáveis</span><i>Abrir →</i></a>
+    <a href="gestao/"><b>Simulação de receita</b><span>Painel ao vivo e 36 meses de receita</span><i>Abrir →</i></a>
+  </div>
+  <p class="note" style="margin-top:18px">As telas são protótipos com dados simulados. Nenhum carregador está conectado ainda; o plano para construir está em Tecnologia.</p>
+</div></header>
+
+<section class="band tight alt"><div class="wrap">
+  <h2>Quem é quem</h2>
+  <div class="roles">
+    <div class="card"><h3><span>🏷️</span>Parceiro (dono da marca)</h3><p>Põe a marca na plataforma, traz os donos de posto, cuida da relação com a BYD. Fica com a maior parte do resultado.</p></div>
+    <div class="card"><h3><span>⚙️</span>LigaVolt</h3><p>Constrói, hospeda, mantém e opera: servidor, app, pagamentos, notas, suporte, roaming. A marca e a tecnologia LigaVolt seguem da LigaVolt.</p></div>
+    <div class="card"><h3><span>🔌</span>Dono do posto</h3><p>Usa a plataforma e paga 8% do faturamento, com 6 meses de carência. Recebe o dinheiro direto na conta dele.</p></div>
+    <div class="card"><h3><span>🚗</span>Motorista</h3><p>Acha o posto, paga no Pix ou cartão e recebe a nota. No app da marca ou, com roaming, no BYD Recharge.</p></div>
+    <div class="card"><h3><span>🔗</span>BYD e Tupi</h3><p>O BYD Recharge é operado pela Tupi. A entrada é por acordo de roaming OCPI, como outras redes já fizeram.</p></div>
+    <div class="card"><h3><span>🏦</span>Gateway, contador, jurídico</h3><p>Gateway faz o split. Contador define a nota. Jurídico redige os contratos e a LGPD.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="az"><div class="wrap">
+  <span class="eyebrow">O projeto de A a Z</span>
+  <h2>26 passos. Seis etapas.</h2>
+  <p class="lead">Cada letra tem um dono: <span class="own o-lv">LigaVolt</span> <span class="own o-pa">Parceiro</span> <span class="own o-am">Ambos</span> <span class="own o-ex">Terceiro</span></p>
+  <div class="azf" role="group" aria-label="Filtrar por responsável"><button class="on" data-o="all">Todos</button><button data-o="lv">LigaVolt</button><button data-o="pa">Parceiro</button><button data-o="am">Ambos</button><button data-o="ex">Terceiro</button></div>
+  <div id="azBox"></div>
+</div></section>
+
+<section class="band alt" id="telas"><div class="wrap">
+  <span class="eyebrow">Como fica para quem usa</span>
+  <h2>No celular do motorista. No computador do dono.</h2>
+  <p class="lead">Toque nas abas. É a mesma recarga vista pelos dois lados.</p>
+  <div class="devs">
+    <div>
+      <div class="phone"><div class="notch"></div><div class="scr" id="app"></div></div>
+      <div class="ph-tabs" id="apTabs"></div>
+      <p class="dnote">App do motorista com a marca do parceiro. Protótipo ilustrativo.</p>
+    </div>
+    <div>
+      <div class="laptop"><div class="lt-bar"><i></i><i></i><i></i><span>painel.suamarca.com.br/postos</span></div>
+        <div class="lt"><div class="side"><b>⚡ Sua Marca</b><span class="on">Visão geral</span><span>Postos</span><span>Sessões</span><span>Repasses</span><span>Preços</span><span>Notas fiscais</span><span>Suporte</span></div>
+          <div class="main">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><b style="font-size:18px">Posto Shopping Centro · dezembro</b><span style="font-size:12px;color:#4d5a6b">dados simulados</span></div>
+            <div class="k4"><div><small>Faturamento</small><b id="dFat">R$ 0</b></div><div><small>kWh vendidos</small><b id="dKwh">0</b></div><div><small>Recargas</small><b id="dSes">0</b></div><div><small>Repasse previsto</small><b id="dRep">R$ 0</b></div></div>
+            <div class="chart"><svg id="dChart" viewBox="0 0 600 150" preserveAspectRatio="none"></svg></div>
+            <table><thead><tr><th>Hora</th><th>Carregador</th><th>kWh</th><th>Valor</th><th>Status</th></tr></thead><tbody id="dTb"></tbody></table>
+          </div></div></div>
+      <p class="dnote">Painel do dono no navegador. Versões completas: <a href="operacao/rede/" style="color:var(--cy)">painel do dono</a> e <a href="operacao/operador/" style="color:var(--cy)">sala de operação</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="contratos"><div class="wrap">
+  <span class="eyebrow">Contratos</span>
+  <h2>Nove contratos. Quem assina e o que dizem.</h2>
+  <div class="scroll" style="margin-top:24px"><table class="tbl">
+    <thead><tr><th>#</th><th>Contrato</th><th>Entre</th><th>O que define</th><th>Quando</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Carta de intenções (MOU)</b></td><td>Parceiro × LigaVolt</td><td>Objetivo, exclusividade ou não, prazo do piloto, confidencialidade</td><td>Passo A</td></tr>
+      <tr><td>2</td><td><b>Licença white-label + SLA</b></td><td>Parceiro × LigaVolt</td><td>Uso da marca do parceiro, tecnologia e marca LigaVolt seguem da LigaVolt, divisão do resultado (sugestão 60/40), disponibilidade (ex.: 99,5%), prazo, saída</td><td>Passo D</td></tr>
+      <tr><td>3</td><td><b>Tratamento de dados (LGPD)</b></td><td>Parceiro × LigaVolt</td><td>Quem é controlador e operador dos dados de motoristas e donos</td><td>Passo F</td></tr>
+      <tr><td>4</td><td><b>Adesão do dono do posto</b></td><td>Dono × plataforma</td><td>Taxa de 8%, rampa (0% por 6 meses até R$ 20 mil), split, suporte, saída sem multa</td><td>Passo O</td></tr>
+      <tr><td>5</td><td><b>Termo de anfitrião</b></td><td>Dono do local × dono do posto</td><td>Repasse por recarga, vaga, energia, prazo</td><td>Por posto</td></tr>
+      <tr><td>6</td><td><b>Termos de uso e privacidade do app</b></td><td>Motorista × plataforma</td><td>Cobrança, cancelamento, estorno, dados</td><td>Passo J</td></tr>
+      <tr><td>7</td><td><b>Conta de pagamentos (gateway)</b></td><td>Plataforma × gateway; dono × gateway</td><td>Subcontas, split, prazos de recebimento, chargeback</td><td>Passo G</td></tr>
+      <tr><td>8</td><td><b>Acordo de roaming OCPI</b></td><td>Plataforma × outra rede (ex.: Tupi / BYD Recharge)</td><td>Tarifa entre redes, acerto mensal, SLA, uso de marca no app</td><td>Passo V</td></tr>
+      <tr><td>9</td><td><b>Manutenção (opcional)</b></td><td>Dono × LigaVolt</td><td>Preventiva, corretiva, tempo de atendimento</td><td>Por posto</td></tr>
+    </tbody></table></div>
+  <p class="note" style="margin-top:12px">Modelos a redigir com advogado. Valores e percentuais são sugestões para negociação.</p>
+</div></section>
+
+<section class="band alt" id="docs"><div class="wrap">
+  <span class="eyebrow">Documentos</span>
+  <h2>O que cada um precisa ter em mãos</h2>
+  <p class="lead">Marque o que já tem. Fica salvo neste navegador.</p>
+  <div class="chk" id="chk"></div>
+</div></section>
+
+<section class="band"><div class="wrap split" style="align-items:center">
+  <div><h2>Próximo passo</h2><p class="lead">Conversa de 30 minutos para fechar o passo A. Depois, piloto de 90 dias com 3 a 5 postos.</p><div class="ctas"><a class="btn" href="proposta/">Ver a proposta</a><a class="btn ghost" href="/agendar" target="_blank" rel="noopener">Agendar com o Felipe</a></div></div>
+  <div class="card"><div class="ct" data-contact></div></div>
+</div></section>
+
+<footer class="ft"><div class="wrap"><div><a class="logo" href="/">LigaVolt</a><p style="margin-top:8px">Material confidencial para parceiros. Valores são estimativas.</p></div><div><p><a href="tecnologia/">Tecnologia</a> · <a href="operacao/">Operação</a> · <a href="proposta/">Proposta</a> · <a href="/">Site público</a></p></div></div></footer>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+// ---- A to Z ----
+const COL={lv:"#2ad4ff",pa:"#ff6b72",am:"#7ef0a0",ex:"#ffc145"},LBL={lv:"LigaVolt",pa:"Parceiro",am:"Ambos",ex:"Terceiro"};
+const STG=[
+ ["Acordo","semanas 1–2",[["A","am","Carta de intenções","Conversa, escopo do piloto e confidencialidade."],["B","am","Marca da plataforma","Nome e domínio do app (marca do parceiro). Busca no INPI para a marca LigaVolt também."],["C","lv","CNPJ e CNAEs","Software (6203-1/00), hospedagem (6311-9/00), instalação (4321-5/00), engenharia (7112-0/00)."],["D","am","Licença white-label + divisão","Contrato com SLA e divisão do resultado (sugestão 60% parceiro, 40% LigaVolt)."],["E","ex","Contador","Natureza fiscal da recarga, regime, emissão de NFS-e por município."],["F","ex","LGPD","Termos de uso, política de privacidade e contrato de dados."]]],
+ ["Base técnica","meses 1–2",[["G","lv","Conta no gateway","Conta principal e subcontas para cada dono, com verificação (KYC)."],["H","lv","Bancada de testes","Carregador AC com OCPP e simuladores ligados."],["I","lv","Servidor OCPP no ar","ocpp.suamarca.com.br, seguro (TLS), com monitoramento."],["J","lv","App web do motorista","QR code → pagar → carregar. Sem baixar nada."]]],
+ ["Piloto","meses 2–5",[["K","am","Piloto com 3 a 5 postos","De duas marcas diferentes, indicados pelo parceiro."],["L","lv","Pix e cartão com split","O dinheiro cai dividido na hora."],["M","lv","Nota fiscal automática","NFS-e por API em cada recarga e repasse."],["N","lv","Painel do dono","Faturamento, sessões, repasses e preços com dados reais."]]],
+ ["Lançamento","meses 5–6",[["O","pa","Adesão dos donos","Contrato simples, rampa de 6 meses e cadastro em 1 dia."],["P","lv","Suporte 24/7","Volt (IA) atende primeiro; plantão humano resolve."],["Q","pa","Venda para a base","Material pronto: “troque de plataforma sem trocar carregador”."],["R","lv","Migração","Troca do endereço OCPP no carregador. Leva minutos por posto."]]],
+ ["BYD Recharge","meses 6–9",[["S","lv","Módulo OCPI","OCPI 2.2.1 como operador: locais, tarifas, sessões e comprovantes."],["T","pa","Pedido à BYD","O parceiro apresenta a rede à BYD e pede o roaming."],["U","am","Testes com a Tupi","Integração técnica com a operadora do BYD Recharge."],["V","am","Contrato de roaming","Tarifa entre redes, acerto mensal e SLA."],["W","am","No ar no app da BYD","Postos da rede aparecendo para todo motorista BYD."]]],
+ ["Escala","meses 9–12",[["X","lv","Certificação","Certificado OCPP (Open Charge Alliance) e teste de invasão."],["Y","lv","Pronto para o Inmetro","Registro de medição à prova de alteração (regra prevista para 2028)."],["Z","am","Escala","100+ postos, app nativo e novas cidades."]]]
+];
+function az(f){$("azBox").innerHTML=STG.map(([n,t,L],i)=>{const vis=L.filter(s=>f==="all"||s[1]===f);if(!vis.length)return"";return`<div class="stage"><h3>${i+1}. ${n} <small>${t}</small></h3><div class="az">${vis.map(([l,o,ti,d])=>`<div class="st"><div class="L" style="background:${COL[o]}">${l}</div><div><b>${ti}</b><p>${d}</p><span class="own o-${o}">${LBL[o]}</span></div></div>`).join("")}</div></div>`}).join("")}
+az("all");
+document.querySelectorAll(".azf button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".azf button").forEach(x=>x.classList.toggle("on",x===b));az(b.dataset.o)});
+
+// ---- phone app ----
+const pins=[[22,30,"#0a8f4a","2"],[58,22,"#0a8f4a","1"],[70,62,"#b77900","0"],[36,70,"#0a8f4a","3"],[82,36,"#5b6b82","–"]];
+const SCR={
+ "Mapa":()=>`<div class="ap-h"><b>⚡ Sua Marca</b><small>3 perto</small></div><div class="ap-b"><div class="ap-map">${pins.map(([x,y,c,n])=>`<div class="pin" style="left:${x}%;top:${y}%;background:${c}"><i>${n}</i></div>`).join("")}<div style="position:absolute;left:46%;top:48%;width:14px;height:14px;border-radius:50%;background:#0077b3;box-shadow:0 0 0 6px rgba(0,119,179,.25)"></div></div><div class="ap-card"><b>Shopping Centro</b><div style="color:#4d5a6b">DC 60 kW · 2 livres · 450 m</div><div style="display:flex;justify-content:space-between;margin-top:8px"><b>R$ 2,30/kWh</b><span style="color:#0a8f4a;font-weight:800">Disponível</span></div></div><div class="ap-btn">Ir até lá</div></div>`,
+ "Carregar":()=>`<div class="ap-h"><b>Carregador BC-014</b><small>QR lido</small></div><div class="ap-b"><div class="ap-card"><div class="row2"><span>Potência</span><b>60 kW</b></div><div class="row2"><span>Preço</span><b>R$ 2,30/kWh</b></div><div class="row2" style="border:0"><span>Pré-autorização</span><b>R$ 60,00</b></div></div><div class="ap-card"><b>Pagar com</b><div class="row2"><span>◉ Pix</span><span>sem taxa extra</span></div><div class="row2" style="border:0"><span>○ Cartão final 4421</span><span></span></div></div><div class="ap-btn">Iniciar recarga</div><div style="font-size:11.5px;color:#4d5a6b;text-align:center">Você só paga o que usar.</div></div>`,
+ "Ao vivo":()=>`<div class="ap-h"><b>Carregando</b><small id="lvT">00:12</small></div><div class="ap-b"><div class="ring2"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#dfe8f2" stroke-width="9"/><circle id="lvR" cx="50" cy="50" r="42" fill="none" stroke="#0077b3" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="100" transform="rotate(-90 50 50)"/></svg><b id="lvS">62%</b></div><div class="ap-card"><div class="row2"><span>Energia</span><b id="lvK">12,4 kWh</b></div><div class="row2"><span>Potência</span><b>58 kW</b></div><div class="row2" style="border:0"><span>Até agora</span><b id="lvV">R$ 28,52</b></div></div><div class="ap-btn" style="background:#e3262f">Parar recarga</div></div>`,
+ "Recibo":()=>`<div class="ap-h"><b>Recarga concluída</b><small>✓</small></div><div class="ap-b"><div class="ap-card" style="text-align:center"><div style="font-size:34px;font-weight:900">R$ 46,00</div><div style="color:#4d5a6b">20,0 kWh · 22 min · Pix</div></div><div class="ap-card"><div class="row2"><span>Nota fiscal</span><b style="color:#0a8f4a">Enviada ✓</b></div><div class="row2"><span>Economia vs gasolina</span><b>~R$ 88</b></div><div class="row2" style="border:0"><span>CO₂ evitado</span><b>~26 kg</b></div></div><div class="ap-btn">Avaliar o posto ★★★★★</div></div>`,
+ "Roaming":()=>`<div class="ap-h" style="background:#1d1f24"><b>Outro app de recarga</b><small style="color:#ffc145">via OCPI</small></div><div class="ap-b"><div class="ap-card"><b>Shopping Centro</b><div style="color:#4d5a6b">Rede parceira · DC 60 kW</div><div style="display:flex;justify-content:space-between;margin-top:8px"><b>R$ 2,30/kWh</b><span style="color:#0a8f4a;font-weight:800">Disponível</span></div></div><div class="ap-card" style="font-size:12.5px;color:#4d5a6b">O mesmo posto aparece no app de outra rede (ex.: BYD Recharge) quando houver acordo de roaming. O motorista paga lá; as redes acertam a conta no fim do mês.</div><div class="ap-btn" style="background:#1d1f24">Carregar aqui</div></div>`
+};
+let tick=null;
+function scr(k){$("app").innerHTML=SCR[k]();document.querySelectorAll("#apTabs button").forEach(b=>b.classList.toggle("on",b.textContent===k));clearInterval(tick);
+  if(k==="Ao vivo"){let s=62,kw=12.4,t=12;tick=setInterval(()=>{if(s>=99){clearInterval(tick);return}s++;kw+=.42;t++;$("lvS").textContent=s+"%";$("lvR").setAttribute("stroke-dashoffset",264-264*s/100);$("lvK").textContent=kw.toFixed(1).replace(".",",")+" kWh";$("lvV").textContent="R$ "+(kw*2.3).toFixed(2).replace(".",",");$("lvT").textContent="00:"+String(t).padStart(2,"0")},700)}}
+$("apTabs").innerHTML=Object.keys(SCR).map(k=>`<button>${k}</button>`).join("");
+document.querySelectorAll("#apTabs button").forEach(b=>b.onclick=()=>scr(b.textContent));scr("Mapa");
+
+// ---- desktop dashboard ----
+const days=[...Array(30)].map((_,i)=>Math.round(320+i*9+Math.sin(i*1.3)*90+(i%7>4?120:0)));
+const tot=days.reduce((a,b)=>a+b,0),kwh=tot/2.3;
+const brl=v=>"R$ "+Math.round(v).toLocaleString("pt-BR");
+$("dFat").textContent=brl(tot);$("dKwh").textContent=Math.round(kwh).toLocaleString("pt-BR");$("dSes").textContent=Math.round(kwh/21);$("dRep").textContent=brl(tot*(1-.08-.0099));
+const mx=Math.max(...days),NS="http://www.w3.org/2000/svg",sv=$("dChart");
+days.forEach((v,i)=>{const r=document.createElementNS(NS,"rect");r.setAttribute("x",i*20+3);r.setAttribute("width",14);r.setAttribute("y",150-v/mx*140);r.setAttribute("height",v/mx*140);r.setAttribute("rx",3);r.setAttribute("fill",i===29?"#e3262f":"#0077b3");sv.appendChild(r)});
+const rows=[["14:52","BC-014 · DC 60","20,0","R$ 46,00","ok"],["14:31","BC-015 · AC 22","9,8","R$ 22,54","ok"],["13:58","BC-014 · DC 60","31,2","R$ 71,76","ok"],["13:40","BC-016 · DC 60","—","—","wa"],["12:15","BC-015 · AC 22","14,1","R$ 32,43","ok"]];
+$("dTb").innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td class="${r[4]}">${r[4]==="ok"?"Pago · NF ✓":"Carregando"}</td></tr>`).join("");
+
+// ---- docs checklist ----
+const D=[["LigaVolt",["CNPJ com CNAEs de software e instalação","Contrato social e conta PJ","Certificado digital e-CNPJ A1 (notas fiscais)","Inscrição municipal e alvará","Registro de marca no INPI (LigaVolt)","CREA e engenheiro responsável (para obras)"]],
+ ["Parceiro (dono da marca)",["CNPJ e conta PJ","Marca e domínio da plataforma","Logo e cores em alta resolução","Contato na BYD para o pedido de roaming","Lista de postos para o piloto"]],
+ ["Dono do posto",["CNPJ (ou CPF) e conta para receber","Endereço e dados do carregador (marca, modelo, potência)","Certificado Anatel do carregador","ART da instalação e protocolo na concessionária","Termo com o anfitrião, se houver"]]];
+const saved=JSON.parse(localStorage.getItem("lv-docs")||"{}");
+$("chk").innerHTML=D.map(([t,L],i)=>`<div class="card"><h3>${t}</h3><ul>${L.map((x,j)=>`<li><input type="checkbox" id="d${i}_${j}" ${saved["d"+i+"_"+j]?"checked":""}><label for="d${i}_${j}">${x}</label></li>`).join("")}</ul></div>`).join("");
+$("chk").addEventListener("change",e=>{if(e.target.type==="checkbox"){saved[e.target.id]=e.target.checked;try{localStorage.setItem("lv-docs",JSON.stringify(saved))}catch(x){}}});
+})();
+</script>
+<script src="/assets/lv.js?v=2" defer></script>
+</body></html>
