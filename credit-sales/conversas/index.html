@@ -187,6 +187,7 @@ function ingest(d){
  S.items=(d.leads||[]).filter(l=>l.status!=='sold').map(l=>{
   const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const ob=OB.get(l.id)||null;const dv=derive(ms,ob);
   const obT=ob&&['sent','queued','sending'].includes(ob.status)?new Date(ob.approved_at||ob.sent_at||0).getTime():0;const sug=l.draft_reply&&!(obT&&!(l.draft_updated_at&&new Date(l.draft_updated_at).getTime()>obT))?l.draft_reply:'';
+  const fu=l.qual&&l.qual.followup&&!l.qual.followup.closed&&sug&&dv.st==='waiting'?(Number(l.qual.followup.n)||1):0;if(fu)dv.st='retomar';
   const hist=ms.length?ms:ex.map(m=>({dir:'in',text:m.text,at:m.date}));
   let unread=0;for(let i=hist.length-1;i>=0&&hist[i].dir==='in';i--)unread++;
   const at=hist.length?hist[hist.length-1].at:(l.last_contact_at||'');
@@ -194,7 +195,7 @@ function ingest(d){
    suggestion:sug,safe:!!l.draft_safe&&!!sug&&!l.opted_out&&l.draft_handoff!==true&&l.status!=='check'&&l.status!=='not-lead',
    qual:l.qual&&typeof l.qual==='object'?l.qual:null,paused:!!l.human_until&&new Date(l.human_until)>new Date(),
    temp:(l.qual&&l.qual.temp)||({hot:'hot',warm:'warm',cold:'cold'})[l.status]||'',notLead:l.status==='not-lead',
-   greet:S.g.elig.has(l.id),gob:S.g.ob.get(l.id)||null,
+   fu,greet:S.g.elig.has(l.id),gob:S.g.ob.get(l.id)||null,
    key:(l.draft_updated_at||'')+'|'+(l.draft_reply||'')+'|'+dv.st+'|'+(S.g.elig.has(l.id)?'g':'')+'|'+((S.g.ob.get(l.id)||{}).status||'')};});
  if(!S.sel||!S.items.some(x=>x.id===S.sel)){S.sel=null;if(!matchMedia('(max-width:700px)').matches){const v=vis();if(v[0])S.sel=v[0].id}}
  renderAll();
@@ -202,15 +203,15 @@ function ingest(d){
 const needs=x=>x.st==='new'||x.st==='failed';
 const pinned=x=>S.pins.has(x.id)||/teste/i.test(x.l.label||'')||/7188$/.test(String(x.l.wa_chat_id||x.phone||'').replace(/\D/g,''));
 function match(x){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(/\D/g,'');return norm(x.name).includes(q)||(dq.length>=3&&x.phone.replace(/\D/g,'').includes(dq))||norm(x.hist.length?x.hist[x.hist.length-1].text:'').includes(q)}
-const FIL={all:x=>!x.notLead,need:x=>needs(x)&&x.hist.length&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,out:x=>x.notLead};
-const FLAB=[['all','Todas'],['need','Não atendidas'],['done','Atendidas'],['fresh','Sem abrir'],['hot','Quentes'],['out','Não leads']];
+const FIL={all:x=>!x.notLead,need:x=>needs(x)&&x.hist.length&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,retomar:x=>x.st==='retomar'&&!x.notLead,ligar:x=>!x.notLead&&(x.temp==='hot'||x.l.draft_handoff===true||!!(x.qual&&x.qual.known&&x.qual.known['Ligação'])),out:x=>x.notLead};
+const FLAB=[['all','Todas'],['need','Não atendidas'],['retomar','Retomar'],['ligar','Ligar'],['done','Atendidas'],['fresh','Sem abrir'],['hot','Quentes'],['out','Não leads']];
 function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(FIL[S.f]||FIL.all)(x)))
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||new Date(b.at||0)-new Date(a.at||0))}
 function renderList(){
  const v=vis();
  $('fl').innerHTML=FLAB.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`).join('');
  $('cl').innerHTML=v.length?v.map(x=>{const lm=x.hist.length?x.hist[x.hist.length-1]:null;
-  return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
+  return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='retomar'?'<span class="tg">Retomar '+x.fu+'/3</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
  const safe=S.items.filter(x=>x.st==='new'&&x.safe).length;const bt=$('batch');bt.hidden=!safe;bt.textContent=safe?'✓✓ Aprovar '+safe+' seguras':'';delete bt.dataset.c;
  if(S.view==='board')renderBoard();
 }
@@ -250,7 +251,7 @@ function renderComposer(force){
  if(same&&!force&&(S.dirty[x.id]||cp.dataset.key===x.key)){updSend(x);return}
  if(!S.dirty[x.id])S.txt[x.id]=x.suggestion;
  const v=S.txt[x.id]??'';
- const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">✨ Sugestão da IA${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
+ const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">${x.st==='retomar'?'↻ Retomada '+x.fu+' de 3 sugerida pela IA (o cliente parou de responder)':'✨ Sugestão da IA'}${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
  cp.innerHTML=`${sg}${greetHtml(x)}<div class="cr"><textarea id="ta" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem">${esc(v)}</textarea><button class="sn" id="sn" aria-label="Enviar">➤</button></div><div class="hint" id="ht" role="status">${esc(S.hint[x.id]||'')}</div><div class="kb">Enter envia · Shift+Enter nova linha · Alt+↑/↓ troca de conversa</div>`;
  cp.dataset.id=x.id;cp.dataset.key=x.key;autoh($('ta'));updSend(x);
 }
@@ -271,7 +272,7 @@ function renderPanel(){
  <h4>Ações</h4><div class="pb"><button data-a="skip">Pular (sem responder)</button><button data-a="pause">${x.paused?'Retomar IA':'Pausar IA (24 h)'}</button><button data-a="pin">${S.pins.has(x.id)?'Desafixar':'Fixar no topo'}</button><button class="dn" data-a="notlead">${x.notLead?'É lead (voltar)':'Não é lead'}</button></div>`;
 }
 
-const STL=x=>!x.hist.length?['Sem abrir','w']:x.st==='new'?['Não atendida','new']:x.st==='failed'?['Falhou','new']:x.st==='sending'?['Na fila','ok']:x.st==='waiting'?['Atendida','ok']:['Pulada','w'];
+const STL=x=>!x.hist.length?['Sem abrir','w']:x.st==='new'?['Não atendida','new']:x.st==='failed'?['Falhou','new']:x.st==='sending'?['Na fila','ok']:x.st==='retomar'?['Retomar '+x.fu+'/3','new']:x.st==='waiting'?['Atendida','ok']:['Pulada','w'];
 S.view='chat';S.pick=new Set();
 function setView(v){S.view=v;$('wa').classList.toggle('board',v==='board');$('vw').textContent=v==='board'?'💬 Conversas':'▦ Quadro';v==='board'?renderBoard():renderAll()}
 function renderBoard(){
