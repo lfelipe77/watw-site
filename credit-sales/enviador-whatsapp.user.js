@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.5.0
+// @version      1.6.0
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -323,7 +323,7 @@
 
   // ---------- READER: new messages + phone numbers, straight from WhatsApp Web's memory ----------
   // Reads the in-page data store, so it never opens a chat and never marks anything as read.
-  const READ_MS = 30000; // new messages reach the system within ~30 s (phrase messages instantly)
+  const READ_MS = 30000; // safety net; normally each new message triggers a read within ~3 s (see liveRead)
   let reading = false, lastRead = 0;
   const SKIP_TYPES = new Set(['e2e_notification', 'notification_template', 'gp2', 'protocol', 'ciphertext', 'call_log', 'notification', 'broadcast_notification']);
   const mmss = (s) => { s = Math.round(Number(s) || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -489,7 +489,28 @@
   // every word must appear, in any order: "oi, quero simular o meu consórcio" matches "simular consorcio"
   let autoPhrase = plain('simular consorcio');
   const hasPhrase = (body) => { const t = plain(body); return autoPhrase.split(' ').every((w) => !w || t.includes(w)); };
+  // LIVE: every new message (from a lead or typed by Ana on her phone) triggers a read ~3 s later,
+  // so it reaches the page and the AI draft almost at once instead of waiting for the 30 s cycle.
+  let liveT = null, liveTries = 0;
+  function liveRead(delay) {
+    clearTimeout(liveT);
+    liveT = setTimeout(async () => {
+      if (!GM_getValue('pw', '') || paused) return;
+      if (reading || busy) { if (++liveTries < 20) liveRead(3000); return; }
+      liveTries = 0; lastRead = 0;
+      try { await readTick(); await audioTick(); } catch (e) { console.warn('[CreditSales] live read', e); }
+    }, delay);
+  }
+  function onAnyMsg(m) {
+    try {
+      if (!m || !m.id || !m.isNewMsg || SKIP_TYPES.has(m.type)) return;
+      const r = m.id.remote && (m.id.remote.server || String(m.id.remote._serialized || m.id.remote).split('@')[1]);
+      if (['g.us', 'broadcast', 'newsletter'].includes(r)) return;
+      liveRead(3000);
+    } catch (_) {}
+  }
   async function onNewMsg(m) {
+    onAnyMsg(m);
     try {
       if (!m || !m.id || m.id.fromMe || m.type !== 'chat' || !m.isNewMsg) return;
       const wid = String(m.id._serialized || m.id);
@@ -520,7 +541,7 @@
     const C = store();
     if (!C || !C.Msg || typeof C.Msg.on !== 'function') return setTimeout(hookAuto, 5000);
     C.Msg.on('add', (m) => { onNewMsg(m); });
-    console.log('[CreditSales] auto greeting: listening');
+    console.log('[CreditSales] auto greeting + leitura ao vivo: listening');
   }
   // while an auto audio is due, check the queue every 3 s instead of every 20 s
   setInterval(() => { if (Date.now() < autoUntil && !busy) tick(); }, 3000);
