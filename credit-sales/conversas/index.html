@@ -166,7 +166,7 @@ const dkey=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||''):d.toLocal
 const dlabel=iso=>{const d=new Date(iso);if(isNaN(d))return String(iso||'').split('-').reverse().join('/');const t=new Date().toLocaleDateString('pt-BR'),y=new Date(Date.now()-864e5).toLocaleDateString('pt-BR'),k=d.toLocaleDateString('pt-BR');return k===t?'Hoje':k===y?'Ontem':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})};
 const lt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso).split('-').reverse().slice(0,2).join('/');return d.toLocaleDateString('pt-BR')===new Date().toLocaleDateString('pt-BR')?hm(iso):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
 const ERR={generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.'};
-const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
+const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'')+(m.transcript?': “'+m.transcript+'”':'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
 let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,panel:!matchMedia('(max-width:1100px)').matches,pins:new Set()};
 let last=null;
 function toast(t,undo){$('toastTxt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},6000)}
@@ -181,7 +181,7 @@ function derive(ms,ob){
  return {st:'new'};
 }
 function ingest(d){
- const MS=new Map();(d.messages||[]).forEach(m=>{(MS.get(m.lead_id)||MS.set(m.lead_id,[]).get(m.lead_id)).push({dir:m.direction==='out'?'out':'in',text:m.body,at:m.sent_at,msg_type:m.msg_type,audio_seconds:m.audio_seconds})});
+ const MS=new Map();(d.messages||[]).forEach(m=>{(MS.get(m.lead_id)||MS.set(m.lead_id,[]).get(m.lead_id)).push({dir:m.direction==='out'?'out':'in',text:m.body,at:m.sent_at,msg_type:m.msg_type,audio_seconds:m.audio_seconds,transcript:m.transcript})});
  const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
  S.items=(d.leads||[]).filter(l=>l.status!=='sold').map(l=>{
   const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const ob=OB.get(l.id)||null;const dv=derive(ms,ob);
