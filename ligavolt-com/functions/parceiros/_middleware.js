@@ -15,7 +15,7 @@ async function validCookie(request, pw) {
   if (!m || +m[1] < Date.now()) return false;
   return same(m[2], await sign(pw, m[1]));
 }
-const page = (err, status) => new Response(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Área de parceiros · LigaVolt</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+const page = (err, status) => new Response(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Acesso privado · LigaVolt</title><link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#05080f;color:#eaf1f8;font:16px/1.5 Archivo,system-ui,sans-serif;padding:20px}
 form{width:min(380px,100%);background:#0e1726;border:1px solid #1d2b42;border-radius:22px;padding:30px;display:grid;gap:14px}
 h1{margin:0;font-size:26px;line-height:1.1}p{margin:0;color:#9aabbf}label{display:grid;gap:6px;font-weight:700;font-size:14px}
@@ -23,7 +23,7 @@ input{font:inherit;color:inherit;background:#05080f;border:1px solid #1d2b42;bor
 button{font:800 16px inherit;font-family:inherit;border:0;border-radius:999px;padding:14px;background:#2ad4ff;color:#04121c;cursor:pointer}
 .e{color:#ff7b82;font-weight:700}.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px}</style></head><body>
 <form method="post"><div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt</div>
-<h1>Área de parceiros</h1><p>Digite a senha para entrar.</p>${err ? '<p class="e">Senha incorreta. Tente de novo.</p>' : ''}
+<h1>Acesso privado</h1>${err ? '<p class="e">Senha incorreta. Tente de novo.</p>' : ''}
 <label>Senha<input type="password" name="senha" autocomplete="current-password" autofocus required></label><button>Entrar</button></form></body></html>`,
   { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } });
 
