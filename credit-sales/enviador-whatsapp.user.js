@@ -439,13 +439,15 @@
   let autoUntil = 0;
   const autoSeen = new Set();
   const plain = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  let autoPhrase = plain('quero simular meu consorcio');
+  // every word must appear, in any order: "oi, quero simular o meu consórcio" matches "simular consorcio"
+  let autoPhrase = plain('simular consorcio');
+  const hasPhrase = (body) => { const t = plain(body); return autoPhrase.split(' ').every((w) => !w || t.includes(w)); };
   async function onNewMsg(m) {
     try {
       if (!m || !m.id || m.id.fromMe || m.type !== 'chat' || !m.isNewMsg) return;
       const wid = String(m.id._serialized || m.id);
       if (autoSeen.has(wid)) return;
-      if (!plain(m.body).includes(autoPhrase)) return;
+      if (!hasPhrase(m.body)) return;
       autoSeen.add(wid);
       if (paused || !GM_getValue('pw', '')) return;
       const C = store(); if (!C || !C.Chat) return;
