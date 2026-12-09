@@ -52,6 +52,7 @@ body{overflow:hidden;background:var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
 .chip{flex:none;font:13px var(--fb);border:0;background:var(--surface);color:var(--mute);border-radius:16px;padding:0 13px;min-height:32px;cursor:pointer}
 .chip b{font-weight:600;opacity:.75;margin-left:3px}
+.alr{display:flex;align-items:center;gap:8px;margin:0 12px 8px;padding:8px 12px;border:0;border-radius:10px;background:#fdecea;color:#8a1c12;font:13px var(--fb);text-align:left;cursor:pointer;width:calc(100% - 24px)}.alr b{font-weight:700}
 .chip[aria-pressed=true]{background:rgba(124,240,197,.18);color:var(--mint)}
 .cl{flex:1;overflow-y:auto}
 .row{display:flex;gap:12px;padding:10px 14px;cursor:pointer;border:0;background:none;color:var(--ink);width:100%;text-align:left;font:inherit;border-bottom:1px solid rgba(34,52,84,.5)}
@@ -133,6 +134,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 <aside class="col sd">
  <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v4 conversas · áudio</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
  <div class="sb"><input id="q" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar nome ou telefone" autocomplete="off"></div>
+ <button class="alr" id="alr" data-f="need" hidden></button>
  <div class="chips" id="fl"></div>
  <div class="cl" id="cl"></div>
 </aside>
@@ -203,14 +205,16 @@ function ingest(d){
  renderAll();
 }
 const needs=x=>x.st==='new'||x.st==='failed';
+const DEZ=new Date('2026-12-01T03:00:00Z');const isDez=x=>x.hist.length&&new Date(x.hist[0].at)>=DEZ;
 const pinned=x=>S.pins.has(x.id)||/teste/i.test(x.l.label||'')||/7188$/.test(String(x.l.wa_chat_id||x.phone||'').replace(/\D/g,''));
 function match(x){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(/\D/g,'');return norm(x.name).includes(q)||(dq.length>=3&&x.phone.replace(/\D/g,'').includes(dq))||norm(x.hist.length?x.hist[x.hist.length-1].text:'').includes(q)}
-const FIL={all:x=>!x.notLead,need:x=>needs(x)&&x.hist.length&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,retomar:x=>x.st==='retomar'&&!x.notLead,ligar:x=>!x.notLead&&x.hist.length&&new Date(x.hist[0].at)>=new Date('2026-12-01T03:00:00Z')&&(x.temp==='hot'||x.l.draft_handoff===true||!!(x.qual&&x.qual.known&&x.qual.known['Ligação'])),out:x=>x.notLead};
+const FIL={all:x=>!x.notLead,need:x=>needs(x)&&isDez(x)&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,retomar:x=>x.st==='retomar'&&!x.notLead,ligar:x=>!x.notLead&&x.hist.length&&new Date(x.hist[0].at)>=new Date('2026-12-01T03:00:00Z')&&(x.temp==='hot'||x.l.draft_handoff===true||!!(x.qual&&x.qual.known&&x.qual.known['Ligação'])),out:x=>x.notLead};
 const FLAB=[['all','Todas'],['need','Não atendidas'],['retomar','Retomar'],['ligar','Ligar'],['done','Atendidas'],['fresh','Sem abrir'],['hot','Quentes'],['out','Não leads']];
 function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(FIL[S.f]||FIL.all)(x)))
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||new Date(b.at||0)-new Date(a.at||0))}
 function renderList(){
  const v=vis();
+ {const al=S.items.filter(FIL.need),a=$('alr');a.hidden=!al.length;if(al.length){const od=Math.min(...al.map(x=>{const li=x.hist.filter(m=>m.dir==='in').pop();return li?new Date(li.at).getTime():Date.now()}));const h=Math.max(0,Math.round((Date.now()-od)/36e5));a.innerHTML=`⚠ <span><b>${al.length} lead${al.length>1?'s':''} de dezembro sem resposta</b> · o mais antigo esperando há ${h<1?'menos de 1 h':h<48?h+' h':Math.round(h/24)+' dias'}. Toque para ver.</span>`}}
  $('fl').innerHTML=FLAB.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`).join('');
  $('cl').innerHTML=v.length?v.map(x=>{const lm=x.hist.length?x.hist[x.hist.length-1]:null;
   return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='retomar'?'<span class="tg">Retomar '+x.fu+'/3</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
