@@ -182,6 +182,8 @@ function derive(ms,ob,l){
  // WhatsApp Business' automatic greeting is not a reply; the server's needs_reply has the last word
  const lr=[...ms].reverse().find(m=>m.msg_type!=='automated_greeting_message');
  if(lr&&lr.dir==='out'&&!(l&&l.needs_reply===true))return {st:'waiting'};
+ // new lead: only the Gabi audio goes first; no text until the lead answers it (server sets needs_reply=false)
+ if(lr&&lr.dir==='in'&&l&&l.needs_reply===false)return {st:'waiting'};
  return {st:'new'};
 }
 function ingest(d){
