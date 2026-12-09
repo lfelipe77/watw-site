@@ -80,7 +80,7 @@ body{overflow:hidden;background:var(--bg)}
 .tk{color:#6fc3ff}
 .cp{background:var(--surface);border-top:1px solid var(--rule);padding:8px 12px}
 .sg{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mint);margin:0 4px 6px;flex-wrap:wrap}
-.sg.w{color:var(--mute)}.sg button{font:12.5px var(--fb);background:none;border:0;color:var(--blue);cursor:pointer;text-decoration:underline;padding:0}
+.sg.w{color:var(--mute)}.gr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--ink,#e8eef7);margin:0 4px 8px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:rgba(124,240,197,.06)}.gr label{display:flex;gap:6px;align-items:center;cursor:pointer}.gr button{font:12.5px var(--fb);background:none;border:1px solid var(--rule);color:var(--blue);border-radius:12px;padding:2px 10px;cursor:pointer}.gr .ge{color:#f0b429;width:100%;font-size:12px}.sg button{font:12.5px var(--fb);background:none;border:0;color:var(--blue);cursor:pointer;text-decoration:underline;padding:0}
 .cr{display:flex;gap:8px;align-items:flex-end}
 textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:20px;padding:10px 16px;min-height:44px;max-height:160px;resize:none}
 .sn{width:46px;height:46px;border-radius:50%;border:0;background:var(--mint);color:#06210f;font:800 20px var(--fb);cursor:pointer;flex:none}
@@ -131,7 +131,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 <div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 <div class="wa" id="wa">
 <aside class="col sd">
- <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v3 conversas</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
+ <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v4 conversas · áudio</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
  <div class="sb"><input id="q" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar nome ou telefone" autocomplete="off"></div>
  <div class="chips" id="fl"></div>
  <div class="cl" id="cl"></div>
@@ -167,7 +167,7 @@ const dlabel=iso=>{const d=new Date(iso);if(isNaN(d))return String(iso||'').spli
 const lt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso).split('-').reverse().slice(0,2).join('/');return d.toLocaleDateString('pt-BR')===new Date().toLocaleDateString('pt-BR')?hm(iso):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
 const ERR={generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.'};
 const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'')+(m.transcript?': “'+m.transcript+'”':'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
-let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,panel:!matchMedia('(max-width:1100px)').matches,pins:new Set()};
+let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,panel:!matchMedia('(max-width:1100px)').matches,pins:new Set(),g:{mode:'off',seconds:null,elig:new Set(),ob:new Map()},gx:{}};
 let last=null;
 function toast(t,undo){$('toastTxt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},6000)}
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').hidden=true});
@@ -183,6 +183,7 @@ function derive(ms,ob){
 function ingest(d){
  const MS=new Map();(d.messages||[]).forEach(m=>{(MS.get(m.lead_id)||MS.set(m.lead_id,[]).get(m.lead_id)).push({dir:m.direction==='out'?'out':'in',text:m.body,at:m.sent_at,msg_type:m.msg_type,audio_seconds:m.audio_seconds,transcript:m.transcript})});
  const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
+ const G=d.greeting||{};S.g={mode:G.mode||'off',seconds:G.seconds||null,elig:new Set(G.eligible||[]),ob:new Map((G.outbox||[]).map(r=>[r.lead_id,r]))};
  S.items=(d.leads||[]).filter(l=>l.status!=='sold').map(l=>{
   const ex=Array.isArray(l.excerpts)?l.excerpts:[];const ms=MS.get(l.id)||[];const ob=OB.get(l.id)||null;const dv=derive(ms,ob);
   const obT=ob&&['sent','queued','sending'].includes(ob.status)?new Date(ob.approved_at||ob.sent_at||0).getTime():0;const sug=l.draft_reply&&!(obT&&!(l.draft_updated_at&&new Date(l.draft_updated_at).getTime()>obT))?l.draft_reply:'';
@@ -193,7 +194,8 @@ function ingest(d){
    suggestion:sug,safe:!!l.draft_safe&&!!sug&&!l.opted_out&&l.draft_handoff!==true&&l.status!=='check'&&l.status!=='not-lead',
    qual:l.qual&&typeof l.qual==='object'?l.qual:null,paused:!!l.human_until&&new Date(l.human_until)>new Date(),
    temp:(l.qual&&l.qual.temp)||({hot:'hot',warm:'warm',cold:'cold'})[l.status]||'',notLead:l.status==='not-lead',
-   key:(l.draft_updated_at||'')+'|'+(l.draft_reply||'')+'|'+dv.st};});
+   greet:S.g.elig.has(l.id),gob:S.g.ob.get(l.id)||null,
+   key:(l.draft_updated_at||'')+'|'+(l.draft_reply||'')+'|'+dv.st+'|'+(S.g.elig.has(l.id)?'g':'')+'|'+((S.g.ob.get(l.id)||{}).status||'')};});
  if(!S.sel||!S.items.some(x=>x.id===S.sel)){S.sel=null;if(!matchMedia('(max-width:700px)').matches){const v=vis();if(v[0])S.sel=v[0].id}}
  renderAll();
 }
@@ -226,15 +228,30 @@ function renderChat(){
  if(!x.hist.length)h+='<div class="em">Conversa ainda não capturada.</div>';
  box.innerHTML=h;box.dataset.id=x.id;if(near)box.scrollTop=box.scrollHeight;
 }
+const mmss=s=>s?Math.floor(s/60)+':'+String(s%60).padStart(2,'0'):'';
+const wantG=x=>x.greet&&S.gx[x.id]!==false;
+function greetHtml(x){
+ const g=x.gob;let err='';
+ if(g&&(g.status==='failed'||g.status==='cancelled')&&g.send_error)err=`<span class="ge">O áudio de saudação não saiu: ${esc(g.send_error)}</span>`;
+ if(!x.greet)return err?`<div class="gr">${err}</div>`:'';
+ return `<div class="gr"><label><input type="checkbox" id="grc" ${wantG(x)?'checked':''}> 🎤 Mandar antes o áudio de saudação da Gabi${S.g.seconds?' ('+mmss(S.g.seconds)+')':''}</label><button type="button" data-a="gplay">▶ Ouvir</button>${S.g.mode==='test'?'<span class="tg">modo teste</span>':''}${err}</div>`;
+}
+let gAudio=null;
+function playGreeting(btn){
+ if(gAudio&&!gAudio.paused){gAudio.pause();btn.textContent='▶ Ouvir';return}
+ const go=a=>{gAudio=a;btn.textContent='⏸ Parar';a.onended=a.onpause=()=>{if(btn.isConnected)btn.textContent='▶ Ouvir'};a.play().catch(()=>toast('Este navegador não tocou o áudio.',null))};
+ if(gAudio){go(gAudio);return}
+ btn.textContent='…';call({action:'greeting_audio'}).then(r=>go(new Audio('data:'+(r.mime||'audio/ogg')+';base64,'+r.b64))).catch(()=>{btn.textContent='▶ Ouvir';toast('Não consegui carregar o áudio.',null)});
+}
 function renderComposer(force){
  const x=S.items.find(i=>i.id===S.sel);const cp=$('cp');if(!x)return;
- if(x.st==='sending'){if(cp.dataset.id===x.id&&cp.dataset.key===x.key&&cp.querySelector('.qd'))return;cp.innerHTML=`<div class="qd"><span>⏳ Na fila para enviar. Sai no WhatsApp em instantes.</span><button data-a="cancelq">Cancelar envio</button></div>`;cp.dataset.id=x.id;cp.dataset.key=x.key;return}
+ if(x.st==='sending'){if(cp.dataset.id===x.id&&cp.dataset.key===x.key&&cp.querySelector('.qd'))return;const ga=x.gob&&['queued','sending'].includes(x.gob.status);cp.innerHTML=`<div class="qd"><span>⏳ Na fila para enviar${ga?': primeiro o áudio de saudação, depois a mensagem':''}. Sai no WhatsApp em instantes.</span><button data-a="cancelq">Cancelar envio</button></div>`;cp.dataset.id=x.id;cp.dataset.key=x.key;return}
  const same=cp.dataset.id===x.id&&cp.querySelector('textarea');
  if(same&&!force&&(S.dirty[x.id]||cp.dataset.key===x.key)){updSend(x);return}
  if(!S.dirty[x.id])S.txt[x.id]=x.suggestion;
  const v=S.txt[x.id]??'';
  const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">✨ Sugestão da IA${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
- cp.innerHTML=`${sg}<div class="cr"><textarea id="ta" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem">${esc(v)}</textarea><button class="sn" id="sn" aria-label="Enviar">➤</button></div><div class="hint" id="ht" role="status">${esc(S.hint[x.id]||'')}</div><div class="kb">Enter envia · Shift+Enter nova linha · Alt+↑/↓ troca de conversa</div>`;
+ cp.innerHTML=`${sg}${greetHtml(x)}<div class="cr"><textarea id="ta" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem">${esc(v)}</textarea><button class="sn" id="sn" aria-label="Enviar">➤</button></div><div class="hint" id="ht" role="status">${esc(S.hint[x.id]||'')}</div><div class="kb">Enter envia · Shift+Enter nova linha · Alt+↑/↓ troca de conversa</div>`;
  cp.dataset.id=x.id;cp.dataset.key=x.key;autoh($('ta'));updSend(x);
 }
 function autoh(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px'}
@@ -283,7 +300,7 @@ document.addEventListener('click',e=>{
  if(e.target.id==='pkSafe'){vis().filter(x=>x.st==='new'&&x.safe).forEach(x=>S.pick.add(x.id));renderBoard();return}
  if(e.target.id==='pkGo'){const items=vis().filter(x=>S.pick.has(x.id)&&x.st==='new'&&x.safe);if(!items.length)return;const b=e.target;
   if(!b.dataset.c){b.dataset.c='1';b.textContent='Toque de novo: enviar '+items.length;setTimeout(()=>{if(b.isConnected){delete b.dataset.c;renderBoard()}},5000);return}
-  b.disabled=true;call({action:'approve_many',items:items.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random()}))}).then(r=>{S.pick.clear();ingest(r);const bb=r.batch||{};toast(`${bb.queued||0} na fila${bb.skipped?`, ${bb.skipped} ignoradas`:''}`,null)}).catch(()=>{toast('Não consegui enviar o lote.',null);renderBoard()});return}
+  b.disabled=true;call({action:'approve_many',items:items.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random(),greeting:wantG(x)}))}).then(r=>{S.pick.clear();ingest(r);const bb=r.batch||{};toast(`${bb.queued||0} na fila${bb.greetings?` (${bb.greetings} com áudio)`:''}${bb.skipped?`, ${bb.skipped} ignoradas`:''}`,null)}).catch(()=>{toast('Não consegui enviar o lote.',null);renderBoard()});return}
  const tr=e.target.closest('#bd tr.r');if(tr){S.view='chat';$('wa').classList.remove('board');$('vw').textContent='▦ Quadro';select(tr.dataset.id)}
 });
 function renderAll(){renderList();if(S.view==='board'){renderBoard();return}renderChat();renderComposer(false);renderPanel()}
@@ -301,8 +318,9 @@ function send(){
  S.cf=null;S.busy[x.id]=1;hint('');updSend(x);
  const nxt=nextNeeding(x.id);
  const key=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
- call({action:'approve',lead_id:x.id,text:txt,idem_key:key}).then(r=>{delete S.busy[x.id];S.dirty[x.id]=false;delete S.txt[x.id];S.hint[x.id]='';ingest(r);
-   toast('Na fila para enviar: '+x.name,()=>call({action:'cancel',lead_id:x.id}).then(ingest).catch(()=>{}));
+ const withG=wantG(x);
+ call({action:'approve',lead_id:x.id,text:txt,idem_key:key,greeting:withG}).then(r=>{delete S.busy[x.id];S.dirty[x.id]=false;delete S.txt[x.id];S.hint[x.id]='';ingest(r);
+   toast('Na fila para enviar: '+x.name+(withG&&r.batch&&r.batch.greeting?' (com áudio de saudação)':''),()=>call({action:'cancel',lead_id:x.id}).then(ingest).catch(()=>{}));
    if(nxt&&S.sel===x.id)select(nxt.id)})
  .catch(e=>{delete S.busy[x.id];hint((e&&e.rej&&ERR[e.rej])||'Não consegui enviar. Tente de novo.');updSend(x);if(e&&e.rej==='already_queued'){toast(ERR.already_queued,null);refresh()}});
 }
@@ -311,6 +329,7 @@ function act(a){
  if(a==='back'){S.sel=null;$('wa').classList.remove('chat');renderAll();return}
  if(a==='panel'){S.panel=!S.panel;$('pn').dataset.id='';renderPanel();return}
  if(!x)return;
+ if(a==='gplay'){const b=document.querySelector('[data-a="gplay"]');if(b)playGreeting(b);return}
  if(a==='cancelq'){call({action:'cancel',lead_id:x.id}).then(r=>{ingest(r);toast('Envio cancelado',null)}).catch(()=>toast('Não consegui cancelar.',null));return}
  if(a==='usesug'){S.dirty[x.id]=false;$('cp').dataset.key='';renderComposer(true);return}
  if(a==='pin'){S.pins.has(x.id)?S.pins.delete(x.id):S.pins.add(x.id);renderAll();return}
@@ -326,6 +345,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#sn')){send();return}
  const a=e.target.closest('[data-a]');if(a)act(a.dataset.a);
 });
+document.addEventListener('change',e=>{if(e.target.id==='grc'){const x=S.items.find(i=>i.id===S.sel);if(x)S.gx[x.id]=e.target.checked}});
 document.addEventListener('input',e=>{if(e.target.id==='ta'){const x=S.items.find(i=>i.id===S.sel);if(x){S.txt[x.id]=e.target.value;S.dirty[x.id]=true;S.cf=null;updSend(x)}autoh(e.target)}});
 document.addEventListener('keydown',e=>{
  if(e.target.id==='ta'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(max-width:700px)').matches){e.preventDefault();send();return}
@@ -336,7 +356,7 @@ $('batch').addEventListener('click',()=>{
  const v=S.items.filter(x=>x.st==='new'&&x.safe);if(!v.length)return;const bt=$('batch');
  if(!bt.dataset.c){bt.dataset.c='1';bt.textContent='Toque de novo: enviar '+v.length;clearTimeout(bt._t);bt._t=setTimeout(()=>{delete bt.dataset.c;renderList()},5000);return}
  delete bt.dataset.c;
- call({action:'approve_many',items:v.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random()}))}).then(r=>{ingest(r);const b=r.batch||{};toast(`${b.queued||0} na fila${b.skipped?`, ${b.skipped} ignoradas`:''}`,null)}).catch(()=>toast('Não consegui enviar o lote.',null));
+ call({action:'approve_many',items:v.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random(),greeting:wantG(x)}))}).then(r=>{ingest(r);const b=r.batch||{};toast(`${b.queued||0} na fila${b.greetings?` (${b.greetings} com áudio)`:''}${b.skipped?`, ${b.skipped} ignoradas`:''}`,null)}).catch(()=>toast('Não consegui enviar o lote.',null));
 });
 let POLL=null;
 const refresh=()=>{const p=pwd();if(p&&!document.hidden)csFeed(p).then(ingest).catch(()=>{})};
