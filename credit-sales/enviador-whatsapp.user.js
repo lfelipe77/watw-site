@@ -323,7 +323,7 @@
 
   // ---------- READER: new messages + phone numbers, straight from WhatsApp Web's memory ----------
   // Reads the in-page data store, so it never opens a chat and never marks anything as read.
-  const READ_MS = 60000;
+  const READ_MS = 30000; // new messages reach the system within ~30 s (phrase messages instantly)
   let reading = false, lastRead = 0;
   const SKIP_TYPES = new Set(['e2e_notification', 'notification_template', 'gp2', 'protocol', 'ciphertext', 'call_log', 'notification', 'broadcast_notification']);
   const mmss = (s) => { s = Math.round(Number(s) || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
