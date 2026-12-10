@@ -11,15 +11,16 @@
   ['resp-taxas','Taxas / juros',/\btaxas?\b|juros|adm(inistra)|fundo de reserva|custo extra|tem algum custo/],
   ['resp-seguro','É seguro? / confiança',/e seguro|[eé] confi[aá]vel|golpe|fraude|\bseguro\b|\bseguran[cç]a|empresa (e|[eé]) (s[eé]ria|real)|\bcnpj\b/],
   ['resp-documentos','Documentos',/document|\bcpf\b|\brg\b|comprovante de|o que (eu )?preciso (pra|para|levar|enviar)|o que precisa/],
-  ['resp-boleto','Boleto',/boleto|2.? via|segunda via|vencimento|data de pagamento/],
+  ['resp-boleto','Financiamento / boleto',/financ|boleto|carn[eê]/],
   ['resp-entrada','Entrada',/\bentrada\b|sinal\b|preciso (dar|pagar) (uma )?entrada|primeira parcela/],
-  ['resp-pagamento','Forma de pagamento',/\bpix\b|cart[aã]o|d[eé]bito|como (eu )?pago|forma de pagamento|pagar (a|as) parcela|d[aá] pra pagar/],
+  ['resp-pagamento','Forma de pagamento',/\bpix\b|cart[aã]o|d[eé]bito|como (eu )?pago|forma de pagamento|pagar (a|as) parcela|d[aá] pra pagar|vencimento|data de pagamento|escolher o dia|2.? via|segunda via/],
   ['resp-local','Onde fica / presencial',/onde (fica|voc[eê]s|vcs|[eé] a)|endere[cç]o|cidade|presencial|escrit[oó]rio|loja/],
   ['resp-carro-casa','Carro, casa, imóvel',/\bcarro\b|\bcasa\b|im[oó]vel|apartamento|\bapto?\b|terreno|autom[oó]vel|\bhb20\b|\bonix\b|\bstrada\b/],
   ['resp-contratar','Como contratar',/como (eu )?(fa[cç]o|contrato|fecho|entro|compro|consigo)|quero (contratar|fechar|entrar|comprar)|como (funciona )?(pra|para) (contratar|entrar|fechar)|vamos fechar|pode fechar/],
   ['resp-motos','Quais motos',/qua(l|is) (as )?motos?|que motos?|aceitam? moto|trabalha[m]? com (moto|kawasaki|honda|yamaha)|tem (a )?(z\s?\d{3}|cg|lander|moto)|modelos?\b|\bz\s?\d{3}\b|\bcg\s?\d{3}\b|\blander\b|\bninja\b|\bbiz\b|\bpop\b|\bpcx\b/],
   ['resp-parcelas','Quantas parcelas / valor mensal',/quantas parcelas|valor (da|das) parcela|parcela (de|fica|m[ií]nima)|quanto (fica|[eé]) (a|por) parcela|parcelas? (mensais?|por m[eê]s)/],
   ['resp-prazo','Prazo',/prazo|quantos meses|em quantos meses|quanto tempo|quantos anos|dura quanto|\b\d+\s?meses\b/],
+  ['resp-carta','Como funciona a carta',/como funciona (a )?carta|carta de cr[eé]dito funciona|dinheiro do banco|[eé] do banco|como (a )?carta/],
   ['resp-tabela','Preço / tabela',/pre[cç]o|tabela|valores?\b|quanto (custa|fica|sai|[eé])|simul|cartas?|cr[eé]dito de|me passa os valores|quanto (eu )?pago/],
   ['resp-consorcio','É consórcio? / como funciona',/cons[oó]rcio|como (isso )?funciona|que (que )?[eé] isso|o que [eé] (isso|esse)|me explica|explica/]
  ];
