@@ -549,7 +549,7 @@ function renderDash(){
 function openDash(){
  let el=$('dash');
  if(!el){el=document.createElement('div');el.id='dash';el.className='dash';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Dashboard de controle');
-  el.innerHTML='<div class="dhd"><div><h2>Dashboard de controle</h2><span class="dupd"></span></div><button type="button" class="dx" aria-label="Fechar dashboard">✕ Fechar</button></div><div class="dbody"></div>';
+  el.innerHTML='<div class="dhd"><div><h2>Dashboard de controle</h2><span class="dupd"></span> <a href="../dashboard/" target="_blank" rel="noopener" style="color:var(--mint);font-weight:700;margin-left:8px">Fábrica ao vivo (tela grande) ↗</a></div><button type="button" class="dx" aria-label="Fechar dashboard">✕ Fechar</button></div><div class="dbody"></div>';
   document.body.appendChild(el);
   el.addEventListener('click',e=>{if(e.target.closest('.dx')){closeDash();return}
    const o=e.target.closest('[data-open]');if(o){const id=o.dataset.open;closeDash();select(id);return}
