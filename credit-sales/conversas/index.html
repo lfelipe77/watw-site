@@ -146,6 +146,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .lt .og>b{display:block;font:700 14px var(--fb);color:#ffd27a;margin-bottom:6px}
 .lt .it2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--rule)}
 .lt .it2 button{min-height:36px;border-radius:18px;padding:0 14px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:700 13px var(--fb);cursor:pointer}
+.lt .og.rd{background:rgba(255,107,139,.08);border-color:rgba(255,107,139,.35)}.lt .og.rd>b{color:#ff9bb1}.lt .og.rd .ck i.no{background:var(--redBg);color:#ff9bb1}.lt .it3{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;cursor:pointer}.lt .it3 input{width:22px;height:22px;margin-top:2px;accent-color:#ffc857}
 .lt .og .ck i.no{background:rgba(255,200,87,.16);color:#ffd27a}
 .lt .ft{display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--rule)}
 .lt .ft button{min-height:44px;border-radius:22px;padding:0 20px;font:700 15px var(--fb);cursor:pointer;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
@@ -292,7 +293,17 @@ const FIL={all:x=>!x.notLead,need:x=>needs(x)&&isDez(x)&&!x.notLead,done:x=>(x.s
 const FLAB=[['all','Todas'],['need','Não atendidas'],['retomar','Retomar'],['ligar','Ligar'],['done','Atendidas'],['fresh','Sem abrir'],['hot','Quentes'],['out','Não leads']];
 const okLote=x=>(x.st==='new'||x.st==='retomar')&&!!x.suggestion&&x.safe&&!x.notLead&&!x.l.opted_out;
 const grpOf=x=>x.st==='retomar'?'Retomada '+(x.fu||1)+' de 3':(x.hist.some(m=>m.dir==='out')?'Resposta ao cliente':'Primeira resposta');
-function batchScope(){const g=[],o=[];vis().forEach(x=>{if(!(x.st==='new'||x.st==='retomar')||!x.suggestion||x.notLead||x.l.opted_out)return;(x.safe?g:o).push(x)});return {green:g,orange:o}}
+// 3 níveis de risco (Felipe, 10/12): verde = segura (lote de um toque), laranja = risco moderado (você marca à mão, depois de ler), vermelho = risco alto (só abrir a conversa).
+const riskOf=x=>{const t=x.suggestion||'',hi=[],md=[];
+ if(/R\$\s?\d|\d+\s?%|\bparcelas? de\b/i.test(t))hi.push('fala de valor ou parcela');
+ if(/cons[oó]rcio/i.test(t))hi.push('usa a palavra “consórcio”');
+ if(x.l.draft_handoff===true)hi.push('ligação, horário ou dúvida para você');
+ if(x.l.status==='check')hi.push('lead para checar');
+ if(t.length>1500)hi.push('texto longo demais');
+ if(x.paused)hi.push('IA pausada nesta conversa');
+ if(!hi.length&&!x.safe){if(x.qual&&x.qual.video)md.push('vai junto o vídeo da moto');if(!x.l.draft_safe)md.push('a IA pediu sua leitura');if(!md.length)md.push('precisa da sua leitura')}
+ return hi.length?{lvl:'r',why:hi}:md.length?{lvl:'o',why:md}:{lvl:'g',why:[]}};
+function batchScope(){const g=[],o=[],r=[];vis().forEach(x=>{if(!(x.st==='new'||x.st==='retomar')||!x.suggestion||x.notLead||x.l.opted_out)return;const k=riskOf(x).lvl;(k==='g'&&x.safe?g:k==='o'?o:r).push(x)});return {green:g,orange:o,red:r}}
 function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(FIL[S.f]||FIL.all)(x)))
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||new Date(b.at||0)-new Date(a.at||0))}
 function renderList(){
@@ -301,7 +312,7 @@ function renderList(){
  $('fl').innerHTML=FLAB.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`).join('');
  $('cl').innerHTML=v.length?v.map(x=>{const lm=x.hist.length?x.hist[x.hist.length-1]:null;
   return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='retomar'?'<span class="tg">Retomar '+x.fu+'/3</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
- const sc=batchScope();const safe=sc.green.length;const bt=$('batch');bt.hidden=!safe;bt.textContent=safe?'✓✓ Aprovar '+safe+' seguras'+(S.f!=='all'&&!S.q.trim()?' · '+((FLAB.find(f=>f[0]===S.f)||[])[1]||''):''):'';delete bt.dataset.c;
+ const sc=batchScope();const safe=sc.green.length;const bt=$('batch');bt.hidden=!safe&&!sc.orange.length;bt.textContent=(safe?'✓✓ Aprovar '+safe+' seguras':'🟠 Revisar '+sc.orange.length+' moderadas')+(S.f!=='all'&&!S.q.trim()?' · '+((FLAB.find(f=>f[0]===S.f)||[])[1]||''):'');delete bt.dataset.c;
  if(S.view==='board')renderBoard();
 }
 function renderChat(){
@@ -346,7 +357,7 @@ function renderComposer(force){
  if(same&&!force&&(S.dirty[x.id]||cp.dataset.key===x.key)){updSend(x);return}
  if(!S.dirty[x.id])S.txt[x.id]=x.suggestion;
  const v=S.txt[x.id]??'';
- const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">${x.st==='retomar'?'↻ Retomada '+x.fu+' de 3 sugerida pela IA (o cliente parou de responder)':'✨ Sugestão da IA'}${x.safe?' · <span class="tg sf">segura: envia com 1 toque</span>':' · confira antes de enviar'}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
+ const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">${x.st==='retomar'?'↻ Retomada '+x.fu+' de 3 sugerida pela IA (o cliente parou de responder)':'✨ Sugestão da IA'}${x.safe?' · <span class="tg sf">🟢 segura: envia com 1 toque</span>':(()=>{const k=riskOf(x);return k.lvl==='o'?' · 🟠 risco moderado: '+esc(k.why.join(', ')):' · 🔴 risco alto: '+esc(k.why.join(', '))})()}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
  cp.innerHTML=`${sg}${greetHtml(x)}<div class="cr"><textarea id="ta" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem">${esc(v)}</textarea><button class="sn" id="sn" aria-label="Enviar">➤</button></div><div class="hint" id="ht" role="status">${esc(S.hint[x.id]||'')}</div><div class="kb">Enter envia · Shift+Enter nova linha · Alt+↑/↓ troca de conversa</div>`;
  cp.dataset.id=x.id;cp.dataset.key=x.key;autoh($('ta'));updSend(x);
 }
@@ -384,7 +395,7 @@ function renderBoard(){
   <td class="ms3">${miss.length?miss.map(esc).join(', '):''}</td>
   <td><span class="tg2 st-${sc}">${sl}</span>${x.paused?' <span class="tg2 no">IA pausada</span>':''}</td>
   <td style="white-space:nowrap">${lm?esc(hm(lm.at)):''}</td>
-  <td><div class="sgt">${x.suggestion?(x.safe?'✓ ':'')+esc(x.suggestion):(lm?esc(lm.text||''):'')}</div></td></tr>`}).join('');
+  <td><div class="sgt">${x.suggestion?(()=>{const k=riskOf(x);return `<span title="${esc(k.lvl==='g'?'segura':k.why.join(', '))}">${k.lvl==='g'&&x.safe?'🟢':k.lvl==='o'?'🟠':'🔴'}</span> `})()+esc(x.suggestion):(lm?esc(lm.text||''):'')}</div></td></tr>`}).join('');
  $('bd').innerHTML=`<div class="bar"><div class="t">Quadro <span style="font:400 12px var(--fm);opacity:.6">${v.length} conversas · filtros e busca à esquerda</span></div></div>
  <div class="bt"><label><input type="checkbox" id="pkAll" ${v.length&&sel.length===v.length?'checked':''}> Selecionar todas</label><span><b>${sel.length}</b> selecionadas · <b>${okSel.length}</b> seguras</span><button id="pkSafe" class="g">Selecionar seguras (${okAll.length})</button><button id="pkGo" ${okSel.length?'':'disabled'}>✓✓ Revisar e aprovar ${okSel.length} seguras</button></div>${gchips}
  <div class="bw"><table class="tb"><thead><tr><th></th><th>Cliente</th><th>Qualificação</th><th>O que sabemos</th><th>Falta saber</th><th>Estado</th><th>Último</th><th>Sugestão da IA / última msg</th></tr></thead><tbody>${rows||'<tr><td colspan="8" style="padding:30px;text-align:center;color:var(--mute)">Nenhuma conversa neste filtro.</td></tr>'}</tbody></table></div>`;
@@ -554,27 +565,31 @@ window.addEventListener('cs-ctl',()=>{if(DB.open)renderDash()});
 $('batch').addEventListener('click',()=>openLote(batchScope(),S.q.trim()?'busca':((FLAB.find(f=>f[0]===S.f)||[])[1]||'Todas')));
 function openLote(sc,grp){
  // revisão do lote: vale para o grupo que está na tela (filtro atual) ou para as selecionadas no Quadro. Verde = segura (dá para enviar), laranja = só leitura, abrir a conversa.
- if(!sc.green.length)return;
+ if(!sc.green.length&&!(sc.orange||[]).length)return;sc.orange=sc.orange||[];sc.red=sc.red||[];
  const first=x=>!x.hist.some(m=>m.dir==='out');
  const typ=x=>(x.st==='retomar'?'Retomada '+(x.fu||1)+' de 3':(first(x)?'Primeira resposta':'Resposta ao cliente'))+(wantG(x)?' + áudio da Gabi':'')+((x.qual&&x.qual.video)?' + vídeo':'');
  const chk=x=>{const t=x.suggestion||'';return [[!/R\$/.test(t),'sem valor em R$'],[!/cons[oó]rcio/i.test(t),'sem “consórcio”'],[t.length<=1500,'tamanho ok'],[!x.l.opted_out&&!x.notLead,'contato válido'],[x.l.draft_handoff!==true,'sem ligação/horário']]};
  const rows=sc.green.slice(0,50).map(x=>{const c=chk(x);return {x,c,ok:c.every(k=>k[0])}});
- const why=x=>{const t=x.suggestion||'',w=[];if(!x.l.draft_safe)w.push('a IA pediu sua leitura');if(/R\$/.test(t))w.push('tem valor em R$');if(/cons[oó]rcio/i.test(t))w.push('fala “consórcio”');if(x.l.draft_handoff===true)w.push('ligação ou horário');if(x.l.status==='check')w.push('lead para checar');return w.length?w:['precisa da sua leitura']};
+ const why=x=>riskOf(x).why;const om=sc.orange.slice(0,50);
  const cnt={};rows.forEach(r=>{const t=typ(r.x);cnt[t]=(cnt[t]||0)+1});
  const old=document.getElementById('lote');if(old)old.remove();
  const el=document.createElement('div');el.className='lt';el.id='lote';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Revisar mensagens do lote');
- const orange=sc.orange.length?`<div class="og"><b>🟠 ${sc.orange.length} para você ler antes (não entram no lote)</b>${sc.orange.map(x=>`<div class="it2"><div><b>${esc(x.name)}</b> <span class="tg2 st-w">${esc(typ(x))}</span><p class="tx">${esc(x.suggestion)}</p><div class="ck">${why(x).map(w=>`<i class="no">${esc(w)}</i>`).join('')}</div></div><button type="button" data-open="${esc(x.id)}">Abrir</button></div>`).join('')}</div>`:'';
- el.innerHTML=`<div class="bx"><div class="hd2"><h2>${esc(grp)}: revisar ${rows.length} mensagens antes de enviar</h2><div class="sm">${Object.entries(cnt).map(([t,n])=>`<span>🟢 ${n} · ${esc(t)}</span>`).join('')}${sc.orange.length?`<span>🟠 ${sc.orange.length} para revisar</span>`:''}</div><p class="why">Só entram as que a IA marcou como seguras, do grupo que está na tela. Cada uma passa por estas verificações; a que falhar em alguma vem desmarcada. Desmarque as que não quiser enviar.${sc.green.length>50?' Enviamos 50 por vez; o resto fica para o próximo lote.':''}</p></div><div class="ls">${rows.map((r,i)=>`<label class="it"><input type="checkbox" data-i="${i}" ${r.ok?'checked':''}><div><b>${esc(r.x.name)}</b> <span class="tg2 st-w">${esc(typ(r.x))}</span><p class="tx">${esc(r.x.suggestion)}</p><div class="ck">${r.c.map(k=>`<i class="${k[0]?'':'no'}">${k[0]?'✓':'✗'} ${esc(k[1])}</i>`).join('')}</div></div></label>`).join('')}${orange}</div><div class="ft"><button type="button" id="ltN">Cancelar</button><button type="button" class="go" id="ltY"></button></div></div>`;
+ const orange=om.length?`<div class="og"><b>🟠 ${om.length} com risco moderado: leia e marque só as que quiser enviar</b>${om.map((x,k)=>`<div class="it2"><label class="it3"><input type="checkbox" data-o="${k}"><div><b>${esc(x.name)}</b> <span class="tg2 st-w">${esc(typ(x))}</span><p class="tx">${esc(x.suggestion)}</p><div class="ck">${why(x).map(w=>`<i class="no">${esc(w)}</i>`).join('')}</div></div></label><button type="button" data-open="${esc(x.id)}">Abrir</button></div>`).join('')}</div>`:'';
+ const red=sc.red.length?`<div class="og rd"><b>🔴 ${sc.red.length} com risco alto: só abrindo a conversa</b>${sc.red.map(x=>`<div class="it2"><div><b>${esc(x.name)}</b> <span class="tg2 st-w">${esc(typ(x))}</span><p class="tx">${esc(x.suggestion)}</p><div class="ck">${why(x).map(w=>`<i class="no">${esc(w)}</i>`).join('')}</div></div><button type="button" data-open="${esc(x.id)}">Abrir</button></div>`).join('')}</div>`:'';
+ el.innerHTML=`<div class="bx"><div class="hd2"><h2>${esc(grp)}: revisar ${rows.length+om.length} mensagens antes de enviar</h2><div class="sm">${Object.entries(cnt).map(([t,n])=>`<span>🟢 ${n} · ${esc(t)}</span>`).join('')}${om.length?`<span>🟠 ${om.length} risco moderado</span>`:''}${sc.red.length?`<span>🔴 ${sc.red.length} risco alto</span>`:''}</div><p class="why">🟢 Seguras já vêm marcadas, cada uma passa pelas verificações e a que falhar vem desmarcada. 🟠 Moderadas vêm desmarcadas: leia e marque só as que quiser. 🔴 Risco alto não sai daqui: abra a conversa.${sc.green.length>50?' Enviamos 50 por vez; o resto fica para o próximo lote.':''}</p></div><div class="ls">${rows.map((r,i)=>`<label class="it"><input type="checkbox" data-i="${i}" ${r.ok?'checked':''}><div><b>${esc(r.x.name)}</b> <span class="tg2 st-w">${esc(typ(r.x))}</span><p class="tx">${esc(r.x.suggestion)}</p><div class="ck">${r.c.map(k=>`<i class="${k[0]?'':'no'}">${k[0]?'✓':'✗'} ${esc(k[1])}</i>`).join('')}</div></div></label>`).join('')}${orange}${red}</div><div class="ft"><button type="button" id="ltN">Cancelar</button><button type="button" class="go" id="ltY"></button></div></div>`;
  document.body.appendChild(el);
  const upd=()=>{const n=el.querySelectorAll('input:checked').length;const g=el.querySelector('#ltY');g.textContent='Enviar '+n+' selecionada'+(n===1?'':'s');g.disabled=!n};
  const close=()=>{el.remove();document.removeEventListener('keydown',esc2)};
  const esc2=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc2);
  el.addEventListener('change',upd);el.addEventListener('click',e=>{if(e.target===el){close();return}const o=e.target.closest('[data-open]');if(o){const id=o.dataset.open;close();select(id)}});
  el.querySelector('#ltN').addEventListener('click',close);
- el.querySelector('#ltY').addEventListener('click',()=>{
-  const sel=[...el.querySelectorAll('input:checked')].map(i=>rows[+i.dataset.i].x);if(!sel.length)return;
-  el.querySelector('#ltY').disabled=true;
-  call({action:'approve_many',items:sel.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random(),greeting:wantG(x)}))}).then(r=>{close();S.pick.clear();ingest(r);const b=r.batch||{};toast(`${b.queued||0} na fila${b.greetings?` (${b.greetings} com áudio)`:''}${b.skipped?`, ${b.skipped} ignoradas`:''}`,null)}).catch(()=>{close();toast('Não consegui enviar o lote.',null)});
+ el.querySelector('#ltY').addEventListener('click',async()=>{
+  const sel=[...el.querySelectorAll('input[data-i]:checked')].map(i=>rows[+i.dataset.i].x),mo=[...el.querySelectorAll('input[data-o]:checked')].map(i=>om[+i.dataset.o]);if(!sel.length&&!mo.length)return;
+  el.querySelector('#ltY').disabled=true;let q=0,sk=0,gr=0,last=null,fail=0;
+  try{if(sel.length){last=await call({action:'approve_many',items:sel.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random(),greeting:wantG(x)}))});const b=last.batch||{};q+=b.queued||0;sk+=b.skipped||0;gr+=b.greetings||0}}catch(e){fail++}
+  // moderadas: cada uma vai como um Aprovar normal, com o texto que a Ana leu aqui
+  for(const x of mo){try{const v=x.qual&&x.qual.video;last=await call({action:'approve',lead_id:x.id,text:x.suggestion,idem_key:'m'+Date.now()+Math.random(),greeting:wantG(x),...(v?{video:v}:{})});q++}catch(e){sk++}}
+  close();S.pick.clear();if(last)ingest(last);toast(fail?'Não consegui enviar o lote.':`${q} na fila${gr?` (${gr} com áudio)`:''}${sk?`, ${sk} ignoradas`:''}`,null);
  });
  upd();el.querySelector('#ltN').focus();
 }
