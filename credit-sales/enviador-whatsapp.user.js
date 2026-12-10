@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.6.1
+// @version      1.6.2
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -24,7 +24,7 @@
   const POLL_MS = 20000;          // checks the queue every 20 s
   const MIN_GAP_MS = 30000;       // at least 30 s between two sends
   const AFTER_AUDIO_MS = [8000, 15000]; // the text that follows a greeting audio goes 8-15 s later, like a person typing
-  const MAX_PER_HOUR = 20;        // hard cap, keeps volume low
+  const MAX_PER_HOUR = 0;         // 0 = no hourly cap: Ana decides the volume (30 s gap between sends stays)
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const norm = (s) => String(s || '').normalize('NFC').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/g, '')).join('\n').trim();
   const flat = (s) => norm(s).replace(/\s+/g, ' ');
@@ -460,7 +460,7 @@
     const now = Date.now();
     sentLog = sentLog.filter((t) => now - t < 3600000);
     if (now - lastSend < gap && !autoDue) return show();
-    if (sentLog.length >= MAX_PER_HOUR) return show('limite de ' + MAX_PER_HOUR + '/hora');
+    if (MAX_PER_HOUR && sentLog.length >= MAX_PER_HOUR) return show('limite de ' + MAX_PER_HOUR + '/hora');
 
     const r = await api({ action: 'claim', audio_ok: true, video_ok: true });
     if (r.status === 401) { GM_setValue('pw', ''); return show('senha errada'); }
