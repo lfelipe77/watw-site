@@ -130,7 +130,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .ctl{margin:0 12px 8px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);font:12.5px var(--fb);color:var(--mute)}
 .ctl .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ctl .r+.r{margin-top:6px}
 .ctl button{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:14px;padding:4px 10px;font:600 12.5px var(--fb);cursor:pointer}
-.ctl details.cx>summary{cursor:pointer;margin:0;list-style-position:inside}.ctl details.cx[open]>summary{margin-bottom:6px}.ctl .on{color:var(--mint)}.ctl .off{color:var(--red)}.ctl details summary{cursor:pointer;margin-top:6px}.ctl details a{display:block;color:var(--blue);margin:3px 0 0 12px}
+.ctl details.cx>summary{cursor:pointer;margin:0;list-style-position:inside}.ctl details.cx[open]>summary{margin-bottom:6px}.ctl .fls{margin-top:8px;padding:8px;border-radius:10px;background:rgba(255,107,139,.08);border:1px solid rgba(255,107,139,.3)}.ctl .fls>b{color:#ff9bb1}.ctl .fls p{margin:4px 0 6px}.ctl .fi{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:3px 0}.ctl .fi span{color:var(--ink)}.ctl{max-height:55vh;overflow:auto}.ctl .on{color:var(--mint)}.ctl .off{color:var(--red)}.ctl details summary{cursor:pointer;margin-top:6px}.ctl details a{display:block;color:var(--blue);margin:3px 0 0 12px}
 .lt{position:fixed;inset:0;z-index:70;background:rgba(5,10,22,.7);display:flex;align-items:flex-end;justify-content:center}
 .lt .bx{background:var(--panel);color:var(--ink);width:min(720px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;border:1px solid var(--rule)}
 @media(min-width:700px){.lt{align-items:center}.lt .bx{border-radius:18px}}
@@ -435,6 +435,7 @@ document.addEventListener('click',e=>{
  const tr=e.target.closest('#bd tr.r');if(tr){S.view='chat';$('wa').classList.remove('board');$('vw').textContent='▦ Quadro';select(tr.dataset.id)}
 });
 function renderAll(){renderList();if(S.view==='board'){renderBoard();return}renderChat();renderComposer(false);renderPanel()}
+window.csOpen=id=>{if(S.view==='board')setView('chat');select(id)};
 function select(id){S.sel=id;S.cf=null;$('wa').classList.add('chat');renderAll();const t=$('ta');if(t&&!matchMedia('(max-width:700px)').matches)t.focus()}
 const call=body=>csFeed(pwd(),body);
 function nextNeeding(fromId){const v=vis();const i=v.findIndex(x=>x.id===fromId);const rest=v.slice(i+1).concat(v.slice(0,i));return rest.find(x=>needs(x)&&x.id!==fromId)}
@@ -640,16 +641,17 @@ let busy=false;
 async function call(x){const r=await fetch(CF,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:tok(),...(x||{})})});if(!r.ok)throw r.status;return r.json()}
 function draw(d){window.csCtl=d;window.dispatchEvent(new Event('cs-ctl'));const on=d.send_mode!=='off',g=d.greeting_mode!=='off';
  const op=el.querySelector('details.cx');const wasOpen=op?op.open:!on;const fl=Number(d.failed_24h)||0;
- el.innerHTML=`<details class="cx"${wasOpen||!on?' open':''}><summary><b class="${on?'on':'off'}">${on?'● Envios ligados':'⏸ Envios pausados'}</b> · Gabi <b class="${g?'on':'off'}">${g?'ligada':'desligada'}</b>${fl?` · <span class="off">${fl} falhas 24 h</span>`:''} · ${ago(d.last_in_at)}</summary><div class="r"><b class="${on?'on':'off'}">${on?'● Envios ligados':'⏸ Envios pausados'}</b><button data-k="send" data-m="${on?'off':'live'}">${on?'Pausar todos os envios':'Ligar envios'}</button></div>`+
+ el.innerHTML=`<details class="cx"${wasOpen||!on?' open':''}><summary><b class="${on?'on':'off'}">${on?'● Envios ligados':'⏸ Envios pausados'}</b> · Gabi <b class="${g?'on':'off'}">${g?'ligada':'desligada'}</b>${fl?` · <span class="off">⚠ ${fl} sem envio</span>`:''} · ${ago(d.last_in_at)}</summary><div class="r">Envios: <button data-k="send" data-m="${on?'off':'live'}">${on?'Pausar todos os envios':'Ligar envios'}</button></div>`+
  `<div class="r">Áudio automático da Gabi: <b class="${g?'on':'off'}">${g?'ligado':'desligado'}</b><button data-k="greet" data-m="${g?'off':'live'}">${g?'Desligar':'Ligar'}</button></div>`+
  `<div class="r">Última mensagem recebida ${ago(d.last_in_at)} · último envio ${ago(d.last_sent_at)}</div>`+
- `<div class="r">Na fila: ${Number(d.queued)||0} · Falhas nas últimas 24 h: ${Number(d.failed_24h)||0}</div>`+
+ `<div class="r">Na fila: ${Number(d.queued)||0}</div>`+
+ (fl&&Array.isArray(d.failures)?`<div class="fls"><b>⚠ ${fl>1?fl+' mensagens não saíram':'1 mensagem não saiu'} nas últimas 24 h</b><p>O enviador não conseguiu abrir a conversa no WhatsApp. Nada é reenviado sozinho: abra e aprove de novo, ou responda direto no celular.</p>${d.failures.map(x=>`<div class="fi"><span>${esc(x.name)} · ${x.kind==='audio'?'🎤 áudio':x.kind==='video'?'🎬 vídeo':'💬 texto'}</span><button data-open="${esc(x.lead_id)}">Abrir</button></div>`).join('')}</div>`:'')+
  (d.videos&&d.videos.length?`<details><summary>🎬 Vídeos da Ana (${d.videos.length})</summary>${d.videos.map(v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.name)}</a>`).join('')}</details>`:'')+'</details>';
  el.hidden=false}
 function fail(){const t=document.getElementById('toastTxt');if(!t)return;t.textContent='Não consegui mudar. Tente de novo.';document.getElementById('undo').hidden=true;document.getElementById('toast').hidden=false;setTimeout(()=>{document.getElementById('toast').hidden=true},4000)}
 async function load(x){if(document.body.className!=='unlocked')return;if(busy){if(x)setTimeout(()=>load(x),400);return}busy=true;try{draw(await call(x))}catch(e){if(x)fail()}finally{busy=false}}
 window.csCtlAct=x=>load(x);
-el.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;b.disabled=true;load({action:b.dataset.k==='send'?'set_send_mode':'set_greeting_mode',mode:b.dataset.m})});
+el.addEventListener('click',e=>{const o=e.target.closest('button[data-open]');if(o){if(window.csOpen)window.csOpen(o.dataset.open);return}const b=e.target.closest('button[data-k]');if(!b)return;b.disabled=true;load({action:b.dataset.k==='send'?'set_send_mode':'set_greeting_mode',mode:b.dataset.m})});
 window.addEventListener('cs-data',()=>setTimeout(()=>load(),300));
 [1500,5000,12000].forEach(t=>setTimeout(()=>load(),t));setInterval(()=>load(),30000);}
 </script>
