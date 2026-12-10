@@ -150,13 +150,64 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .lt .ft{display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--rule)}
 .lt .ft button{min-height:44px;border-radius:22px;padding:0 20px;font:700 15px var(--fb);cursor:pointer;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
 .lt .ft .go{background:var(--mint);border-color:var(--mint);color:#06210f}.lt .ft .go:disabled{opacity:.45;cursor:default}
+.dash{position:fixed;inset:0;z-index:65;background:var(--bg);color:var(--ink);overflow:auto;-webkit-overflow-scrolling:touch}
+.dash[hidden]{display:none}
+html.dopen body{overflow:hidden}
+.dhd{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,3vw);background:var(--panel);border-bottom:1px solid var(--rule)}
+.dhd h2{margin:0;font:700 clamp(22px,3vw,30px)/1.1 var(--fd);letter-spacing:-.01em}
+.dupd{font-size:13px;color:var(--mute)}
+.dx{min-height:44px;border-radius:22px;padding:0 18px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:700 15px var(--fb);cursor:pointer}
+.dbody{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;padding:18px max(16px,3vw) 40px;max-width:1400px;margin:0 auto}
+.dwide{grid-column:1/-1}
+.dcard{background:var(--panel);border:1px solid var(--rule);border-radius:18px;padding:18px}
+.dcard h3{margin:0 0 12px;font:700 19px var(--fd)}
+.dcard h4{margin:16px 0 8px;font:700 14px var(--fb);color:var(--mute)}
+.dstat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px 18px;align-items:center}
+.dsw{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px}
+.dsw b.ok,.dcard b.ok{color:var(--mint)}.dsw b.bad,.dcard b.bad{color:#ff9bb1}
+.dsw button,.dlist button{min-height:40px;border-radius:20px;padding:0 14px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:700 14px var(--fb);cursor:pointer}
+.dnote{grid-column:1/-1;margin:4px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,200,87,.12);color:#ffd27a;font-size:14.5px}
+.dkpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.dk{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:14px 16px}
+.dk b{display:block;font:700 clamp(30px,4vw,42px)/1 var(--fd);font-variant-numeric:tabular-nums}
+.dk span{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
+.dk.warn b{color:#ffd27a}.dk.hot b{color:#ff9bb1}.dk.ok b{color:var(--mint)}
+.dbig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.dbig b{font:700 clamp(34px,4.5vw,48px)/1 var(--fd)}.dbig span{color:var(--mute);font-size:14.5px}
+.dr,.dday{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) auto auto;gap:10px;align-items:center;margin:7px 0;font-size:14.5px}
+.dl{color:var(--ink)}.dv{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:3ch}
+.dr em{font-style:normal;color:var(--mute);font-size:13px;min-width:4ch;text-align:right}
+.dt,.dt2{display:block;height:12px;border-radius:6px;background:var(--surface);overflow:hidden;min-width:40px}
+.dt2{height:18px;display:grid;grid-template-rows:1fr 1fr;gap:2px;background:none}
+.dt i,.dt2 i{display:block;height:100%;width:var(--w);border-radius:6px;background:var(--blue);transition:width .5s ease}
+.dt2 i{background:var(--surface);position:relative}
+.dt2 i.in{background:var(--blue)}.dt2 i.out{background:var(--mint)}
+.dt i.ok{background:var(--mint)}.dt i.warn{background:#ffc857}.dt i.bad{background:#ff6b8b}.dt i.hot{background:#ff6b8b}.dt i.in{background:var(--blue)}.dt i.out{background:var(--mint)}
+.dt i.f0{background:#8ea0ff}.dt i.f1{background:#7c9cff}.dt i.f2{background:#6fb6ff}.dt i.f3{background:#ff9bb1}.dt i.f4{background:#ffc857}.dt i.f5{background:var(--mint)}
+.dleg{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.dleg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dleg .li::before{background:var(--blue)}.dleg .lo::before{background:var(--mint)}
+.dfoot{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.dlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.dlist li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.dlist li span{color:var(--mute);overflow-wrap:anywhere}
+.dtab{width:100%;border-collapse:collapse;font-size:15px}
+.dtab th{text-align:left;font:600 13px var(--fb);color:var(--mute);padding:6px 8px;border-bottom:1px solid var(--rule)}
+.dtab td{padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.dtab td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dtab td .dt{display:inline-block;width:min(160px,40vw);vertical-align:middle;margin-right:6px}
+.dtab input{width:7.5em;min-height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:16px var(--fb);padding:0 10px}
+.dx:focus-visible,.dsw button:focus-visible,.dlist button:focus-visible,.dtab input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#dbb{width:auto;border-radius:20px;padding:0 12px;font:700 13px var(--fb);background:var(--surface);color:var(--ink)}
+@media(max-width:600px){.dkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dr,.dday{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}.dr em{display:none}.dtab th:nth-child(4),.dtab td:nth-child(4){display:none}}
+@media(prefers-reduced-motion:reduce){.dt i,.dt2 i{transition:none}}
 </style>
 </head>
 <body class="locked">
 <div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 <div class="wa" id="wa">
 <aside class="col sd">
- <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v4 conversas · áudio</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
+ <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v4 conversas · áudio</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="dbb" title="Dashboard de controle" aria-label="Abrir dashboard de controle">📊 Dashboard</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
  <div class="sb"><input id="q" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar nome ou telefone" autocomplete="off"></div>
  <div class="ctl" id="ctl" hidden aria-live="polite"></div>
  <button class="alr" id="alr" data-f="need" hidden></button>
@@ -212,6 +263,7 @@ function derive(ms,ob,l){
  return {st:'new'};
 }
 function ingest(d){
+ S.raw=d;
  const MS=new Map();(d.messages||[]).forEach(m=>{(MS.get(m.lead_id)||MS.set(m.lead_id,[]).get(m.lead_id)).push({dir:m.direction==='out'?'out':'in',text:m.body,at:m.sent_at,msg_type:m.msg_type,audio_seconds:m.audio_seconds,transcript:m.transcript})});
  const OB=new Map((d.outbox||[]).map(r=>[r.lead_id,r]));
  const G=d.greeting||{};S.videos=Array.isArray(d.videos)?d.videos:[];S.g={mode:G.mode||'off',seconds:G.seconds||null,elig:new Set(G.eligible||[]),ob:new Map((G.outbox||[]).map(r=>[r.lead_id,r]))};
@@ -229,7 +281,7 @@ function ingest(d){
    fu,greet:S.g.elig.has(l.id),gob:S.g.ob.get(l.id)||null,
    key:(l.draft_updated_at||'')+'|'+((l.qual&&l.qual.video)||'')+'|'+(l.draft_reply||'')+'|'+dv.st+'|'+(S.g.elig.has(l.id)?'g':'')+'|'+((S.g.ob.get(l.id)||{}).status||'')};});
  if(!S.sel||!S.items.some(x=>x.id===S.sel)){S.sel=null;if(!matchMedia('(max-width:700px)').matches){const v=vis();if(v[0])S.sel=v[0].id}}
- renderAll();
+ renderAll();if(typeof renderDash==='function')renderDash();
 }
 const needs=x=>x.st==='new'||x.st==='failed';
 const DEZ=new Date('2026-12-01T03:00:00Z');const isDez=x=>x.hist.length&&new Date(x.hist[0].at)>=DEZ;
@@ -393,6 +445,109 @@ document.addEventListener('keydown',e=>{
  if(e.altKey&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const v=vis();const i=v.findIndex(x=>x.id===S.sel);const n=v[Math.min(v.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))];if(n)select(n.id)}
 });
 $('q').addEventListener('input',e=>{S.q=e.target.value;renderList()});
+// ---------- Dashboard de controle: tudo calculado dos dados que o painel já recebe (sem números fixos) ----------
+const DB={open:false};
+const GK='cs-metas-v1';const goals=()=>{try{return JSON.parse(localStorage.getItem(GK)||'{}')||{}}catch(e){return {}}};
+const setGoal=(k,v)=>{const g=goals();g[k]=v;try{localStorage.setItem(GK,JSON.stringify(g))}catch(e){}};
+const dPct=(a,b)=>b?Math.round(a/b*100):0;
+const dAgo=t=>{if(!t)return '—';const m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/6e4));return m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`};
+const dHM=t=>{if(!t)return '—';const d=new Date(t);return d.toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'})};
+const dMin=s=>s<60?Math.round(s)+' s':s<3600?Math.round(s/60)+' min':(s/3600).toFixed(1).replace('.',',')+' h';
+const dNum=n=>Number(n||0).toLocaleString('pt-BR');
+function dStats(){
+ const raw=S.raw||{},msgs=(raw.messages||[]).map(m=>({...m,t:new Date(m.sent_at).getTime()})).filter(m=>!isNaN(m.t));
+ const L=S.items.filter(x=>!x.notLead),byId=new Map(S.items.map(x=>[x.id,x]));
+ const soldL=(raw.leads||[]).filter(l=>l.status==='sold');const sold=soldL.length;
+ const mStart=new Date();mStart.setDate(1);mStart.setHours(0,0,0,0);
+ const soldMonth=soldL.filter(l=>new Date(l.last_contact_at||l.last_in_at||0)>=mStart);
+ const soldValue=soldMonth.reduce((a,l)=>a+(Number(l.value_brl)||0),0);
+ const t0=new Date();t0.setHours(0,0,0,0);const today=t0.getTime();
+ const isLeadMsg=m=>{const x=byId.get(m.lead_id);return x&&!x.notLead};
+ const k={leads:L.length,newToday:L.filter(x=>x.hist.length&&new Date(x.hist[0].at).getTime()>=today).length,
+  waiting:L.filter(x=>x.st==='new'||x.st==='failed').length,retomar:S.items.filter(FIL.retomar).length,ligar:S.items.filter(FIL.ligar).length,hot:S.items.filter(FIL.hot).length,
+  inToday:msgs.filter(m=>m.direction==='in'&&m.t>=today&&isLeadMsg(m)).length,outToday:msgs.filter(m=>m.direction==='out'&&m.t>=today&&isLeadMsg(m)).length,sold};
+ // funil
+ const wrote=L.filter(x=>x.hist.some(m=>m.dir==='in')),answered=wrote.filter(x=>x.hist.some(m=>m.dir==='out'));
+ const talking=answered.filter(x=>{const fo=x.hist.findIndex(m=>m.dir==='out');return fo>=0&&x.hist.slice(fo+1).some(m=>m.dir==='in')});
+ const funnel=[['Escreveram',wrote.length],['Receberam resposta',answered.length],['Responderam de volta',talking.length],['Quentes',k.hot],['Para ligar',k.ligar],['Vendidos',sold]];
+ // atividade 7 dias
+ const days=[];for(let i=6;i>=0;i--){const d=new Date(t0);d.setDate(d.getDate()-i);const a=d.getTime(),b=a+864e5;days.push({lab:d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit'}),i:msgs.filter(m=>m.direction==='in'&&m.t>=a&&m.t<b&&isLeadMsg(m)).length,o:msgs.filter(m=>m.direction==='out'&&m.t>=a&&m.t<b&&isLeadMsg(m)).length})}
+ // tempo de resposta (últimos 7 dias): da mensagem do cliente até a nossa resposta seguinte
+ const since=today-6*864e5,rt=[];
+ L.forEach(x=>{const h=x.hist.map(m=>({...m,t:new Date(m.at).getTime()}));for(let i=0;i<h.length;i++){if(h[i].dir!=='in'||h[i].t<since)continue;if(i>0&&h[i-1].dir==='in')continue;const o=h.slice(i+1).find(m=>m.dir==='out'&&m.msg_type!=='automated_greeting_message');if(o)rt.push((o.t-h[i].t)/1e3)}});
+ rt.sort((a,b)=>a-b);const med=rt.length?rt[Math.floor(rt.length/2)]:null,u1=rt.filter(s=>s<=3600).length;
+ // robô escritor
+ const sug=L.filter(x=>(x.st==='new'||x.st==='retomar')&&x.suggestion),safe=sug.filter(x=>x.safe).length;
+ const models={};L.forEach(x=>{const m=x.qual&&x.qual.model;if(m){const n=/sonnet/i.test(m)?'Sonnet (casos difíceis)':/haiku/i.test(m)?'Haiku (dia a dia)':String(m);models[n]=(models[n]||0)+1}});
+ // envios (último texto por lead + áudio da Gabi)
+ const ob={sent:0,queued:0,sending:0,failed:0,cancelled:0,skipped:0};(raw.outbox||[]).forEach(r=>{if(r.status in ob)ob[r.status]++});
+ const gb={sent:0,queued:0,failed:0};((raw.greeting||{}).outbox||[]).forEach(r=>{if(r.status==='sent')gb.sent++;else if(r.status==='failed')gb.failed++;else if(r.status==='queued'||r.status==='sending')gb.queued++});
+ const fails=S.items.filter(x=>x.ob&&x.ob.status==='failed').sort((a,b)=>new Date(b.ob.approved_at||0)-new Date(a.ob.approved_at||0)).slice(0,6);
+ // áudios
+ const au=msgs.filter(m=>m.msg_type==='ptt'||m.msg_type==='audio'),tr=au.filter(m=>m.transcript);
+ const leadAu=au.filter(isLeadMsg),pend=leadAu.filter(m=>!m.transcript).length;
+ const audio={total:tr.length,conv:new Set(tr.map(m=>m.lead_id)).size,cli:tr.filter(m=>m.direction==='in').length,ana:tr.filter(m=>m.direction==='out').length,
+  min:tr.reduce((s,m)=>s+(Number(m.audio_seconds)||0),0)/60,pend,today:tr.filter(m=>m.t>=today).length};
+ // temperatura e retomadas
+ const temp={hot:0,warm:0,cold:0,'':0};L.forEach(x=>{temp[x.temp in temp?x.temp:'']++});
+ const fu={1:0,2:0,3:0,closed:0};L.forEach(x=>{const f=x.qual&&x.qual.followup;if(!f)return;if(f.closed)fu.closed++;else{const n=Math.min(3,Math.max(1,Number(f.n)||1));fu[n]++}});
+ const lastIn=msgs.filter(m=>m.direction==='in').reduce((a,m)=>Math.max(a,m.t),0)||null;
+ const lastAny=msgs.reduce((a,m)=>Math.max(a,m.t),0)||null;
+ const callList=S.items.filter(FIL.ligar).map(x=>{const li=x.hist.filter(m=>m.dir==='in').pop();return {x,at:li?li.at:x.at}}).sort((a,b)=>new Date(b.at||0)-new Date(a.at||0)).slice(0,8);
+ return {soldMonth:soldMonth.length,soldValue,k,funnel,days,rt:{n:rt.length,med,u1},sug:{n:sug.length,safe},models,ob,gb,fails,audio,temp,fu,lastIn,lastAny,callList,capped:msgs.length>=5000};
+}
+function dBar(lab,v,max,cls,extra){return `<div class="dr"><span class="dl">${esc(lab)}</span><span class="dt"><i class="${cls||''}" style="--w:${max?Math.max(v?2:0,v/max*100):0}%"></i></span><b class="dv">${dNum(v)}</b>${extra||''}</div>`}
+function renderDash(){
+ const el=$('dash');if(!el||!DB.open)return;const s=dStats(),c=window.csCtl||null;
+ const gl=goals();const on=c?c.send_mode!=='off':null,g=c?c.greeting_mode!=='off':null;
+ const pcOld=s.lastIn&&Date.now()-s.lastIn>2*36e5;
+ const kp=[['Leads ativos',s.k.leads,''],['Novos hoje',s.k.newToday,''],['Esperando você',s.k.waiting,s.k.waiting?'warn':''],['Para retomar',s.k.retomar,''],['Para ligar',s.k.ligar,s.k.ligar?'hot':''],['Quentes',s.k.hot,'hot'],['Recebidas hoje',s.k.inToday,''],['Enviadas hoje',s.k.outToday,'ok']];
+ const fmax=Math.max(1,...s.funnel.map(f=>f[1])),dmax=Math.max(1,...s.days.map(d=>Math.max(d.i,d.o)));
+ el.querySelector('.dbody').innerHTML=`
+ <section class="dcard dwide dstat">
+  <div class="dsw"><b class="${on===null?'':on?'ok':'bad'}">${on===null?'Chave geral: carregando…':on?'● Envios ligados':'⏸ Envios pausados'}</b>${c?`<button data-dc="send" data-m="${on?'off':'live'}">${on?'Pausar todos os envios':'Ligar envios'}</button>`:''}</div>
+  <div class="dsw"><span>Áudio automático da Gabi: <b class="${g?'ok':'bad'}">${g===null?'—':g?'ligado':'desligado'}</b></span>${c?`<button data-dc="greet" data-m="${g?'off':'live'}">${g?'Desligar':'Ligar'}</button>`:''}</div>
+  <div class="dsw"><span>Robô leu a última mensagem de cliente <b>${dAgo(s.lastIn)}</b> (${dHM(s.lastIn)})</span></div>
+  <div class="dsw"><span>Último envio <b>${dAgo(c&&c.last_sent_at)}</b> · na fila <b>${c?dNum(c.queued):'—'}</b> · falhas 24 h <b class="${c&&c.failed_24h?'bad':''}">${c?dNum(c.failed_24h):'—'}</b></span></div>
+  ${pcOld?`<p class="dnote">Se chegaram mensagens depois de ${dHM(s.lastIn)} e elas não aparecem aqui, o computador da Ana está desligado ou a aba do WhatsApp Web está fechada. O robô só lê, transcreve e envia com o PC ligado.</p>`:''}
+ </section>
+ <section class="dkpis dwide">${kp.map(([l,v,c2])=>`<div class="dk ${c2}"><b>${dNum(v)}</b><span>${esc(l)}</span></div>`).join('')}</section>
+
+ <section class="dcard dwide dgoal"><h3>Metas do mês</h3>
+  <table class="dtab"><thead><tr><th>Meta</th><th>Feito</th><th>Meta</th><th>Progresso</th></tr></thead><tbody>
+   <tr><td>Cartas vendidas</td><td class="n">${dNum(s.soldMonth)}</td><td class="n"><input type="number" min="0" step="1" inputmode="numeric" data-goal="vendas" value="${esc(gl.vendas??'')}" placeholder="definir" aria-label="Meta de cartas vendidas no mês"></td><td>${gl.vendas?`<span class="dt"><i class="ok" style="--w:${Math.min(100,dPct(s.soldMonth,gl.vendas))}%"></i></span> ${dPct(s.soldMonth,gl.vendas)}%`:'<span class="dfoot">defina a meta</span>'}</td></tr>
+   <tr><td>Valor em cartas vendidas</td><td class="n">R$ ${dNum(Math.round(s.soldValue))}</td><td class="n"><input type="number" min="0" step="1000" inputmode="numeric" data-goal="valor" value="${esc(gl.valor??'')}" placeholder="definir" aria-label="Meta de valor em cartas vendidas no mês"></td><td>${gl.valor?`<span class="dt"><i class="ok" style="--w:${Math.min(100,dPct(s.soldValue,gl.valor))}%"></i></span> ${dPct(s.soldValue,gl.valor)}%`:'<span class="dfoot">defina a meta</span>'}</td></tr>
+   <tr><td>Respostas enviadas hoje</td><td class="n">${dNum(s.k.outToday)}</td><td class="n"><input type="number" min="0" step="1" inputmode="numeric" data-goal="resp" value="${esc(gl.resp??'')}" placeholder="definir" aria-label="Meta de respostas por dia"></td><td>${gl.resp?`<span class="dt"><i class="ok" style="--w:${Math.min(100,dPct(s.k.outToday,gl.resp))}%"></i></span> ${dPct(s.k.outToday,gl.resp)}%`:'<span class="dfoot">defina a meta</span>'}</td></tr>
+  </tbody></table>
+  <p class="dfoot">"Vendido" é o lead marcado como vendido no sistema, com a última conversa neste mês, e o valor é o da carta registrada nele. As metas ficam salvas só neste navegador. Lucro e comissão ainda não estão no sistema, então não aparecem aqui.</p>
+ </section>
+ <section class="dcard"><h3>Funil de vendas</h3>${s.funnel.map((f,i)=>dBar(f[0],f[1],fmax,'f'+i,`<em>${i?dPct(f[1],s.funnel[0][1])+'%':''}</em>`)).join('')}<p class="dfoot">Porcentagem sobre quem escreveu. "Vendidos" vem do status marcado nos leads.</p></section>
+ <section class="dcard"><h3>Mensagens nos últimos 7 dias</h3><div class="dleg"><span class="li">recebidas</span><span class="lo">enviadas</span></div>${s.days.map(d=>`<div class="dday"><span class="dl">${esc(d.lab)}</span><span class="dt2"><i class="in" style="--w:${d.i/dmax*100}%"></i><i class="out" style="--w:${d.o/dmax*100}%"></i></span><b class="dv">${dNum(d.i)} / ${dNum(d.o)}</b></div>`).join('')}</section>
+ <section class="dcard"><h3>Tempo de resposta (7 dias)</h3><div class="dbig"><b>${s.rt.med===null?'—':dMin(s.rt.med)}</b><span>mediana entre a mensagem do cliente e a nossa resposta</span></div>${dBar('Respondidas em até 1 h',s.rt.u1,s.rt.n,'ok',`<em>${dPct(s.rt.u1,s.rt.n)}%</em>`)}${dBar('Respondidas depois de 1 h',s.rt.n-s.rt.u1,s.rt.n,'warn',`<em>${dPct(s.rt.n-s.rt.u1,s.rt.n)}%</em>`)}<p class="dfoot">${dNum(s.rt.n)} respostas medidas. A saudação automática antiga do WhatsApp não conta como resposta.</p></section>
+ <section class="dcard"><h3>Robô escritor</h3><div class="dbig"><b>${dNum(s.sug.n)}</b><span>sugestões esperando o Aprovar</span></div>${dBar('🟢 Seguras (vão no lote)',s.sug.safe,s.sug.n,'ok')}${dBar('🟠 Para você ler',s.sug.n-s.sug.safe,s.sug.n,'warn')}${Object.keys(s.models).length?`<h4>Quem escreveu as sugestões</h4>${Object.entries(s.models).map(([m,n])=>dBar(m,n,Math.max(...Object.values(s.models)),'')).join('')}`:''}</section>
+ <section class="dcard"><h3>Áudios que viraram texto</h3><div class="dbig"><b>${dNum(s.audio.total)}</b><span>áudios transcritos em ${dNum(s.audio.conv)} conversas · ${dNum(Math.round(s.audio.min))} min</span></div>${dBar('De clientes',s.audio.cli,s.audio.total,'in')}${dBar('Da Ana',s.audio.ana,s.audio.total,'out')}${dBar('Transcritos hoje',s.audio.today,s.audio.total,'ok')}${dBar('De leads ainda sem texto',s.audio.pend,Math.max(s.audio.total,s.audio.pend),s.audio.pend?'warn':'')}<p class="dfoot">A transcrição roda no computador da Ana, com a aba do WhatsApp Web aberta. Áudios de contatos que não são leads são pulados de propósito.</p></section>
+ <section class="dcard"><h3>Envios</h3>${dBar('Textos enviados',s.ob.sent,Math.max(1,s.ob.sent+s.ob.failed+s.ob.queued),'ok')}${dBar('Na fila',s.ob.queued+s.ob.sending,Math.max(1,s.ob.sent+s.ob.failed+s.ob.queued),'')}${dBar('Falharam',s.ob.failed,Math.max(1,s.ob.sent+s.ob.failed+s.ob.queued),'bad')}<h4>Áudio da Gabi</h4>${dBar('Enviados',s.gb.sent,Math.max(1,s.gb.sent+s.gb.failed+s.gb.queued),'ok')}${dBar('Falharam',s.gb.failed,Math.max(1,s.gb.sent+s.gb.failed+s.gb.queued),'bad')}<p class="dfoot">Conta a última mensagem de cada lead. Falha nunca é reenviada sozinha: abra a conversa e aprove de novo.</p>${s.fails.length?`<h4>Últimas falhas</h4><ul class="dlist">${s.fails.map(x=>`<li><button data-open="${esc(x.id)}">${esc(x.name)}</button><span>${esc(x.ob.send_error||'sem detalhe')}</span></li>`).join('')}</ul>`:''}</section>
+ <section class="dcard"><h3>Temperatura dos leads</h3>${dBar('🔥 Quentes',s.temp.hot,s.k.leads,'hot')}${dBar('Mornos',s.temp.warm,s.k.leads,'warn')}${dBar('Frios',s.temp.cold,s.k.leads,'in')}${dBar('Sem classificação',s.temp[''],s.k.leads,'')}<h4>Retomadas</h4>${dBar('1ª retomada',s.fu[1],s.k.leads,'')}${dBar('2ª retomada',s.fu[2],s.k.leads,'')}${dBar('3ª retomada',s.fu[3],s.k.leads,'')}${dBar('Encerradas',s.fu.closed,s.k.leads,'')}</section>
+ <section class="dcard"><h3>Para ligar agora</h3>${s.callList.length?`<ul class="dlist">${s.callList.map(o=>`<li><button data-open="${esc(o.x.id)}">${esc(o.x.name)}</button><span>${esc(o.x.phone||'')} · última mensagem ${dAgo(o.at)}${o.x.temp==='hot'?' · 🔥':''}</span></li>`).join('')}</ul>`:'<p class="dfoot">Ninguém pediu ligação agora.</p>'}<p class="dfoot">Quentes, pediram ligação ou horário. O calendário ainda não está conectado: a Ana combina o horário.</p></section>
+ ${s.capped?'<p class="dnote dwide">O painel recebe só as 5.000 mensagens mais antigas; os números de hoje podem estar incompletos.</p>':''}`;
+ el.querySelector('.dupd').textContent='Atualizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+' · atualiza sozinho';
+}
+function openDash(){
+ let el=$('dash');
+ if(!el){el=document.createElement('div');el.id='dash';el.className='dash';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Dashboard de controle');
+  el.innerHTML='<div class="dhd"><div><h2>Dashboard de controle</h2><span class="dupd"></span></div><button type="button" class="dx" aria-label="Fechar dashboard">✕ Fechar</button></div><div class="dbody"></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{if(e.target.closest('.dx')){closeDash();return}
+   const o=e.target.closest('[data-open]');if(o){const id=o.dataset.open;closeDash();select(id);return}
+   const b=e.target.closest('[data-dc]');if(b&&window.csCtlAct){b.disabled=true;window.csCtlAct({action:b.dataset.dc==='send'?'set_send_mode':'set_greeting_mode',mode:b.dataset.m}).then(()=>renderDash())}});
+ }
+ DB.open=true;el.hidden=false;document.documentElement.classList.add('dopen');renderDash();el.querySelector('.dx').focus();
+}
+function closeDash(){DB.open=false;const el=$('dash');if(el)el.hidden=true;document.documentElement.classList.remove('dopen')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DB.open)closeDash()});
+document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-goal]');if(!i)return;const v=Math.max(0,Math.round(Number(i.value)||0));setGoal(i.dataset.goal,v||null);renderDash()});
+$('dbb').addEventListener('click',openDash);
+window.addEventListener('cs-ctl',()=>{if(DB.open)renderDash()});
 $('batch').addEventListener('click',()=>{
  // revisão do lote: vale para o grupo que está na tela (filtro atual). Verde = segura (dá para enviar), laranja = só leitura, abrir a conversa.
  const sc=batchScope();if(!sc.green.length)return;
@@ -439,7 +594,7 @@ const ago=t=>{if(!t)return '—';const m=Math.max(0,Math.round((Date.now()-new D
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let busy=false;
 async function call(x){const r=await fetch(CF,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:tok(),...(x||{})})});if(!r.ok)throw r.status;return r.json()}
-function draw(d){const on=d.send_mode!=='off',g=d.greeting_mode!=='off';
+function draw(d){window.csCtl=d;window.dispatchEvent(new Event('cs-ctl'));const on=d.send_mode!=='off',g=d.greeting_mode!=='off';
  el.innerHTML=`<div class="r"><b class="${on?'on':'off'}">${on?'● Envios ligados':'⏸ Envios pausados'}</b><button data-k="send" data-m="${on?'off':'live'}">${on?'Pausar todos os envios':'Ligar envios'}</button></div>`+
  `<div class="r">Áudio automático da Gabi: <b class="${g?'on':'off'}">${g?'ligado':'desligado'}</b><button data-k="greet" data-m="${g?'off':'live'}">${g?'Desligar':'Ligar'}</button></div>`+
  `<div class="r">Última mensagem recebida ${ago(d.last_in_at)} · último envio ${ago(d.last_sent_at)}</div>`+
@@ -448,6 +603,7 @@ function draw(d){const on=d.send_mode!=='off',g=d.greeting_mode!=='off';
  el.hidden=false}
 function fail(){const t=document.getElementById('toastTxt');if(!t)return;t.textContent='Não consegui mudar. Tente de novo.';document.getElementById('undo').hidden=true;document.getElementById('toast').hidden=false;setTimeout(()=>{document.getElementById('toast').hidden=true},4000)}
 async function load(x){if(document.body.className!=='unlocked')return;if(busy){if(x)setTimeout(()=>load(x),400);return}busy=true;try{draw(await call(x))}catch(e){if(x)fail()}finally{busy=false}}
+window.csCtlAct=x=>load(x);
 el.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;b.disabled=true;load({action:b.dataset.k==='send'?'set_send_mode':'set_greeting_mode',mode:b.dataset.m})});
 window.addEventListener('cs-data',()=>setTimeout(()=>load(),300));
 [1500,5000,12000].forEach(t=>setTimeout(()=>load(),t));setInterval(()=>load(),30000);}
