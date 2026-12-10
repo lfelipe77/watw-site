@@ -52,6 +52,7 @@ body{overflow:hidden;background:var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 8px}
 .chip{flex:none;font:13px var(--fb);border:0;background:var(--surface);color:var(--mute);border-radius:16px;padding:0 13px;min-height:32px;cursor:pointer}
 .chip b{font-weight:600;opacity:.75;margin-left:3px}
+.now{margin:0 12px 8px;padding:10px;border-radius:12px;background:linear-gradient(135deg,rgba(76,102,255,.22),rgba(124,240,197,.12));border:1px solid var(--rule)}.now>b{display:block;font:700 13px var(--fb);color:var(--mute);margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em}.now div{display:flex;flex-wrap:wrap;gap:6px}.now button{border:0;border-radius:18px;min-height:38px;padding:0 14px;font:700 14px var(--fb);cursor:pointer;background:var(--surface);color:var(--ink)}.now button.g{background:var(--mint);color:#06210f}.now button.o{background:#ffc857;color:#2a1c00}.now button.r{background:var(--surface);color:#ff9bb1;border:1px solid rgba(255,107,139,.4)}.chip.mr{background:none;border:1px dashed var(--rule)}
 .alr{display:flex;align-items:center;gap:8px;margin:0 12px 8px;padding:8px 12px;border:0;border-radius:10px;background:#fdecea;color:#8a1c12;font:13px var(--fb);text-align:left;cursor:pointer;width:calc(100% - 24px)}.alr b{font-weight:700}
 .chip[aria-pressed=true]{background:rgba(124,240,197,.18);color:var(--mint)}
 .cl{flex:1;overflow-y:auto}
@@ -129,7 +130,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .ctl{margin:0 12px 8px;padding:8px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--panel);font:12.5px var(--fb);color:var(--mute)}
 .ctl .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ctl .r+.r{margin-top:6px}
 .ctl button{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:14px;padding:4px 10px;font:600 12.5px var(--fb);cursor:pointer}
-.ctl .on{color:var(--mint)}.ctl .off{color:var(--red)}.ctl details summary{cursor:pointer;margin-top:6px}.ctl details a{display:block;color:var(--blue);margin:3px 0 0 12px}
+.ctl details.cx>summary{cursor:pointer;margin:0;list-style-position:inside}.ctl details.cx[open]>summary{margin-bottom:6px}.ctl .on{color:var(--mint)}.ctl .off{color:var(--red)}.ctl details summary{cursor:pointer;margin-top:6px}.ctl details a{display:block;color:var(--blue);margin:3px 0 0 12px}
 .lt{position:fixed;inset:0;z-index:70;background:rgba(5,10,22,.7);display:flex;align-items:flex-end;justify-content:center}
 .lt .bx{background:var(--panel);color:var(--ink);width:min(720px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;border:1px solid var(--rule)}
 @media(min-width:700px){.lt{align-items:center}.lt .bx{border-radius:18px}}
@@ -212,6 +213,7 @@ html.dopen body{overflow:hidden}
  <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v4 conversas · áudio</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="dbb" title="Dashboard de controle" aria-label="Abrir painel de controle">📊 Painel de controle</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
  <div class="sb"><input id="q" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar nome ou telefone" autocomplete="off"></div>
  <div class="ctl" id="ctl" hidden aria-live="polite"></div>
+ <div class="now" id="now" hidden></div>
  <button class="alr" id="alr" data-f="need" hidden></button>
  <div class="chips" id="fl"></div>
  <div class="cl" id="cl"></div>
@@ -303,16 +305,22 @@ const riskOf=x=>{const t=x.suggestion||'',hi=[],md=[];
  if(x.paused)hi.push('IA pausada nesta conversa');
  if(!hi.length&&!x.safe){if(x.qual&&x.qual.video)md.push('vai junto o vídeo da moto');if(!x.l.draft_safe)md.push('a IA pediu sua leitura');if(!md.length)md.push('precisa da sua leitura')}
  return hi.length?{lvl:'r',why:hi}:md.length?{lvl:'o',why:md}:{lvl:'g',why:[]}};
+function scopeOf(list){const g=[],o=[],r=[];list.forEach(x=>{if(!(x.st==='new'||x.st==='retomar')||!x.suggestion||x.notLead||x.l.opted_out)return;const k=riskOf(x).lvl;(k==='g'&&x.safe?g:k==='o'?o:r).push(x)});return {green:g,orange:o,red:r}}
+const dezLead=x=>!x.notLead&&isDez(x);
 function batchScope(){const g=[],o=[],r=[];vis().forEach(x=>{if(!(x.st==='new'||x.st==='retomar')||!x.suggestion||x.notLead||x.l.opted_out)return;const k=riskOf(x).lvl;(k==='g'&&x.safe?g:k==='o'?o:r).push(x)});return {green:g,orange:o,red:r}}
 function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(FIL[S.f]||FIL.all)(x)))
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||new Date(b.at||0)-new Date(a.at||0))}
 function renderList(){
  const v=vis();
+ {const sc=scopeOf(S.items.filter(dezLead)),nl=S.items.filter(FIL.need).length,lg=S.items.filter(FIL.ligar).length,nw=$('now');
+  const B=[sc.green.length?`<button type="button" class="g" data-now="green">🟢 Enviar ${sc.green.length} segura${sc.green.length>1?'s':''}</button>`:'',sc.orange.length?`<button type="button" class="o" data-now="orange">🟠 Ler ${sc.orange.length} moderada${sc.orange.length>1?'s':''}</button>`:'',lg?`<button type="button" data-f="ligar">📞 ${lg} para ligar</button>`:'',sc.red.length?`<button type="button" class="r" data-f="need">🔴 ${sc.red.length} para abrir</button>`:''].filter(Boolean);
+  nw.hidden=!B.length;nw.innerHTML=B.length?`<b>Fazer agora</b><div>${B.join('')}</div>`:''}
  {const al=S.items.filter(FIL.need),a=$('alr');a.hidden=!al.length;if(al.length){const od=Math.min(...al.map(x=>{const li=x.hist.filter(m=>m.dir==='in').pop();return li?new Date(li.at).getTime():Date.now()}));const h=Math.max(0,Math.round((Date.now()-od)/36e5));a.innerHTML=`⚠ <span><b>${al.length} lead${al.length>1?'s':''} de dezembro sem resposta</b> · o mais antigo esperando há ${h<1?'menos de 1 h':h<48?h+' h':Math.round(h/24)+' dias'}. Toque para ver.</span>`}}
- $('fl').innerHTML=FLAB.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`).join('');
+ {const MAIN=['need','retomar','ligar','all'],ch=([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`,more=S.more||!MAIN.includes(S.f);
+ $('fl').innerHTML=MAIN.map(k=>FLAB.find(f=>f[0]===k)).map(ch).join('')+`<button class="chip mr" data-more="1" aria-expanded="${more}">${more?'Menos ▴':'Mais ▾'}</button>`+(more?FLAB.filter(f=>!MAIN.includes(f[0])).map(ch).join(''):'')}
  $('cl').innerHTML=v.length?v.map(x=>{const lm=x.hist.length?x.hist[x.hist.length-1]:null;
   return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='retomar'?'<span class="tg">Retomar '+x.fu+'/3</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
- const sc=batchScope();const safe=sc.green.length;const bt=$('batch');bt.hidden=!safe&&!sc.orange.length;bt.textContent=(safe?'✓✓ Aprovar '+safe+' seguras':'🟠 Revisar '+sc.orange.length+' moderadas')+(S.f!=='all'&&!S.q.trim()?' · '+((FLAB.find(f=>f[0]===S.f)||[])[1]||''):'');delete bt.dataset.c;
+ const sc=batchScope();const safe=sc.green.length;const bt=$('batch');bt.hidden=(!safe&&!sc.orange.length)||(S.f==='all'&&!S.q.trim()); // em Todas, a barra Fazer agora já tem o botãobt.textContent=(safe?'✓✓ Aprovar '+safe+' seguras':'🟠 Revisar '+sc.orange.length+' moderadas')+(S.f!=='all'&&!S.q.trim()?' · '+((FLAB.find(f=>f[0]===S.f)||[])[1]||''):'');delete bt.dataset.c;
  if(S.view==='board')renderBoard();
 }
 function renderChat(){
@@ -447,6 +455,8 @@ function act(a){
 }
 document.addEventListener('click',e=>{
  const row=e.target.closest('.row');if(row){select(row.dataset.id);return}
+ const nb=e.target.closest('[data-now]');if(nb){const sc=scopeOf(S.items.filter(dezLead));openLote(nb.dataset.now==='green'?{green:sc.green,orange:sc.orange,red:sc.red}:{green:[],orange:sc.orange,red:[]},nb.dataset.now==='green'?'Dezembro':'Moderadas');return}
+ const mo=e.target.closest('[data-more]');if(mo){S.more=!S.more;renderList();return}
  const f=e.target.closest('[data-f]');if(f){S.f=f.dataset.f;renderList();return}
  const st=e.target.closest('[data-st]');if(st){const x=S.items.find(i=>i.id===S.sel);if(x)call({action:'set_status',lead_id:x.id,status:st.dataset.st}).then(r=>{$('pn').dataset.id='';ingest(r)}).catch(()=>toast('Não consegui. Tente de novo.',null));return}
  if(e.target.closest('#sn')){send();return}
@@ -613,11 +623,12 @@ const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 let busy=false;
 async function call(x){const r=await fetch(CF,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:tok(),...(x||{})})});if(!r.ok)throw r.status;return r.json()}
 function draw(d){window.csCtl=d;window.dispatchEvent(new Event('cs-ctl'));const on=d.send_mode!=='off',g=d.greeting_mode!=='off';
- el.innerHTML=`<div class="r"><b class="${on?'on':'off'}">${on?'● Envios ligados':'⏸ Envios pausados'}</b><button data-k="send" data-m="${on?'off':'live'}">${on?'Pausar todos os envios':'Ligar envios'}</button></div>`+
+ const op=el.querySelector('details.cx');const wasOpen=op?op.open:!on;const fl=Number(d.failed_24h)||0;
+ el.innerHTML=`<details class="cx"${wasOpen||!on?' open':''}><summary><b class="${on?'on':'off'}">${on?'● Envios ligados':'⏸ Envios pausados'}</b> · Gabi <b class="${g?'on':'off'}">${g?'ligada':'desligada'}</b>${fl?` · <span class="off">${fl} falhas 24 h</span>`:''} · ${ago(d.last_in_at)}</summary><div class="r"><b class="${on?'on':'off'}">${on?'● Envios ligados':'⏸ Envios pausados'}</b><button data-k="send" data-m="${on?'off':'live'}">${on?'Pausar todos os envios':'Ligar envios'}</button></div>`+
  `<div class="r">Áudio automático da Gabi: <b class="${g?'on':'off'}">${g?'ligado':'desligado'}</b><button data-k="greet" data-m="${g?'off':'live'}">${g?'Desligar':'Ligar'}</button></div>`+
  `<div class="r">Última mensagem recebida ${ago(d.last_in_at)} · último envio ${ago(d.last_sent_at)}</div>`+
  `<div class="r">Na fila: ${Number(d.queued)||0} · Falhas nas últimas 24 h: ${Number(d.failed_24h)||0}</div>`+
- (d.videos&&d.videos.length?`<details><summary>🎬 Vídeos da Ana (${d.videos.length})</summary>${d.videos.map(v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.name)}</a>`).join('')}</details>`:'');
+ (d.videos&&d.videos.length?`<details><summary>🎬 Vídeos da Ana (${d.videos.length})</summary>${d.videos.map(v=>`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.name)}</a>`).join('')}</details>`:'')+'</details>';
  el.hidden=false}
 function fail(){const t=document.getElementById('toastTxt');if(!t)return;t.textContent='Não consegui mudar. Tente de novo.';document.getElementById('undo').hidden=true;document.getElementById('toast').hidden=false;setTimeout(()=>{document.getElementById('toast').hidden=true},4000)}
 async function load(x){if(document.body.className!=='unlocked')return;if(busy){if(x)setTimeout(()=>load(x),400);return}busy=true;try{draw(await call(x))}catch(e){if(x)fail()}finally{busy=false}}
