@@ -198,6 +198,7 @@ html.dopen body{overflow:hidden}
 .dtab td .dt{display:inline-block;width:min(160px,40vw);vertical-align:middle;margin-right:6px}
 .dtab input{width:7.5em;min-height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:16px var(--fb);padding:0 10px}
 .dx:focus-visible,.dsw button:focus-visible,.dlist button:focus-visible,.dtab input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.gch{flex-wrap:wrap;gap:8px}.gch>span{color:var(--mute);font-weight:600}.gch button.on{outline:2px solid var(--mint)}
 #dbb{width:auto;height:46px;border-radius:14px;padding:0 18px;font:800 16px var(--fb);background:var(--accent);color:#fff;margin-left:auto;order:1;box-shadow:0 4px 14px rgba(76,102,255,.45)}#dbb:hover,#dbb:focus-visible{background:#6b80ff}
 @media(max-width:600px){.dkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dr,.dday{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}.dr em{display:none}.dtab th:nth-child(4),.dtab td:nth-child(4){display:none}}
 @media(prefers-reduced-motion:reduce){.dt i,.dt2 i{transition:none}}
@@ -289,6 +290,8 @@ const pinned=x=>S.pins.has(x.id)||/teste/i.test(x.l.label||'')||/7188$/.test(Str
 function match(x){const q=norm(S.q).trim();if(!q)return true;const dq=q.replace(/\D/g,'');return norm(x.name).includes(q)||(dq.length>=3&&x.phone.replace(/\D/g,'').includes(dq))||norm(x.hist.length?x.hist[x.hist.length-1].text:'').includes(q)}
 const FIL={all:x=>!x.notLead,need:x=>needs(x)&&isDez(x)&&!x.notLead,done:x=>(x.st==='waiting'||x.st==='sending'||x.st==='skipped')&&!x.notLead,fresh:x=>!x.hist.length&&!x.notLead,hot:x=>x.temp==='hot'&&!x.notLead,retomar:x=>x.st==='retomar'&&!x.notLead,ligar:x=>!x.notLead&&x.hist.length&&new Date(x.hist[0].at)>=new Date('2026-12-01T03:00:00Z')&&(x.temp==='hot'||x.l.draft_handoff===true||!!(x.qual&&x.qual.known&&x.qual.known['Ligação'])),out:x=>x.notLead};
 const FLAB=[['all','Todas'],['need','Não atendidas'],['retomar','Retomar'],['ligar','Ligar'],['done','Atendidas'],['fresh','Sem abrir'],['hot','Quentes'],['out','Não leads']];
+const okLote=x=>(x.st==='new'||x.st==='retomar')&&!!x.suggestion&&x.safe&&!x.notLead&&!x.l.opted_out;
+const grpOf=x=>x.st==='retomar'?'Retomada '+(x.fu||1)+' de 3':(x.hist.some(m=>m.dir==='out')?'Resposta ao cliente':'Primeira resposta');
 function batchScope(){const g=[],o=[];vis().forEach(x=>{if(!(x.st==='new'||x.st==='retomar')||!x.suggestion||x.notLead||x.l.opted_out)return;(x.safe?g:o).push(x)});return {green:g,orange:o}}
 function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(FIL[S.f]||FIL.all)(x)))
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||new Date(b.at||0)-new Date(a.at||0))}
@@ -370,7 +373,8 @@ function setView(v){S.view=v;$('wa').classList.toggle('board',v==='board');$('vw
 function renderBoard(){
  if(S.view!=='board')return;const v=vis();
  for(const id of [...S.pick])if(!S.items.some(x=>x.id===id))S.pick.delete(id);
- const sel=v.filter(x=>S.pick.has(x.id)),okSel=sel.filter(x=>x.st==='new'&&x.safe),okAll=v.filter(x=>x.st==='new'&&x.safe);
+ const sel=v.filter(x=>S.pick.has(x.id)),okSel=sel.filter(okLote),okAll=v.filter(okLote);const gs={};okAll.forEach(x=>{const g=grpOf(x);(gs[g]=gs[g]||[]).push(x)});
+ const gchips=Object.keys(gs).length?`<div class="bt gch"><span>Selecionar grupo:</span>${Object.entries(gs).map(([g,l])=>{const on=l.every(x=>S.pick.has(x.id));return `<button type="button" class="g${on?' on':''}" data-grp="${esc(g)}" aria-pressed="${on}">${on?'✓ ':''}${esc(g)} (${l.length})</button>`}).join('')}</div>`:'';
  const tl={hot:'Quente',warm:'Morno',cold:'Frio'};
  const rows=v.map(x=>{const q=x.qual||(x.l&&x.l.qual)||null,known=q&&q.known?Object.entries(q.known):[],miss=q&&Array.isArray(q.missing)?q.missing:[],[sl,sc]=STL(x),lm=x.hist.length?x.hist[x.hist.length-1]:null;
   return `<tr class="r" data-id="${esc(x.id)}"><td><input type="checkbox" data-pk="${esc(x.id)}" ${S.pick.has(x.id)?'checked':''} aria-label="Selecionar ${esc(x.name)}"></td>
@@ -382,7 +386,7 @@ function renderBoard(){
   <td style="white-space:nowrap">${lm?esc(hm(lm.at)):''}</td>
   <td><div class="sgt">${x.suggestion?(x.safe?'✓ ':'')+esc(x.suggestion):(lm?esc(lm.text||''):'')}</div></td></tr>`}).join('');
  $('bd').innerHTML=`<div class="bar"><div class="t">Quadro <span style="font:400 12px var(--fm);opacity:.6">${v.length} conversas · filtros e busca à esquerda</span></div></div>
- <div class="bt"><label><input type="checkbox" id="pkAll" ${v.length&&sel.length===v.length?'checked':''}> Selecionar todas</label><span><b>${sel.length}</b> selecionadas · <b>${okSel.length}</b> seguras</span><button id="pkSafe" class="g">Selecionar seguras (${okAll.length})</button><button id="pkGo" ${okSel.length?'':'disabled'}>✓✓ Aprovar ${okSel.length} seguras</button></div>
+ <div class="bt"><label><input type="checkbox" id="pkAll" ${v.length&&sel.length===v.length?'checked':''}> Selecionar todas</label><span><b>${sel.length}</b> selecionadas · <b>${okSel.length}</b> seguras</span><button id="pkSafe" class="g">Selecionar seguras (${okAll.length})</button><button id="pkGo" ${okSel.length?'':'disabled'}>✓✓ Revisar e aprovar ${okSel.length} seguras</button></div>${gchips}
  <div class="bw"><table class="tb"><thead><tr><th></th><th>Cliente</th><th>Qualificação</th><th>O que sabemos</th><th>Falta saber</th><th>Estado</th><th>Último</th><th>Sugestão da IA / última msg</th></tr></thead><tbody>${rows||'<tr><td colspan="8" style="padding:30px;text-align:center;color:var(--mute)">Nenhuma conversa neste filtro.</td></tr>'}</tbody></table></div>`;
 }
 document.addEventListener('click',e=>{
@@ -390,10 +394,9 @@ document.addEventListener('click',e=>{
  if(S.view!=='board')return;
  const pk=e.target.closest('[data-pk]');if(pk){pk.checked?S.pick.add(pk.dataset.pk):S.pick.delete(pk.dataset.pk);renderBoard();return}
  if(e.target.id==='pkAll'){const v=vis();e.target.checked?v.forEach(x=>S.pick.add(x.id)):v.forEach(x=>S.pick.delete(x.id));renderBoard();return}
- if(e.target.id==='pkSafe'){vis().filter(x=>x.st==='new'&&x.safe).forEach(x=>S.pick.add(x.id));renderBoard();return}
- if(e.target.id==='pkGo'){const items=vis().filter(x=>S.pick.has(x.id)&&x.st==='new'&&x.safe);if(!items.length)return;const b=e.target;
-  if(!b.dataset.c){b.dataset.c='1';b.textContent='Toque de novo: enviar '+items.length;setTimeout(()=>{if(b.isConnected){delete b.dataset.c;renderBoard()}},5000);return}
-  b.disabled=true;call({action:'approve_many',items:items.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random(),greeting:wantG(x)}))}).then(r=>{S.pick.clear();ingest(r);const bb=r.batch||{};toast(`${bb.queued||0} na fila${bb.greetings?` (${bb.greetings} com áudio)`:''}${bb.skipped?`, ${bb.skipped} ignoradas`:''}`,null)}).catch(()=>{toast('Não consegui enviar o lote.',null);renderBoard()});return}
+ if(e.target.id==='pkSafe'){vis().filter(okLote).forEach(x=>S.pick.add(x.id));renderBoard();return}
+ const gb=e.target.closest('[data-grp]');if(gb){const l=vis().filter(x=>okLote(x)&&grpOf(x)===gb.dataset.grp);const all=l.every(x=>S.pick.has(x.id));l.forEach(x=>all?S.pick.delete(x.id):S.pick.add(x.id));renderBoard();return}
+ if(e.target.id==='pkGo'){const items=vis().filter(x=>S.pick.has(x.id)&&okLote(x));if(!items.length)return;openLote({green:items,orange:[]},'Quadro · '+items.length+' selecionadas');return}
  const tr=e.target.closest('#bd tr.r');if(tr){S.view='chat';$('wa').classList.remove('board');$('vw').textContent='▦ Quadro';select(tr.dataset.id)}
 });
 function renderAll(){renderList();if(S.view==='board'){renderBoard();return}renderChat();renderComposer(false);renderPanel()}
@@ -548,10 +551,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DB.open)closeDash()
 document.addEventListener('change',e=>{const i=e.target.closest&&e.target.closest('[data-goal]');if(!i)return;const v=Math.max(0,Math.round(Number(i.value)||0));setGoal(i.dataset.goal,v||null);renderDash()});
 $('dbb').addEventListener('click',openDash);
 window.addEventListener('cs-ctl',()=>{if(DB.open)renderDash()});
-$('batch').addEventListener('click',()=>{
- // revisão do lote: vale para o grupo que está na tela (filtro atual). Verde = segura (dá para enviar), laranja = só leitura, abrir a conversa.
- const sc=batchScope();if(!sc.green.length)return;
- const grp=S.q.trim()?'busca':((FLAB.find(f=>f[0]===S.f)||[])[1]||'Todas');
+$('batch').addEventListener('click',()=>openLote(batchScope(),S.q.trim()?'busca':((FLAB.find(f=>f[0]===S.f)||[])[1]||'Todas')));
+function openLote(sc,grp){
+ // revisão do lote: vale para o grupo que está na tela (filtro atual) ou para as selecionadas no Quadro. Verde = segura (dá para enviar), laranja = só leitura, abrir a conversa.
+ if(!sc.green.length)return;
  const first=x=>!x.hist.some(m=>m.dir==='out');
  const typ=x=>(x.st==='retomar'?'Retomada '+(x.fu||1)+' de 3':(first(x)?'Primeira resposta':'Resposta ao cliente'))+(wantG(x)?' + áudio da Gabi':'')+((x.qual&&x.qual.video)?' + vídeo':'');
  const chk=x=>{const t=x.suggestion||'';return [[!/R\$/.test(t),'sem valor em R$'],[!/cons[oó]rcio/i.test(t),'sem “consórcio”'],[t.length<=1500,'tamanho ok'],[!x.l.opted_out&&!x.notLead,'contato válido'],[x.l.draft_handoff!==true,'sem ligação/horário']]};
@@ -571,10 +574,10 @@ $('batch').addEventListener('click',()=>{
  el.querySelector('#ltY').addEventListener('click',()=>{
   const sel=[...el.querySelectorAll('input:checked')].map(i=>rows[+i.dataset.i].x);if(!sel.length)return;
   el.querySelector('#ltY').disabled=true;
-  call({action:'approve_many',items:sel.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random(),greeting:wantG(x)}))}).then(r=>{close();ingest(r);const b=r.batch||{};toast(`${b.queued||0} na fila${b.greetings?` (${b.greetings} com áudio)`:''}${b.skipped?`, ${b.skipped} ignoradas`:''}`,null)}).catch(()=>{close();toast('Não consegui enviar o lote.',null)});
+  call({action:'approve_many',items:sel.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random(),greeting:wantG(x)}))}).then(r=>{close();S.pick.clear();ingest(r);const b=r.batch||{};toast(`${b.queued||0} na fila${b.greetings?` (${b.greetings} com áudio)`:''}${b.skipped?`, ${b.skipped} ignoradas`:''}`,null)}).catch(()=>{close();toast('Não consegui enviar o lote.',null)});
  });
  upd();el.querySelector('#ltN').focus();
-});
+}
 let POLL=null;
 const refresh=()=>{const p=pwd();if(p&&!document.hidden)csFeed(p).then(ingest).catch(()=>{})};
 function startPoll(){clearInterval(POLL);POLL=setInterval(refresh,8000)}
