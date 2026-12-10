@@ -4,6 +4,10 @@
 (function(){
  var T=[
   ['resp-restricao','Nome sujo / restrição',/nome sujo|sujo\b|restri[cç]|\bspc\b|serasa|negativ|\bscore\b|nome limpo/],
+  ['resp-conjuge','Falar com esposa / marido',/(falar|conversar|ver|combinar) (com|c\/) (a |o |minha |meu )?(esposa|mulher|marido|esposo|fam[ií]lia|namorad[oa])|minha (esposa|mulher)|meu (marido|esposo)|conversar em casa/],
+  ['resp-pensar','Preciso pensar',/(preciso|vou|deixa eu|quero) (pensar|ver melhor|analisar)|vou ver (e|e te|isso)|depois (eu )?(te )?(falo|chamo|retorno|aviso)|te aviso depois|deixa eu ver/],
+  ['resp-data-pagamento','Só recebe em outra data',/(s[oó]|quando|que dia) (eu )?recebo|recebo (dia|no|s[oó])|d[eé]cimo (dia )?[uú]til|quinto dia [uú]til|s[oó] (posso )?pagar (dia|depois)|pago (dia|s[oó])|dia do (meu )?pagamento|d[eé]cimo terceiro|13[oº]?\s?sal[aá]rio/],
+  ['resp-vitor','Funciona mesmo? / alguém já foi contemplado',/alg(u[eé]m|uma pessoa) (j[aá] )?(foi )?contemplad|j[aá] (teve|tem) (algu[eé]m )?contemplad|funciona mesmo|isso funciona|[eé] verdade|[eé] mentira|tem (prova|depoimento|v[ií]deo)|casos? (real|reais)|cliente.{0,15}contemplad/],
   ['resp-desistir','Desistir / cancelar',/desist|cancel|sair do (grupo|plano)|n[aã]o quero mais pagar|multa/],
   ['resp-pos-contemplacao','Depois de contemplado',/depois de (ser )?contemplad|ap[oó]s (a )?contempla|pos.?contempla|contemplad[oa].{0,20}(pago|pagar|parcela|usar|retirar)/],
   ['resp-contemplacao','Contemplação / sorteio',/contempla|sorteio|sortear|quando (eu )?(vou )?(ganh|pego|receb)/],
