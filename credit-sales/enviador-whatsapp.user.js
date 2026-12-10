@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.6.2
+// @version      1.6.3
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -21,10 +21,9 @@
   'use strict';
 
   const API = 'https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/wa-sender';
-  const POLL_MS = 20000;          // checks the queue every 20 s
-  const MIN_GAP_MS = 30000;       // at least 30 s between two sends
-  const AFTER_AUDIO_MS = [8000, 15000]; // the text that follows a greeting audio goes 8-15 s later, like a person typing
-  const MAX_PER_HOUR = 0;         // 0 = no hourly cap: Ana decides the volume (30 s gap between sends stays)
+  const POLL_MS = 3000;           // checks the queue every 3 s
+  const MIN_GAP_MS = 3000;        // 3 s between two sends (maximum wait)
+  const AFTER_AUDIO_MS = [3000, 3000]; // the text that follows a greeting audio goes 3 s later
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const norm = (s) => String(s || '').normalize('NFC').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/g, '')).join('\n').trim();
   const flat = (s) => norm(s).replace(/\s+/g, ' ');
@@ -32,7 +31,6 @@
   let paused = GM_getValue('paused', false);
   let busy = false;
   let lastSend = 0;
-  let sentLog = [];
   let lastNote = '';
   let gap = MIN_GAP_MS;
 
@@ -44,7 +42,7 @@
   function show(extra) {
     if (extra !== undefined) lastNote = extra;
     badge.style.background = paused ? '#8a6d00' : (busy ? '#1f6feb' : '#1a7f37');
-    badge.textContent = (paused ? '⏸ Enviador pausado' : (busy ? '⏳ Enviador enviando…' : '✅ Enviador ligado')) + (lastNote ? ' · ' + lastNote : '');
+    badge.textContent = (paused ? '⏸ Enviador pausado' : (busy ? '⏳ Enviador enviando…' : '✅ Enviador ligado')) + ' v' + (typeof GM_info !== 'undefined' ? GM_info.script.version : '1.6.3') + (lastNote ? ' · ' + lastNote : '');
   }
   const mountBadge = () => { if (!document.body.contains(badge)) document.body.appendChild(badge); };
   setInterval(mountBadge, 3000);
@@ -257,7 +255,7 @@
     if (no) return no;
     const chat = (C.Chat.getActive && C.Chat.getActive()) || C.Chat.getModelsArray().find((c) => c.active);
     if (!chat || norm(chat.formattedTitle) !== title) return 'A conversa aberta não confere com "' + title + '": vídeo não enviado.';
-    await sleep(2000 + Math.floor(Math.random() * 3000));
+    await sleep(1000);
     if (headerTitle() !== title) return 'A conversa mudou antes do envio: vídeo não enviado.';
     if (composer() && composerText()) return 'Alguém começou a digitar nessa conversa: vídeo não enviado.';
 
@@ -294,7 +292,7 @@
     if (!chat || norm(chat.formattedTitle) !== title) return 'A conversa aberta não confere com "' + title + '": áudio não enviado.';
 
     // a short human pause before the voice note goes
-    await sleep(job.auto ? 500 : 3000 + Math.floor(Math.random() * 4000));
+    await sleep(500);
     if (headerTitle() !== title) return 'A conversa mudou antes do envio: áudio não enviado.';
     if (composer() && composerText()) return 'Alguém começou a digitar nessa conversa: áudio não enviado.';
 
@@ -458,9 +456,7 @@
     if (!GM_getValue('pw', '')) { askPassword(); if (!GM_getValue('pw', '')) return show('sem senha'); }
     if (composer() && composerText()) return show('alguém está digitando, espero');
     const now = Date.now();
-    sentLog = sentLog.filter((t) => now - t < 3600000);
     if (now - lastSend < gap && !autoDue) return show();
-    if (MAX_PER_HOUR && sentLog.length >= MAX_PER_HOUR) return show('limite de ' + MAX_PER_HOUR + '/hora');
 
     const r = await api({ action: 'claim', audio_ok: true, video_ok: true });
     if (r.status === 401) { GM_setValue('pw', ''); return show('senha errada'); }
@@ -474,9 +470,9 @@
     let err = null;
     try { err = isAudio ? await sendAudio(r.job) : isVideo ? await sendVideo(r.job) : await sendOne(r.job); } catch (e) { err = 'Erro no enviador: ' + (e && e.message || e); }
     try { setSearch(''); } catch (_) {}
-    lastSend = Date.now(); if (!err) sentLog.push(lastSend);
+    lastSend = Date.now();
     gap = isAudio ? AFTER_AUDIO_MS[0] + Math.floor(Math.random() * (AFTER_AUDIO_MS[1] - AFTER_AUDIO_MS[0])) : MIN_GAP_MS;
-    if (isAudio) setTimeout(tick, gap + 500);
+    setTimeout(tick, gap + 300);
     const rep = await api({ action: 'report', id: r.job.id, ok: !err, error: err });
     busy = false;
     show((err ? '❌ ' + r.job.chat_title + ': ' + err : (isAudio ? '✔ áudio enviado para ' : isVideo ? '✔ vídeo enviado para ' : '✔ enviada para ') + r.job.chat_title) + (rep.result === 'ok' ? '' : ' (status não gravado)'));
