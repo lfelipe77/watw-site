@@ -130,6 +130,21 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .ctl .r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ctl .r+.r{margin-top:6px}
 .ctl button{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:14px;padding:4px 10px;font:600 12.5px var(--fb);cursor:pointer}
 .ctl .on{color:var(--mint)}.ctl .off{color:var(--red)}.ctl details summary{cursor:pointer;margin-top:6px}.ctl details a{display:block;color:var(--blue);margin:3px 0 0 12px}
+.lt{position:fixed;inset:0;z-index:70;background:rgba(5,10,22,.7);display:flex;align-items:flex-end;justify-content:center}
+.lt .bx{background:var(--panel);color:var(--ink);width:min(720px,100%);max-height:92vh;display:flex;flex-direction:column;border-radius:18px 18px 0 0;border:1px solid var(--rule)}
+@media(min-width:700px){.lt{align-items:center}.lt .bx{border-radius:18px}}
+.lt h2{margin:0;font:700 20px var(--fd)}.lt .hd2{padding:16px 18px 10px;border-bottom:1px solid var(--rule)}
+.lt .sm{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.lt .sm span{background:var(--surface);border-radius:12px;padding:3px 10px;font:600 13px var(--fb)}
+.lt .why{margin:10px 0 0;font-size:13.5px;color:var(--mute)}
+.lt .ls{overflow:auto;padding:6px 12px;flex:1}
+.lt .it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 6px;border-bottom:1px solid var(--rule)}
+.lt .it input{width:22px;height:22px;margin-top:2px;accent-color:#7cf0c5}
+.lt .it b{font-weight:700}.lt .tx{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.lt .ck{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.lt .ck i{font:600 12px var(--fb);font-style:normal;border-radius:9px;padding:1px 8px;background:rgba(124,240,197,.14);color:var(--mint)}
+.lt .ck i.no{background:var(--redBg);color:#ff9bb1}
+.lt .ft{display:flex;gap:10px;justify-content:flex-end;padding:12px 16px;border-top:1px solid var(--rule)}
+.lt .ft button{min-height:44px;border-radius:22px;padding:0 20px;font:700 15px var(--fb);cursor:pointer;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
+.lt .ft .go{background:var(--mint);border-color:var(--mint);color:#06210f}.lt .ft .go:disabled{opacity:.45;cursor:default}
 </style>
 </head>
 <body class="locked">
@@ -373,10 +388,28 @@ document.addEventListener('keydown',e=>{
 });
 $('q').addEventListener('input',e=>{S.q=e.target.value;renderList()});
 $('batch').addEventListener('click',()=>{
- const v=S.items.filter(x=>x.st==='new'&&x.safe);if(!v.length)return;const bt=$('batch');
- if(!bt.dataset.c){bt.dataset.c='1';bt.textContent='Toque de novo: enviar '+v.length;clearTimeout(bt._t);bt._t=setTimeout(()=>{delete bt.dataset.c;renderList()},5000);return}
- delete bt.dataset.c;
- call({action:'approve_many',items:v.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random(),greeting:wantG(x)}))}).then(r=>{ingest(r);const b=r.batch||{};toast(`${b.queued||0} na fila${b.greetings?` (${b.greetings} com áudio)`:''}${b.skipped?`, ${b.skipped} ignoradas`:''}`,null)}).catch(()=>toast('Não consegui enviar o lote.',null));
+ const v=S.items.filter(x=>x.st==='new'&&x.safe);if(!v.length)return;
+ // resumo antes de enviar: tipo de cada mensagem, o texto inteiro e as verificações que a tornam segura
+ const first=x=>!x.hist.some(m=>m.dir==='out');
+ const typ=x=>(first(x)?'Primeira resposta':'Resposta ao cliente')+(wantG(x)?' + áudio da Gabi':'')+((x.qual&&x.qual.video)?' + vídeo':'');
+ const chk=x=>{const t=x.suggestion||'';return [[!/R\$/.test(t),'sem valor em R$'],[!/cons[oó]rcio/i.test(t),'sem “consórcio”'],[t.length<=1500,'tamanho ok'],[!x.l.opted_out&&!x.notLead,'contato válido'],[x.l.draft_handoff!==true,'sem ligação/horário']]};
+ const rows=v.slice(0,50).map(x=>{const c=chk(x);return {x,c,ok:c.every(k=>k[0])}});
+ const cnt={};rows.forEach(r=>{const t=typ(r.x);cnt[t]=(cnt[t]||0)+1});
+ const old=document.getElementById('lote');if(old)old.remove();
+ const el=document.createElement('div');el.className='lt';el.id='lote';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Revisar mensagens do lote');
+ el.innerHTML=`<div class="bx"><div class="hd2"><h2>Revisar ${rows.length} mensagens antes de enviar</h2><div class="sm">${Object.entries(cnt).map(([t,n])=>`<span>${n} · ${esc(t)}</span>`).join('')}</div><p class="why">Estão aqui só as que a IA marcou como seguras. Cada uma passa por estas verificações; a que falhar em alguma vem desmarcada. Desmarque as que não quiser enviar.${v.length>50?' Enviamos 50 por vez; o resto fica para o próximo lote.':''}</p></div><div class="ls">${rows.map((r,i)=>`<label class="it"><input type="checkbox" data-i="${i}" ${r.ok?'checked':''}><div><b>${esc(r.x.name)}</b> <span class="tg2 st-w">${esc(typ(r.x))}</span><p class="tx">${esc(r.x.suggestion)}</p><div class="ck">${r.c.map(k=>`<i class="${k[0]?'':'no'}">${k[0]?'✓':'✗'} ${esc(k[1])}</i>`).join('')}</div></div></label>`).join('')}</div><div class="ft"><button type="button" id="ltN">Cancelar</button><button type="button" class="go" id="ltY"></button></div></div>`;
+ document.body.appendChild(el);
+ const upd=()=>{const n=el.querySelectorAll('input:checked').length;const g=el.querySelector('#ltY');g.textContent='Enviar '+n+' selecionada'+(n===1?'':'s');g.disabled=!n};
+ const close=()=>{el.remove();document.removeEventListener('keydown',esc2)};
+ const esc2=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc2);
+ el.addEventListener('change',upd);el.addEventListener('click',e=>{if(e.target===el)close()});
+ el.querySelector('#ltN').addEventListener('click',close);
+ el.querySelector('#ltY').addEventListener('click',()=>{
+  const sel=[...el.querySelectorAll('input:checked')].map(i=>rows[+i.dataset.i].x);if(!sel.length)return;
+  el.querySelector('#ltY').disabled=true;
+  call({action:'approve_many',items:sel.map(x=>({lead_id:x.id,idem_key:'b'+Date.now()+Math.random(),greeting:wantG(x)}))}).then(r=>{close();ingest(r);const b=r.batch||{};toast(`${b.queued||0} na fila${b.greetings?` (${b.greetings} com áudio)`:''}${b.skipped?`, ${b.skipped} ignoradas`:''}`,null)}).catch(()=>{close();toast('Não consegui enviar o lote.',null)});
+ });
+ upd();el.querySelector('#ltN').focus();
 });
 let POLL=null;
 const refresh=()=>{const p=pwd();if(p&&!document.hidden)csFeed(p).then(ingest).catch(()=>{})};
