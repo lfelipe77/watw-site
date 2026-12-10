@@ -131,6 +131,7 @@ body.dopen .ov{display:block}body.dopen .dw{transform:none}
 </head>
 <body class="locked">
 <script src="/credit-sales/topo.js"></script>
+<script src="/credit-sales/perguntas.js"></script>
 <div id="gate"><form id="gf" autocomplete="off"><h2>CRM</h2><p class="why" style="margin:0">Mesma senha do painel de conversas.</p><label for="gp" class="sm" style="display:block;margin-top:10px">Senha</label><input id="gp" type="password" autocomplete="current-password"><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 
 <div class="app">
@@ -145,6 +146,7 @@ body.dopen .ov{display:block}body.dopen .dw{transform:none}
   <button class="btn ft" id="ft" aria-expanded="false" aria-controls="mf">Filtros</button>
   <div class="mf" id="mf">
   <div class="seg" id="tmp" aria-label="Temperatura"><button data-v="" aria-pressed="true">Todas</button><button data-v="quente">Quentes</button><button data-v="morno">Mornos</button><button data-v="frio">Frios</button></div>
+  <select id="pg" aria-label="Tipo de pergunta"></select>
   <label class="tg"><input type="checkbox" id="nd"> Precisa responder</label>
   <label class="tg"><input type="checkbox" id="nl"> Mostrar não-leads</label>
   <select id="so" aria-label="Ordenar"><option value="act">Última atividade</option><option value="hot">Mais quentes</option><option value="in">Entrada mais recente</option><option value="stage">Etapa</option></select>
@@ -205,7 +207,7 @@ const looksPhone=s=>/^[\s+()\d-]{8,}$/.test(String(s||''));
 // início do dia em São Paulo (UTC-3, sem horário de verão)
 const dayStart=t=>{const d=new Date(t-3*H);d.setUTCHours(0,0,0,0);return d.getTime()+3*H};
 
-let RAW=null,busy=false,S={q:'',per:'2',tmp:'',need:false,nl:false,so:'act',view:'list',stage:'',open:null,items:[]};
+let RAW=null,busy=false,S={perg:'',q:'',per:'2',tmp:'',need:false,nl:false,so:'act',view:'list',stage:'',open:null,items:[]};
 try{Object.assign(S,JSON.parse(localStorage.getItem('cs-crm')||'{}'),{q:'',stage:'',open:null,items:[]})}catch(e){}
 const save=()=>{try{localStorage.setItem('cs-crm',JSON.stringify({per:S.per,tmp:S.tmp,need:S.need,nl:S.nl,so:S.so,view:S.view}))}catch(e){}};
 
@@ -270,7 +272,8 @@ function build(d){
   const ob=OB.get(l.id);
   const nextStep=needs?(l.draft_reply?'Aprovar a resposta sugerida':'Responder')+(l.draft_action?': '+l.draft_action:''):(ob&&ob.status==='queued'?'Mensagem na fila de envio':(l.next_step||l.draft_action||''));
   const lastAct=Math.max(last?Date.parse(last.sent_at):0,l.last_contact_at?Date.parse(l.last_contact_at):0);
-  return {id:l.id,l,ms,name,phone:l.phone||'',stage,auto,autoWhy,manual,temp,why,score,produto,carta,parcela,origem,firstAt:firstAt?Date.parse(firstAt):0,last,lastAct,needs,nextStep,notLead:l.status==='not-lead',notes:l.notes||'',gabi,
+  const lastInMsg=[...ins].reverse()[0];const perg=q.pergunta||(window.csPerg&&lastInMsg?window.csPerg.classify(lastInMsg.transcript||lastInMsg.body):null)||'';const audioSent=!!(q.audio_enviado&&q.audio_enviado.key);
+  return {id:l.id,perg,pergSaved:!!q.pergunta,audioSent,l,ms,name,phone:l.phone||'',stage,auto,autoWhy,manual,temp,why,score,produto,carta,parcela,origem,firstAt:firstAt?Date.parse(firstAt):0,last,lastAct,needs,nextStep,notLead:l.status==='not-lead',notes:l.notes||'',gabi,
    hay:[l.display_name,l.phone,String(l.phone||'').replace(/\D/g,''),produto,l.label,l.notes,k['Valor da carta']].join(' ').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()};
  });
 }
@@ -279,7 +282,7 @@ function visible(ignoreStage){
  const now=Date.now();let from=0;
  if(S.per==='2')from=dayStart(now)-D;else if(S.per==='7')from=dayStart(now)-6*D;else if(S.per==='dez')from=DEZ;
  const q=S.q.trim().normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();const qd=q.replace(/\D/g,'');
- let v=S.items.filter(x=>(S.nl||!x.notLead)&&x.firstAt>=from&&(!S.tmp||x.temp===S.tmp)&&(!S.need||x.needs)&&(ignoreStage||!S.stage||x.stage===S.stage)&&(!q||x.hay.includes(q)||(qd.length>=4&&x.hay.includes(qd))));
+ let v=S.items.filter(x=>(S.nl||!x.notLead)&&x.firstAt>=from&&(!S.tmp||x.temp===S.tmp)&&(!S.perg||(S.perg==='_none'?!x.perg:x.perg===S.perg))&&(!S.need||x.needs)&&(ignoreStage||!S.stage||x.stage===S.stage)&&(!q||x.hay.includes(q)||(qd.length>=4&&x.hay.includes(qd))));
  const tr={quente:0,morno:1,frio:2};
  const by={act:(a,b)=>b.lastAct-a.lastAct,in:(a,b)=>b.firstAt-a.firstAt,hot:(a,b)=>tr[a.temp]-tr[b.temp]||b.score-a.score||b.lastAct-a.lastAct,stage:(a,b)=>SI[b.stage]-SI[a.stage]||b.lastAct-a.lastAct}[S.so]||((a,b)=>b.lastAct-a.lastAct);
  return v.sort(by);
@@ -290,14 +293,15 @@ const who=x=>x.name?`<div class="nm">${esc(x.name)}</div><div class="ph">${esc(p
 const motoTxt=x=>[x.produto,x.carta&&('carta '+x.carta),x.parcela&&('parcela '+x.parcela)].filter(Boolean).join(' · ');
 const lastTxt=x=>{if(!x.last)return '';const b=String(x.last.body||'').replace(/\s+/g,' ').slice(0,160);return `<span class="d">${x.last.direction==='in'?'cliente':'Ana'} · ${esc(fmtTime(x.last.sent_at))}</span>${esc(b)}`};
 
-function renderStrip(){
+function renderPerg(){const el=$('pg');if(!el||!window.csPerg)return;const n={};S.items.forEach(x=>{const k=x.perg||'_none';n[k]=(n[k]||0)+1});el.innerHTML='<option value="">Todas as perguntas</option>'+window.csPerg.TOPICS.filter(t=>n[t.key]).map(t=>`<option value="${t.key}">${esc(t.label)} (${n[t.key]})</option>`).join('')+(n._none?`<option value="_none">Sem pergunta (${n._none})</option>`:'');el.value=S.perg}
+function renderStrip(){renderPerg();
  const base=visible(true);const n={};base.forEach(x=>n[x.stage]=(n[x.stage]||0)+1);
  $('strip').innerHTML=STAGES.map(s=>`<button class="st" data-st="${s.k}" aria-pressed="${S.stage===s.k}" title="${esc(s.h)}"><i style="background:${s.c}"></i><b>${n[s.k]||0}</b><span>${esc(s.t)}</span></button>`).join('');
 }
 function renderList(v){
  if(!v.length){$('main').innerHTML='<div class="empty">Nenhum lead com esses filtros. Tente “Todos” no período.</div>';return}
- $('main').innerHTML=`<table class="ls"><thead><tr><th>Lead</th><th>Etapa</th><th>Temperatura</th><th>Moto / carta</th><th>Última mensagem</th><th>Próximo passo</th><th>Origem</th><th>Entrada</th></tr></thead><tbody>`+
- v.map(x=>`<tr class="r" data-id="${x.id}" tabindex="0"><td class="c-who">${who(x)}</td><td class="c-st">${stageTag(x)}</td><td class="c-tp">${tempTag(x)}${x.why.length?`<div class="why">${esc(x.why.slice(0,3).join(', '))}</div>`:''}</td><td class="c-mo sm">${esc(motoTxt(x))||'<span class="why">moto ainda não dita</span>'}</td><td class="c-lm"><div class="lm">${lastTxt(x)}</div></td><td class="c-nx">${x.needs?'<div class="need">Precisa responder</div>':''}<div class="nx">${esc(x.nextStep)}</div></td><td class="c-or sm">${esc(x.origem)}</td><td class="sm c-in">${esc(fmtDay(x.firstAt))}</td></tr>`).join('')+'</tbody></table>';
+ $('main').innerHTML=`<table class="ls"><thead><tr><th>Lead</th><th>Etapa</th><th>Temperatura</th><th>Moto / carta</th><th>Última mensagem</th><th>Pergunta</th><th>Próximo passo</th><th>Origem</th><th>Entrada</th></tr></thead><tbody>`+
+ v.map(x=>`<tr class="r" data-id="${x.id}" tabindex="0"><td class="c-who">${who(x)}</td><td class="c-st">${stageTag(x)}</td><td class="c-tp">${tempTag(x)}${x.why.length?`<div class="why">${esc(x.why.slice(0,3).join(', '))}</div>`:''}</td><td class="c-mo sm">${esc(motoTxt(x))||'<span class="why">moto ainda não dita</span>'}</td><td class="c-lm"><div class="lm">${lastTxt(x)}</div></td><td class="c-pg sm">${x.perg?esc(window.csPerg.label(x.perg))+(x.audioSent?' <span class="why">· áudio enviado</span>':''):'<span class="why">—</span>'}</td><td class="c-nx">${x.needs?'<div class="need">Precisa responder</div>':''}<div class="nx">${esc(x.nextStep)}</div></td><td class="c-or sm">${esc(x.origem)}</td><td class="sm c-in">${esc(fmtDay(x.firstAt))}</td></tr>`).join('')+'</tbody></table>';
 }
 const CAP=60;
 function renderFunil(v){
@@ -359,6 +363,7 @@ $('ft').addEventListener('click',()=>{const on=$('mf').classList.toggle('on');$(
 $('nd').checked=S.need;$('nl').checked=S.nl;$('so').value=S.so;
 $('nd').addEventListener('change',e=>{S.need=e.target.checked;save();render()});
 $('nl').addEventListener('change',e=>{S.nl=e.target.checked;save();render()});
+$('pg').addEventListener('change',e=>{S.perg=e.target.value;render()});
 $('so').addEventListener('change',e=>{S.so=e.target.value;save();render()});
 $('strip').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;S.stage=S.stage===b.dataset.st?'':b.dataset.st;render()});
 $('main').addEventListener('click',e=>{if(e.target.closest('select'))return;const r=e.target.closest('[data-id]');if(r)openDrawer(r.dataset.id)});
