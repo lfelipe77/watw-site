@@ -370,7 +370,7 @@ const wantG=x=>x.greet&&S.gx[x.id]!==false;
 const vidOf=x=>{if(x.id in S.vx)return S.vx[x.id];const k=x.qual&&x.qual.video;return k&&x.suggestion&&S.videos.includes(k)?k:''};
 function greetHtml(x){return answerHtml(x)+greetHtml0(x)+videoHtml(x)}
 // answer audios in Ana's voice (resp-*): Ana listens and chooses; the audio goes first, then the text (the text may stay empty)
-const ansOpts=x=>{const u=S.ans.used[x.id]||[];return S.ans.list.filter(a=>a.ready&&!u.includes(a.key))};
+const ansOpts=x=>{const u=S.ans.used[x.id]||[],sg=x.qual&&x.qual.audio;return S.ans.list.filter(a=>a.ready&&!u.includes(a.key)).sort((a,b)=>(b.key===sg)-(a.key===sg)||String(a.title).localeCompare(String(b.title),'pt-BR'))};
 const audOf=x=>{const o=ansOpts(x);if(x.id in S.ax)return o.some(a=>a.key===S.ax[x.id])?S.ax[x.id]:'';const k=x.qual&&x.qual.audio;return k&&o.some(a=>a.key===k)?k:''};
 function answerHtml(x){
  const o=ansOpts(x);if(!o.length)return '';const v=audOf(x);const sug=x.qual&&x.qual.audio;
@@ -672,19 +672,20 @@ function pgGroups(){
   const used=(S.ans.used[x.id]||[]);if(k&&used.includes(k))return;
   const kk=k||'_outros';(g[kk]=g[kk]||[]).push({x,li,stage:grpOf(x)});
  });
+ ans.filter(a=>a.ready&&!g[a.key]&&P.TOPICS.some(t=>t.key===a.key)).forEach(a=>{g[a.key]=[]});
  return Object.keys(g).map(k=>{const a=ans.find(z=>z.key===k);return {key:k,label:k==='_outros'?'Outras perguntas (sem áudio pronto)':(P.label(k)||(a?String(a.title||'').split('|')[0].trim():k)),audio:a||null,ready:!!(a&&a.ready),rows:g[k].sort((p,q)=>new Date(q.li.at||0)-new Date(p.li.at||0))}})
-  .sort((a,b)=>(a.key==='_outros')-(b.key==='_outros')||b.rows.length-a.rows.length);
+  .sort((a,b)=>(a.key==='_outros')-(b.key==='_outros')||(b.rows.length>0)-(a.rows.length>0)||b.rows.length-a.rows.length||String(a.label).localeCompare(String(b.label),'pt-BR'));
 }
 const pgCount=()=>pgGroups().filter(g=>g.ready).reduce((n,g)=>n+g.rows.length,0);
 function pgRender(){
  const el=$('pgov');if(!el||!PG.open)return;
  const all=pgGroups(),stages=[...new Set(all.flatMap(g=>g.rows.map(r=>r.stage)))];
  const keep=r=>PG.stage==='all'||r.stage===PG.stage;
- const gs=all.map(g=>({...g,rows:g.rows.filter(keep)})).filter(g=>g.rows.length);
+ const gs=all.map(g=>({...g,rows:g.rows.filter(keep)})).filter(g=>g.rows.length||(g.ready&&PG.stage==='all'));
  const tot=gs.filter(g=>g.ready).reduce((n,g)=>n+g.rows.length,0);
  const sch=`<div class="pgst"><span>Etapa:</span><button type="button" data-st="all" aria-pressed="${PG.stage==='all'}">Todas</button>${stages.map(s=>`<button type="button" data-st="${esc(s)}" aria-pressed="${PG.stage===s}">${esc(s)}</button>`).join('')}</div>`;
  const card=g=>{const on=g.rows.filter(r=>!PG.off.has(r.x.id)),open=!!PG.exp[g.key];
-  return `<section class="pgc${g.ready?'':' nr'}"><header><button type="button" class="pgt" data-ex="${esc(g.key)}" aria-expanded="${open}"><b>${esc(g.label)}</b><span class="pgn">${g.rows.length} cliente${g.rows.length>1?'s':''}</span><i>${open?'▴':'▾'}</i></button>
+  return `<section class="pgc${g.ready?'':' nr'}"><header><button type="button" class="pgt" data-ex="${esc(g.key)}" aria-expanded="${open}"><b>${esc(g.label)}</b><span class="pgn">${g.rows.length?g.rows.length+' cliente'+(g.rows.length>1?'s':''):'nenhum cliente agora'}</span><i>${open?'▴':'▾'}</i></button>
    ${g.ready?`<button type="button" class="pgp" data-pl="${esc(g.key)}">▶ Ouvir</button><button type="button" class="pgg" data-go="${esc(g.key)}" ${on.length?'':'disabled'}>Responder ${on.length}</button>`:`<span class="pgw">${g.key==='_outros'?'responda uma a uma':'áudio ainda não gravado'}</span>`}</header>
    ${open?`<div class="pgl">${g.ready?`<div class="pga"><button type="button" data-sa="${esc(g.key)}">Marcar todos</button><button type="button" data-sn="${esc(g.key)}">Limpar</button></div>`:''}${g.rows.map(r=>`<div class="pgr"><label>${g.ready?`<input type="checkbox" data-pk="${esc(r.x.id)}" ${PG.off.has(r.x.id)?'':'checked'}>`:''}<div><b>${esc(r.x.name)}</b> <span class="tg2 st-w">${esc(r.stage)}</span> <span class="tm">${esc(lt(r.li.at))}</span><p>“${esc(String(msgText(r.li)).replace(/\s+/g,' ').slice(0,260))}”</p></div></label><button type="button" data-op="${esc(r.x.id)}">Abrir</button></div>`).join('')}</div>`:''}</section>`};
  el.querySelector('.dbody').innerHTML=`<div class="dwide">${sch}<p class="pgh">Cada grupo é um tipo de pergunta. Abra para ver os chats e a última mensagem do cliente, desmarque quem não deve receber e toque em Responder. O áudio sai sozinho, sem texto, com intervalos aleatórios de 20 a 90 s. Nada sai sem a sua autorização na próxima tela.</p></div><div class="dwide">${gs.map(card).join('')||'<div class="em"><b>Nada para responder por áudio</b>Nenhuma pergunta nova de leads de dezembro.</div>'}</div>`;
