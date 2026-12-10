@@ -347,7 +347,7 @@ function renderList(){
  {const MAIN=['need','retomar','ligar','all'],ch=([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`,more=S.more||!MAIN.includes(S.f);
  $('fl').innerHTML=MAIN.map(k=>FLAB.find(f=>f[0]===k)).map(ch).join('')+`<button class="chip mr" data-more="1" aria-expanded="${more}">${more?'Menos ▴':'Mais ▾'}</button>`+(more?FLAB.filter(f=>!MAIN.includes(f[0])).map(ch).join(''):'')}
  $('cl').innerHTML=v.length?v.map(x=>{const lm=x.hist.length?x.hist[x.hist.length-1]:null;
-  return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='retomar'?'<span class="tg">Retomar '+x.fu+'/3</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
+  return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='retomar'?'<span class="tg">Retomar '+x.fu+'/3</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${autoOf(x.id)?'<span class="tg" title="A Ana não precisou responder: o robô mandou o áudio sozinho">Respondido automaticamente</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
  const sc=batchScope();const safe=sc.green.length;const bt=$('batch');bt.hidden=true; // em Todas, a barra Fazer agora já tem o botãobt.textContent=(safe?'✓✓ Aprovar '+safe+' seguras':'🟠 Revisar '+sc.orange.length+' moderadas')+(S.f!=='all'&&!S.q.trim()?' · '+((FLAB.find(f=>f[0]===S.f)||[])[1]||''):'');delete bt.dataset.c;
  if(S.view==='board')renderBoard();
 }
@@ -355,7 +355,7 @@ function renderChat(){
  const x=S.items.find(i=>i.id===S.sel);
  $('wa').classList.toggle('chat',!!x);
  if(!x){$('hd').innerHTML='';$('ms').innerHTML='<div class="em"><b>Conversas</b>Escolha uma conversa à esquerda.</div>';$('cp').innerHTML='';$('cp').dataset.id='';$('pn').hidden=true;return}
- $('hd').innerHTML=`<button class="ib back" data-a="back" aria-label="Voltar">‹</button><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="nm" data-a="panel"><b>${esc(x.name)}</b><span>${esc(x.phone||'número não capturado')}${x.paused?' · IA em pausa':''}${x.temp?' · '+({hot:'Quente',warm:'Morno',cold:'Frio'})[x.temp]:''}</span></div><button class="ib" data-a="panel" aria-label="Detalhes">ⓘ</button>`;
+ $('hd').innerHTML=`<button class="ib back" data-a="back" aria-label="Voltar">‹</button><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="nm" data-a="panel"><b>${esc(x.name)}</b><span>${esc(x.phone||'número não capturado')}${x.paused?' · IA em pausa':''}${autoOf(x.id)?' · respondido automaticamente':''}${x.temp?' · '+({hot:'Quente',warm:'Morno',cold:'Frio'})[x.temp]:''}</span></div><button class="ib" data-a="panel" aria-label="Detalhes">ⓘ</button>`;
  const box=$('ms');const near=box.scrollHeight-box.scrollTop-box.clientHeight<80||box.dataset.id!==x.id;
  let h='',dk='';
  x.hist.forEach(m=>{const k=dkey(m.at);if(k!==dk){dk=k;h+=`<div class="dy">${esc(dlabel(m.at))}</div>`}
@@ -765,6 +765,48 @@ window.csCtlAct=x=>load(x);
 el.addEventListener('click',e=>{const o=e.target.closest('button[data-open]');if(o){if(window.csOpen)window.csOpen(o.dataset.open);return}const b=e.target.closest('button[data-k]');if(!b)return;b.disabled=true;load({action:b.dataset.k==='send'?'set_send_mode':'set_greeting_mode',mode:b.dataset.m})});
 window.addEventListener('cs-data',()=>setTimeout(()=>load(),300));
 [1500,5000,12000].forEach(t=>setTimeout(()=>load(),t));setInterval(()=>load(),30000);}
+</script>
+
+<script>
+// Respostas automáticas em áudio (Felipe, 10/12): barra com liga/desliga, lista "enviados sozinhos hoje" e selo por conversa.
+// O robô só responde 1 áudio simples (documentos, carta, loja, boleto, entrada, motos, contratar) a quem fez a pergunta; o resto fica para a Ana.
+const AU_TZ='America/Sao_Paulo';
+const AU_NAMES={'resp-documentos':'Documentos','resp-carta':'Como funciona a carta','resp-local':'Loja / local','resp-boleto':'Boleto','resp-entrada':'Entrada','resp-motos':'Motos aceitas','resp-contratar':'Como contratar'};
+function autoItems(){return (S.raw&&S.raw.auto&&Array.isArray(S.raw.auto.items))?S.raw.auto.items:[]}
+function autoOf(id){return autoItems().some(r=>r.lead_id===id&&(r.status==='queued'||r.status==='sending'||r.status==='sent'))}
+{
+ const day=t=>new Date(t).toLocaleDateString('pt-BR',{timeZone:AU_TZ});
+ const bar=document.createElement('div');bar.className='ctl';bar.id='autoBar';bar.hidden=true;
+ const ctl=document.getElementById('ctl');if(ctl&&ctl.parentNode)ctl.parentNode.insertBefore(bar,ctl.nextSibling);
+ let ov=null,last='';
+ const nm=id=>{const x=(S.items||[]).find(i=>i.id===id);return x?x.name:'Cliente'};
+ function todayRows(){const t=day(Date.now());return autoItems().filter(r=>r.status!=='cancelled'&&day(r.at)===t)}
+ function draw(){
+  const a=S.raw&&S.raw.auto;if(!a){bar.hidden=true;return}
+  const on=a.mode==='live',n=todayRows().length;
+  const html=`<div class="r"><b class="${on?'on':'off'}" style="color:${on?'var(--ok,#2a9d5c)':'var(--red,#d33)'}">${on?'● Resposta automática ligada':'⏸ Resposta automática desligada'}</b><button type="button" data-au="list">Enviados sozinhos hoje: ${n}</button><button type="button" data-au="mode" data-m="${on?'off':'live'}">${on?'Desligar':'Ligar'}</button></div>`;
+  if(html!==last){last=html;bar.innerHTML=html}bar.hidden=false;
+  if(ov&&!ov.hidden)drawList();
+ }
+ function drawList(){
+  const rows=todayRows();
+  ov.querySelector('.dbody').innerHTML=`<div class="dwide"><p class="pgh">Áudios que o robô mandou sozinho hoje, em resposta a uma pergunta simples e clara. Cada cliente recebe cada áudio uma única vez e no máximo um por dia. Para parar, use Desligar na barra.</p>`+(rows.length?rows.map(r=>`<div class="pgr"><label><b>${esc(nm(r.lead_id))}</b> · ${esc(AU_NAMES[r.key]||r.key)} · ${esc(new Date(r.at).toLocaleTimeString('pt-BR',{timeZone:AU_TZ,hour:'2-digit',minute:'2-digit'}))} · ${({queued:'na fila',sending:'enviando',sent:'enviado',failed:'falhou'})[r.status]||esc(r.status)}</label><button type="button" data-op="${esc(r.lead_id)}">Abrir</button></div>`).join(''):'<p class="pgh">Nenhum áudio automático hoje ainda.</p>')+'</div>';
+  ov.querySelector('.dupd').textContent=rows.length+' hoje';
+ }
+ function openList(){
+  if(!ov){ov=document.createElement('div');ov.id='auov';ov.className='dash';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Enviados sozinhos hoje');
+   ov.innerHTML='<div class="dhd"><div><h2>Enviados sozinhos hoje</h2><span class="dupd"></span></div><button type="button" class="dx">✕ Fechar</button></div><div class="dbody"></div>';
+   document.body.appendChild(ov);
+   ov.addEventListener('click',e=>{if(e.target.closest('.dx')){ov.hidden=true;document.documentElement.classList.remove('dopen');return}const b=e.target.closest('[data-op]');if(b){const id=b.dataset.op;ov.hidden=true;document.documentElement.classList.remove('dopen');select(id)}});
+  }
+  ov.hidden=false;document.documentElement.classList.add('dopen');drawList();
+ }
+ bar.addEventListener('click',async e=>{const b=e.target.closest('button[data-au]');if(!b)return;
+  if(b.dataset.au==='list'){openList();return}
+  b.disabled=true;try{const d=await csFeed(pwd(),{action:'auto_mode',mode:b.dataset.m});ingest(d)}catch(x){toast('Não consegui mudar. Tente de novo.',null)}draw()});
+ setInterval(()=>{draw();if(S.raw&&document.getElementById('cl')&&S.raw.auto&&JSON.stringify(autoItems().map(r=>r.lead_id+r.status))!==(window.__auSig||'')){window.__auSig=JSON.stringify(autoItems().map(r=>r.lead_id+r.status));try{renderList()}catch(e){}}},2500);
+ window.addEventListener('cs-data',()=>setTimeout(draw,400));
+}
 </script>
 </body>
 </html>
