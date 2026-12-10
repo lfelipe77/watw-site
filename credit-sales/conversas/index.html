@@ -310,6 +310,7 @@ function ingest(d){
    temp:(l.qual&&l.qual.temp)||({hot:'hot',warm:'warm',cold:'cold'})[l.status]||'',notLead:l.status==='not-lead',
    fu,greet:S.g.elig.has(l.id),gob:S.g.ob.get(l.id)||null,
    key:(l.draft_updated_at||'')+'|'+((l.qual&&l.qual.video)||'')+'|'+((l.qual&&l.qual.audio)||'')+'|'+(l.draft_reply||'')+'|'+dv.st+'|'+(S.g.elig.has(l.id)?'g':'')+'|'+((S.g.ob.get(l.id)||{}).status||'')};});
+ if(window.csEdRestore)window.csEdRestore();
  if(!S.sel||!S.items.some(x=>x.id===S.sel)){S.sel=null;if(!matchMedia('(max-width:700px)').matches){const v=vis();if(v[0])S.sel=v[0].id}}
  renderAll();if(typeof renderDash==='function')renderDash();if(typeof pgRender==='function')pgRender();
 }
@@ -478,7 +479,7 @@ function send(){
  const nxt=nextNeeding(x.id);
  const key=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
  const withG=wantG(x),withV=vidOf(x);
- call({action:'approve',lead_id:x.id,text:txt,idem_key:key,greeting:withG,video:withV||undefined,audio:withA||undefined}).then(r=>{delete S.busy[x.id];delete S.vx[x.id];delete S.ax[x.id];S.dirty[x.id]=false;delete S.txt[x.id];S.hint[x.id]='';ingest(r);
+ call({action:'approve',lead_id:x.id,text:txt,idem_key:key,greeting:withG,video:withV||undefined,audio:withA||undefined}).then(r=>{delete S.busy[x.id];delete S.vx[x.id];delete S.ax[x.id];S.dirty[x.id]=false;edSave(x.id,'');delete S.txt[x.id];S.hint[x.id]='';ingest(r);
    toast('Na fila para enviar: '+x.name+(withA&&r.batch&&r.batch.audio?' (áudio de resposta primeiro)':'')+(withG&&r.batch&&r.batch.greeting?' (com áudio de saudação)':'')+(withV&&r.batch&&r.batch.video?' + vídeo '+withV.toUpperCase():''),()=>call({action:'cancel',lead_id:x.id}).then(ingest).catch(()=>{}));
    if(nxt&&S.sel===x.id)select(nxt.id)})
  .catch(e=>{delete S.busy[x.id];hint((e&&e.rej&&ERR[e.rej])||'Não consegui enviar. Tente de novo.');updSend(x);if(e&&e.rej==='already_queued'){toast(ERR.already_queued,null);refresh()}});
@@ -491,7 +492,7 @@ function act(a){
  if(a==='aplay'){const b=document.querySelector('[data-a="aplay"]');if(b&&x)playAnswer(b,x);return}
  if(a==='gplay'){const b=document.querySelector('[data-a="gplay"]');if(b)playGreeting(b);return}
  if(a==='cancelq'){call({action:'cancel',lead_id:x.id}).then(r=>{ingest(r);toast('Envio cancelado',null)}).catch(()=>toast('Não consegui cancelar.',null));return}
- if(a==='usesug'){S.dirty[x.id]=false;$('cp').dataset.key='';renderComposer(true);return}
+ if(a==='usesug'){S.dirty[x.id]=false;edSave(x.id,'');$('cp').dataset.key='';renderComposer(true);return}
  if(a==='pin'){S.pins.has(x.id)?S.pins.delete(x.id):S.pins.add(x.id);renderAll();return}
  if(a==='skip'){const nxt=nextNeeding(x.id);call({action:'skip',lead_id:x.id,idem_key:'s'+Date.now()+Math.random()}).then(r=>{ingest(r);toast(x.name+' pulado',null);if(nxt)select(nxt.id)}).catch(()=>toast('Não consegui pular.',null));return}
  if(a==='pause'){call({action:'pause_ai',lead_id:x.id,resume:x.paused}).then(r=>{$('pn').dataset.id='';ingest(r);toast(x.paused?'IA retomada':'IA em pausa por 24 h',null)}).catch(()=>toast('Não consegui. Tente de novo.',null));return}
@@ -508,7 +509,11 @@ document.addEventListener('click',e=>{
  const a=e.target.closest('[data-a]');if(a)act(a.dataset.a);
 });
 document.addEventListener('change',e=>{if(e.target.id==='grc'){const x=S.items.find(i=>i.id===S.sel);if(x)S.gx[x.id]=e.target.checked}if(e.target.id==='vsel'){const x=S.items.find(i=>i.id===S.sel);if(x)S.vx[x.id]=e.target.value}if(e.target.id==='asel'){const x=S.items.find(i=>i.id===S.sel);if(x){S.ax[x.id]=e.target.value;if(aAudio)aAudio.pause();renderComposer(true)}}});
-document.addEventListener('input',e=>{if(e.target.id==='ta'){const x=S.items.find(i=>i.id===S.sel);if(x){S.txt[x.id]=e.target.value;S.dirty[x.id]=true;S.cf=null;updSend(x)}autoh(e.target)}});
+// edição da Ana guardada neste aparelho (10/12): sobrevive a recarregar a página e a novas sugestões da IA; vale enquanto o cliente não escrever de novo
+const EDK='cs-edits';const edLoad=()=>{try{return JSON.parse(localStorage.getItem(EDK)||'{}')}catch(e){return {}}};
+const edSave=(id,t,at)=>{try{const m=edLoad();if(t&&t.trim())m[id]={t,at:at||'',w:Date.now()};else delete m[id];const ks=Object.keys(m);if(ks.length>200)ks.sort((a,b)=>m[a].w-m[b].w).slice(0,ks.length-200).forEach(k=>delete m[k]);localStorage.setItem(EDK,JSON.stringify(m))}catch(e){}};
+window.csEdRestore=()=>{const m=edLoad();S.items.forEach(x=>{const e=m[x.id];if(!e||S.dirty[x.id])return;if(e.at===(x.at||'')&&(x.st==='new'||x.st==='retomar'||x.st==='failed')){S.txt[x.id]=e.t;S.dirty[x.id]=true}else if(e.at!==(x.at||''))edSave(x.id,'')})};
+document.addEventListener('input',e=>{if(e.target.id==='ta'){const x=S.items.find(i=>i.id===S.sel);if(x){S.txt[x.id]=e.target.value;S.dirty[x.id]=true;S.cf=null;edSave(x.id,e.target.value,x.at);updSend(x)}autoh(e.target)}});
 document.addEventListener('keydown',e=>{
  if(e.target.id==='ta'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(max-width:700px)').matches){e.preventDefault();send();return}
  if(e.altKey&&(e.key==='ArrowDown'||e.key==='ArrowUp')){e.preventDefault();const v=vis();const i=v.findIndex(x=>x.id===S.sel);const n=v[Math.min(v.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)))];if(n)select(n.id)}
