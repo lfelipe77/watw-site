@@ -116,7 +116,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .tb{width:100%;border-collapse:collapse;font-size:13.5px}
 .tb th{position:sticky;top:0;background:var(--panel);text-align:left;font:600 11px var(--fm);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:9px 10px;border-bottom:1px solid var(--rule);white-space:nowrap}
 .tb td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
-.tb tr.r{cursor:pointer}.tb tr.r:hover td{background:rgba(142,160,255,.07)}
+.tb tr.r.pk td{background:rgba(124,240,197,.1)}.tb tr.r.pk td:first-child{box-shadow:inset 4px 0 0 var(--mint)}.tb tr.r td input[type=checkbox]{width:20px;height:20px;accent-color:#7cf0c5}.tb tr.r{cursor:pointer}.tb tr.r:hover td{background:rgba(142,160,255,.07)}
 .tb .nm2{font-weight:600;color:var(--ink)}.tb .ph{font:12px var(--fm);color:var(--mute)}
 .tg2{display:inline-block;border-radius:10px;padding:2px 8px;font:600 12px var(--fb);white-space:nowrap}
 .tg2.hot{background:rgba(255,107,139,.18);color:#ff9bb1}.tg2.warm{background:rgba(255,200,87,.16);color:#ffd27a}.tg2.cold{background:rgba(142,160,255,.16);color:#a9b8ff}.tg2.no{background:var(--surface);color:var(--mute)}
@@ -204,19 +204,32 @@ html.dopen body{overflow:hidden}
 #dbb{width:auto;height:46px;border-radius:14px;padding:0 18px;font:800 16px var(--fb);background:var(--accent);color:#fff;margin-left:auto;order:1;box-shadow:0 4px 14px rgba(76,102,255,.45)}#dbb:hover,#dbb:focus-visible{background:#6b80ff}#rbb{width:auto;height:40px;border-radius:20px;padding:0 14px;font:700 14px var(--fb);background:linear-gradient(90deg,#ff4fa3,#ffd23f);color:#1a1530;text-decoration:none;order:3}
 @media(max-width:600px){.dkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dr,.dday{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}.dr em{display:none}.dtab th:nth-child(4),.dtab td:nth-child(4){display:none}}
 @media(prefers-reduced-motion:reduce){.dt i,.dt2 i{transition:none}}
+/* coluna da esquerda enxuta (Felipe, 10/12): cabeçalho numa linha, filtros numa linha, Fazer agora numa linha, lista logo em seguida, controle no rodapé */
+.sd .bar{flex-wrap:nowrap!important;gap:6px!important;min-height:56px!important}.sd .bar::after{display:none!important}
+.sd .bar .t{flex:1 1 auto;font-size:16px}
+#dbb{height:38px!important;padding:0 12px!important;font:800 14px var(--fb)!important;order:1!important;margin-left:auto}
+#rbb{width:38px!important;height:38px!important;padding:0!important;display:grid;place-items:center;font-size:18px!important;order:2!important}
+.sd .bar #vw{order:3!important;width:auto;height:38px;border-radius:19px;padding:0 10px;font:700 13px var(--fb);background:var(--surface);color:var(--ink)}
+.sb{padding:6px 12px}.sb input{min-height:36px}
+.chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}.chips::-webkit-scrollbar{display:none}.chip{white-space:nowrap}
+.now{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 12px 8px;padding:0;background:none;border:0}.now::-webkit-scrollbar{display:none}
+.now button{flex:none;min-height:34px;font-size:13px;padding:0 12px;white-space:nowrap}
+.now button.r{color:#ff9bb1;background:rgba(255,107,139,.12);border:1px solid rgba(255,107,139,.4)}
+.ctl{margin:0;border-radius:0;border:0;border-top:1px solid var(--rule);padding:8px 12px}
+#alr,#batch{display:none!important}
 </style>
 </head>
 <body class="locked">
 <div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 <div class="wa" id="wa">
 <aside class="col sd">
- <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v4 conversas · áudio</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="dbb" title="Dashboard de controle" aria-label="Abrir painel de controle">📊 Painel de controle</button><a class="ib" id="rbb" href="../dashboard/" target="_blank" rel="noopener" title="Fábrica ao vivo: robôs, metas e números em tela grande">🤖 Robôs ao vivo</a><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
+ <div class="bar"><div class="t">Conversas</div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="dbb" title="Dashboard de controle" aria-label="Abrir painel de controle">📊 Painel</button><a class="ib" id="rbb" href="../dashboard/" target="_blank" rel="noopener" title="Robôs ao vivo: tela grande com robôs, metas e números" aria-label="Robôs ao vivo">🤖</a><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
  <div class="sb"><input id="q" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar nome ou telefone" autocomplete="off"></div>
- <div class="ctl" id="ctl" hidden aria-live="polite"></div>
+ <div class="chips" id="fl"></div>
  <div class="now" id="now" hidden></div>
  <button class="alr" id="alr" data-f="need" hidden></button>
- <div class="chips" id="fl"></div>
  <div class="cl" id="cl"></div>
+ <div class="ctl" id="ctl" hidden aria-live="polite"></div>
 </aside>
 <main class="col mn" id="mn">
  <div class="hd" id="hd"></div>
@@ -312,15 +325,16 @@ function vis(){return S.items.filter(x=>match(x)&&(S.q.trim()||(FIL[S.f]||FIL.al
  .sort((a,b)=>(pinned(b)?1:0)-(pinned(a)?1:0)||new Date(b.at||0)-new Date(a.at||0))}
 function renderList(){
  const v=vis();
- {const sc=scopeOf(S.items.filter(dezLead)),nl=S.items.filter(FIL.need).length,lg=S.items.filter(FIL.ligar).length,nw=$('now');
-  const B=[sc.green.length?`<button type="button" class="g" data-now="green">🟢 Enviar ${sc.green.length} segura${sc.green.length>1?'s':''}</button>`:'',sc.orange.length?`<button type="button" class="o" data-now="orange">🟠 Ler ${sc.orange.length} moderada${sc.orange.length>1?'s':''}</button>`:'',lg?`<button type="button" data-f="ligar">📞 ${lg} para ligar</button>`:'',sc.red.length?`<button type="button" class="r" data-f="need">🔴 ${sc.red.length} para abrir</button>`:''].filter(Boolean);
-  nw.hidden=!B.length;nw.innerHTML=B.length?`<b>Fazer agora</b><div>${B.join('')}</div>`:''}
- {const al=S.items.filter(FIL.need),a=$('alr');a.hidden=!al.length;if(al.length){const od=Math.min(...al.map(x=>{const li=x.hist.filter(m=>m.dir==='in').pop();return li?new Date(li.at).getTime():Date.now()}));const h=Math.max(0,Math.round((Date.now()-od)/36e5));a.innerHTML=`⚠ <span><b>${al.length} lead${al.length>1?'s':''} de dezembro sem resposta</b> · o mais antigo esperando há ${h<1?'menos de 1 h':h<48?h+' h':Math.round(h/24)+' dias'}. Toque para ver.</span>`}}
+ {const flt=S.f!=='all'||!!S.q.trim(),sc=flt?batchScope():scopeOf(S.items.filter(dezLead)),lg=S.items.filter(FIL.ligar).length,al=S.items.filter(FIL.need),nw=$('now');
+  let wt='';if(al.length){const od=Math.min(...al.map(x=>{const li=x.hist.filter(m=>m.dir==='in').pop();return li?new Date(li.at).getTime():Date.now()}));const h=Math.max(0,Math.round((Date.now()-od)/36e5));wt=h<1?'agora':h<48?h+' h':Math.round(h/24)+' d'}
+  const B=[sc.green.length?`<button type="button" class="g" data-now="green">🟢 Enviar ${sc.green.length} segura${sc.green.length>1?'s':''}</button>`:'',sc.orange.length?`<button type="button" class="o" data-now="orange">🟠 ${sc.orange.length} moderada${sc.orange.length>1?'s':''}</button>`:'',al.length&&S.f!=='need'?`<button type="button" class="r" data-f="need">⏳ ${al.length} sem resposta · ${wt}</button>`:'',lg&&S.f!=='ligar'?`<button type="button" data-f="ligar">📞 ${lg} ligar</button>`:''].filter(Boolean);
+  nw.hidden=!B.length;nw.innerHTML=B.join('')}
+ $('alr').hidden=true; // a faixa vermelha virou a pílula ⏳ na barra Fazer agora
  {const MAIN=['need','retomar','ligar','all'],ch=([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`,more=S.more||!MAIN.includes(S.f);
  $('fl').innerHTML=MAIN.map(k=>FLAB.find(f=>f[0]===k)).map(ch).join('')+`<button class="chip mr" data-more="1" aria-expanded="${more}">${more?'Menos ▴':'Mais ▾'}</button>`+(more?FLAB.filter(f=>!MAIN.includes(f[0])).map(ch).join(''):'')}
  $('cl').innerHTML=v.length?v.map(x=>{const lm=x.hist.length?x.hist[x.hist.length-1]:null;
   return `<button class="row${x.id===S.sel?' sel':''}" data-id="${esc(x.id)}"><div class="av">${esc(String(x.name).replace(/^\+/,'').trim().slice(0,1).toUpperCase())}</div><div class="rb"><div class="r1"><b>${esc(x.name)}</b><span class="tm${x.unread?' hl':''}">${esc(lt(x.at))}</span></div><div class="r2"><span class="pv">${lm&&lm.dir==='out'?'<span class="tk">✓</span> ':''}${esc(lm?msgText(lm).split('\n')[0]:(x.l.summary||''))}</span>${x.temp==='hot'?'<span class="tg hot">Quente</span>':''}${x.st==='retomar'?'<span class="tg">Retomar '+x.fu+'/3</span>':''}${x.st==='sending'?'<span class="tg">Na fila</span>':''}${x.st==='failed'?'<span class="tg" style="color:var(--red)">Falhou</span>':''}${x.unread?`<span class="un">${x.unread}</span>`:''}</div></div></button>`}).join(''):'<div class="em"><b>Nada aqui</b>Nenhuma conversa neste filtro.</div>';
- const sc=batchScope();const safe=sc.green.length;const bt=$('batch');bt.hidden=(!safe&&!sc.orange.length)||(S.f==='all'&&!S.q.trim()); // em Todas, a barra Fazer agora já tem o botãobt.textContent=(safe?'✓✓ Aprovar '+safe+' seguras':'🟠 Revisar '+sc.orange.length+' moderadas')+(S.f!=='all'&&!S.q.trim()?' · '+((FLAB.find(f=>f[0]===S.f)||[])[1]||''):'');delete bt.dataset.c;
+ const sc=batchScope();const safe=sc.green.length;const bt=$('batch');bt.hidden=true; // em Todas, a barra Fazer agora já tem o botãobt.textContent=(safe?'✓✓ Aprovar '+safe+' seguras':'🟠 Revisar '+sc.orange.length+' moderadas')+(S.f!=='all'&&!S.q.trim()?' · '+((FLAB.find(f=>f[0]===S.f)||[])[1]||''):'');delete bt.dataset.c;
  if(S.view==='board')renderBoard();
 }
 function renderChat(){
@@ -395,8 +409,10 @@ function renderBoard(){
  const sel=v.filter(x=>S.pick.has(x.id)),okSel=sel.filter(okLote),okAll=v.filter(okLote);const gs={};okAll.forEach(x=>{const g=grpOf(x);(gs[g]=gs[g]||[]).push(x)});
  const gchips=Object.keys(gs).length?`<div class="bt gch"><span>Selecionar grupo:</span>${Object.entries(gs).map(([g,l])=>{const on=l.every(x=>S.pick.has(x.id));return `<button type="button" class="g${on?' on':''}" data-grp="${esc(g)}" aria-pressed="${on}">${on?'✓ ':''}${esc(g)} (${l.length})</button>`}).join('')}</div>`:'';
  const tl={hot:'Quente',warm:'Morno',cold:'Frio'};
- const rows=v.map(x=>{const q=x.qual||(x.l&&x.l.qual)||null,known=q&&q.known?Object.entries(q.known):[],miss=q&&Array.isArray(q.missing)?q.missing:[],[sl,sc]=STL(x),lm=x.hist.length?x.hist[x.hist.length-1]:null;
-  return `<tr class="r" data-id="${esc(x.id)}"><td><input type="checkbox" data-pk="${esc(x.id)}" ${S.pick.has(x.id)?'checked':''} aria-label="Selecionar ${esc(x.name)}"></td>
+ // selecionadas sobem para o topo e ficam destacadas; depois as seguras (Felipe, 10/12)
+ const vv=[...v].sort((a,b)=>(S.pick.has(b.id)-S.pick.has(a.id))||(okLote(b)-okLote(a)));
+ const rows=vv.map(x=>{const q=x.qual||(x.l&&x.l.qual)||null,known=q&&q.known?Object.entries(q.known):[],miss=q&&Array.isArray(q.missing)?q.missing:[],[sl,sc]=STL(x),lm=x.hist.length?x.hist[x.hist.length-1]:null;
+  return `<tr class="r${S.pick.has(x.id)?' pk':''}" data-id="${esc(x.id)}"><td><input type="checkbox" data-pk="${esc(x.id)}" ${S.pick.has(x.id)?'checked':''} aria-label="Selecionar ${esc(x.name)}"></td>
   <td><div class="nm2">${esc(x.name)}</div><div class="ph">${esc(x.phone||'sem número')}</div></td>
   <td><span class="tg2 ${x.temp||'no'}">${tl[x.temp]||'Sem nota'}</span></td>
   <td class="kn">${known.length?known.map(([k,val])=>`<span><b>${esc(k)}:</b> ${esc(val)}</span>`).join(''):'<span style="color:var(--mute)">—</span>'}</td>
@@ -455,7 +471,7 @@ function act(a){
 }
 document.addEventListener('click',e=>{
  const row=e.target.closest('.row');if(row){select(row.dataset.id);return}
- const nb=e.target.closest('[data-now]');if(nb){const sc=scopeOf(S.items.filter(dezLead));openLote(nb.dataset.now==='green'?{green:sc.green,orange:sc.orange,red:sc.red}:{green:[],orange:sc.orange,red:[]},nb.dataset.now==='green'?'Dezembro':'Moderadas');return}
+ const nb=e.target.closest('[data-now]');if(nb){const flt=S.f!=='all'||!!S.q.trim(),sc=flt?batchScope():scopeOf(S.items.filter(dezLead)),gn=flt?(S.q.trim()?'Busca':((FLAB.find(f=>f[0]===S.f)||[])[1]||'Todas')):'Dezembro';openLote(nb.dataset.now==='green'?{green:sc.green,orange:sc.orange,red:sc.red}:{green:[],orange:sc.orange,red:[]},nb.dataset.now==='green'?gn:gn+' · moderadas');return}
  const mo=e.target.closest('[data-more]');if(mo){S.more=!S.more;renderList();return}
  const f=e.target.closest('[data-f]');if(f){S.f=f.dataset.f;renderList();return}
  const st=e.target.closest('[data-st]');if(st){const x=S.items.find(i=>i.id===S.sel);if(x)call({action:'set_status',lead_id:x.id,status:st.dataset.st}).then(r=>{$('pn').dataset.id='';ingest(r)}).catch(()=>toast('Não consegui. Tente de novo.',null));return}
