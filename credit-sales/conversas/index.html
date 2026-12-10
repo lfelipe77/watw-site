@@ -221,10 +221,18 @@ html.dopen body{overflow:hidden}
 .now button.r{color:#ff9bb1;background:rgba(255,107,139,.12);border:1px solid rgba(255,107,139,.4)}
 .ctl{margin:0;border-radius:0;border:0;border-top:1px solid var(--rule);padding:8px 12px}
 #alr,#batch{display:none!important}
+.pgst{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px;color:var(--mute)}.pgst button{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:16px;min-height:36px;padding:0 14px;font:600 14px var(--fb);cursor:pointer}.pgst button[aria-pressed=true]{background:rgba(124,240,197,.18);color:var(--mint);border-color:var(--mint)}.pgh{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.pgc{background:var(--panel);border:1px solid var(--rule);border-radius:16px;margin-bottom:10px;overflow:hidden}.pgc.nr{opacity:.7}.pgc header{display:flex;align-items:center;gap:8px;padding:6px 10px}
+.pgt{flex:1;display:flex;align-items:center;gap:10px;min-height:48px;border:0;background:none;color:var(--ink);font:600 16px var(--fb);text-align:left;cursor:pointer}.pgn{color:var(--mint);font:700 13px var(--fm)}.pgt i{margin-left:auto;font-style:normal;color:var(--mute)}
+.pgp,.pgg,.pga button,.pgr>button{min-height:38px;border-radius:19px;padding:0 14px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:700 14px var(--fb);cursor:pointer}.pgg{background:var(--mint);border-color:var(--mint);color:#06210f}.pgg[disabled]{opacity:.4}.pgw{color:#ffd27a;font-size:13px}
+.pgl{border-top:1px solid var(--rule);padding:6px 12px}.pga{display:flex;gap:8px;margin:6px 0}.pga button{min-height:32px;font-size:13px}
+.pgr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;padding:8px 0;border-top:1px solid var(--rule)}.pgr label{display:flex;gap:10px;cursor:pointer}.pgr input{width:22px;height:22px;margin-top:2px;accent-color:#7cf0c5;flex:none}.pgr p{margin:2px 0 0;font-size:14.5px;overflow-wrap:anywhere}
+.pgst button:focus-visible,.pgt:focus-visible,.pgp:focus-visible,.pgg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 </style>
 </head>
 <body class="locked">
 <script src="/credit-sales/topo.js"></script>
+<script src="/credit-sales/perguntas.js"></script>
 <div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 <div class="wa" id="wa">
 <aside class="col sd">
@@ -303,7 +311,7 @@ function ingest(d){
    fu,greet:S.g.elig.has(l.id),gob:S.g.ob.get(l.id)||null,
    key:(l.draft_updated_at||'')+'|'+((l.qual&&l.qual.video)||'')+'|'+((l.qual&&l.qual.audio)||'')+'|'+(l.draft_reply||'')+'|'+dv.st+'|'+(S.g.elig.has(l.id)?'g':'')+'|'+((S.g.ob.get(l.id)||{}).status||'')};});
  if(!S.sel||!S.items.some(x=>x.id===S.sel)){S.sel=null;if(!matchMedia('(max-width:700px)').matches){const v=vis();if(v[0])S.sel=v[0].id}}
- renderAll();if(typeof renderDash==='function')renderDash();
+ renderAll();if(typeof renderDash==='function')renderDash();if(typeof pgRender==='function')pgRender();
 }
 const needs=x=>x.st==='new'||x.st==='failed';
 const DEZ=new Date('2026-12-01T03:00:00Z');const isDez=x=>x.hist.length&&new Date(x.hist[0].at)>=DEZ;
@@ -332,7 +340,7 @@ function renderList(){
  const v=vis();
  {const flt=S.f!=='all'||!!S.q.trim(),sc=flt?batchScope():scopeOf(S.items.filter(dezLead)),lg=S.items.filter(FIL.ligar).length,al=S.items.filter(FIL.need),nw=$('now');
   let wt='';if(al.length){const od=Math.min(...al.map(x=>{const li=x.hist.filter(m=>m.dir==='in').pop();return li?new Date(li.at).getTime():Date.now()}));const h=Math.max(0,Math.round((Date.now()-od)/36e5));wt=h<1?'agora':h<48?h+' h':Math.round(h/24)+' d'}
-  const B=[sc.green.length?`<button type="button" class="g" data-now="green">🟢 Enviar ${sc.green.length} segura${sc.green.length>1?'s':''}</button>`:'',sc.orange.length?`<button type="button" class="o" data-now="orange">🟠 ${sc.orange.length} moderada${sc.orange.length>1?'s':''}</button>`:'',al.length&&S.f!=='need'?`<button type="button" class="r" data-f="need">⏳ ${al.length} sem resposta · ${wt}</button>`:'',lg&&S.f!=='ligar'?`<button type="button" data-f="ligar">📞 ${lg} ligar</button>`:''].filter(Boolean);
+  const B=[sc.green.length?`<button type="button" class="g" data-now="green">🟢 Enviar ${sc.green.length} segura${sc.green.length>1?'s':''}</button>`:'',sc.orange.length?`<button type="button" class="o" data-now="orange">🟠 ${sc.orange.length} moderada${sc.orange.length>1?'s':''}</button>`:'',(pgCount()?`<button type="button" class="g" data-now="pg">🎧 ${pgCount()} por pergunta</button>`:''),al.length&&S.f!=='need'?`<button type="button" class="r" data-f="need">⏳ ${al.length} sem resposta · ${wt}</button>`:'',lg&&S.f!=='ligar'?`<button type="button" data-f="ligar">📞 ${lg} ligar</button>`:''].filter(Boolean);
   nw.hidden=!B.length;nw.innerHTML=B.join('')}
  $('alr').hidden=true; // a faixa vermelha virou a pílula ⏳ na barra Fazer agora
  {const MAIN=['need','retomar','ligar','all'],ch=([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${S.f===k}">${l} <b>${S.items.filter(FIL[k]).length}</b></button>`,more=S.more||!MAIN.includes(S.f);
@@ -647,6 +655,74 @@ function openLote(sc,grp){
  });
  upd();el.querySelector('#ltN').focus();
 }
+/* ===== Respostas em lote por pergunta (Felipe, 10/12) ===== */
+const PG={open:false,exp:{},off:new Set(),stage:'all'};
+const PGP=()=>window.csPerg||{classify:()=>null,label:k=>k,TOPICS:[]};
+function pgGroups(){
+ const P=PGP(),ans=S.ans.list||[],g={};
+ S.items.filter(x=>dezLead(x)&&(x.st==='new'||x.st==='failed')&&!x.l.opted_out).forEach(x=>{
+  const li=[...x.hist].reverse().find(m=>m.dir==='in');if(!li)return;
+  let k=P.classify(msgText(li));const hint=x.qual&&x.qual.audio;
+  if(!k&&hint&&ans.some(a=>a.key===hint))k=hint;
+  const used=(S.ans.used[x.id]||[]);if(k&&used.includes(k))return;
+  const kk=k||'_outros';(g[kk]=g[kk]||[]).push({x,li,stage:grpOf(x)});
+ });
+ return Object.keys(g).map(k=>{const a=ans.find(z=>z.key===k);return {key:k,label:k==='_outros'?'Outras perguntas (sem áudio pronto)':(P.label(k)||(a?String(a.title||'').split('|')[0].trim():k)),audio:a||null,ready:!!(a&&a.ready),rows:g[k].sort((p,q)=>new Date(q.li.at||0)-new Date(p.li.at||0))}})
+  .sort((a,b)=>(a.key==='_outros')-(b.key==='_outros')||b.rows.length-a.rows.length);
+}
+const pgCount=()=>pgGroups().filter(g=>g.ready).reduce((n,g)=>n+g.rows.length,0);
+function pgRender(){
+ const el=$('pgov');if(!el||!PG.open)return;
+ const all=pgGroups(),stages=[...new Set(all.flatMap(g=>g.rows.map(r=>r.stage)))];
+ const keep=r=>PG.stage==='all'||r.stage===PG.stage;
+ const gs=all.map(g=>({...g,rows:g.rows.filter(keep)})).filter(g=>g.rows.length);
+ const tot=gs.filter(g=>g.ready).reduce((n,g)=>n+g.rows.length,0);
+ const sch=`<div class="pgst"><span>Etapa:</span><button type="button" data-st="all" aria-pressed="${PG.stage==='all'}">Todas</button>${stages.map(s=>`<button type="button" data-st="${esc(s)}" aria-pressed="${PG.stage===s}">${esc(s)}</button>`).join('')}</div>`;
+ const card=g=>{const on=g.rows.filter(r=>!PG.off.has(r.x.id)),open=!!PG.exp[g.key];
+  return `<section class="pgc${g.ready?'':' nr'}"><header><button type="button" class="pgt" data-ex="${esc(g.key)}" aria-expanded="${open}"><b>${esc(g.label)}</b><span class="pgn">${g.rows.length} cliente${g.rows.length>1?'s':''}</span><i>${open?'▴':'▾'}</i></button>
+   ${g.ready?`<button type="button" class="pgp" data-pl="${esc(g.key)}">▶ Ouvir</button><button type="button" class="pgg" data-go="${esc(g.key)}" ${on.length?'':'disabled'}>Responder ${on.length}</button>`:`<span class="pgw">${g.key==='_outros'?'responda uma a uma':'áudio ainda não gravado'}</span>`}</header>
+   ${open?`<div class="pgl">${g.ready?`<div class="pga"><button type="button" data-sa="${esc(g.key)}">Marcar todos</button><button type="button" data-sn="${esc(g.key)}">Limpar</button></div>`:''}${g.rows.map(r=>`<div class="pgr"><label>${g.ready?`<input type="checkbox" data-pk="${esc(r.x.id)}" ${PG.off.has(r.x.id)?'':'checked'}>`:''}<div><b>${esc(r.x.name)}</b> <span class="tg2 st-w">${esc(r.stage)}</span> <span class="tm">${esc(lt(r.li.at))}</span><p>“${esc(String(msgText(r.li)).replace(/\s+/g,' ').slice(0,260))}”</p></div></label><button type="button" data-op="${esc(r.x.id)}">Abrir</button></div>`).join('')}</div>`:''}</section>`};
+ el.querySelector('.dbody').innerHTML=`<div class="dwide">${sch}<p class="pgh">Cada grupo é um tipo de pergunta. Abra para ver os chats e a última mensagem do cliente, desmarque quem não deve receber e toque em Responder. O áudio sai sozinho, sem texto, com intervalos aleatórios de 20 a 90 s. Nada sai sem a sua autorização na próxima tela.</p></div><div class="dwide">${gs.map(card).join('')||'<div class="em"><b>Nada para responder por áudio</b>Nenhuma pergunta nova de leads de dezembro.</div>'}</div>`;
+ el.querySelector('.dupd').textContent=tot+' clientes com áudio pronto';
+}
+function pgOpen(){
+ let el=$('pgov');
+ if(!el){el=document.createElement('div');el.id='pgov';el.className='dash';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Respostas por pergunta');
+  el.innerHTML='<div class="dhd"><div><h2>Respostas por pergunta</h2><span class="dupd"></span></div><button type="button" class="dx">✕ Fechar</button></div><div class="dbody"></div>';
+  document.body.appendChild(el);
+  el.addEventListener('click',e=>{const t=e.target;
+   if(t.closest('.dx')){pgClose();return}
+   let b;if(b=t.closest('[data-st]')){PG.stage=b.dataset.st;pgRender();return}
+   if(b=t.closest('[data-ex]')){PG.exp[b.dataset.ex]=!PG.exp[b.dataset.ex];pgRender();return}
+   if(b=t.closest('[data-sa]')){pgGroups().find(g=>g.key===b.dataset.sa).rows.forEach(r=>PG.off.delete(r.x.id));pgRender();return}
+   if(b=t.closest('[data-sn]')){pgGroups().find(g=>g.key===b.dataset.sn).rows.forEach(r=>PG.off.add(r.x.id));pgRender();return}
+   if(b=t.closest('[data-pk]')){b.checked?PG.off.delete(b.dataset.pk):PG.off.add(b.dataset.pk);pgRender();return}
+   if(b=t.closest('[data-op]')){const id=b.dataset.op;pgClose();select(id);return}
+   if(b=t.closest('[data-pl]')){const a=S.ans.list.find(z=>z.key===b.dataset.pl);if(!a||!a.url){toast('Áudio ainda não está no servidor.',null);return}if(aAudio&&!aAudio.paused)aAudio.pause();aAudio=new Audio(a.url);aAudio.play().catch(()=>toast('Este navegador não tocou o áudio.',null));return}
+   if(b=t.closest('[data-go]')){pgConfirm(b.dataset.go);return}});
+ }
+ PG.open=true;el.hidden=false;document.documentElement.classList.add('dopen');pgRender();el.querySelector('.dx').focus();
+}
+function pgClose(){PG.open=false;const el=$('pgov');if(el)el.hidden=true;document.documentElement.classList.remove('dopen')}
+function pgConfirm(key){
+ const g=pgGroups().find(z=>z.key===key);if(!g||!g.ready)return;
+ const rows=g.rows.filter(r=>!PG.off.has(r.x.id)&&(PG.stage==='all'||r.stage===PG.stage));if(!rows.length)return;
+ const old=$('pglt');if(old)old.remove();
+ const el=document.createElement('div');el.className='lt';el.id='pglt';el.style.zIndex=80;el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
+ el.innerHTML=`<div class="bx"><div class="hd2"><h2>Autorizar: ${esc(g.label)}</h2><p class="why">O áudio “${esc(g.label)}” da Ana vai para ${rows.length} cliente${rows.length>1?'s':''}, um de cada vez, com intervalo aleatório de 20 a 90 s. Sem texto. Cada cliente recebe este áudio uma única vez. Confira as últimas mensagens abaixo.</p></div><div class="ls">${rows.map(r=>`<div class="it" style="grid-template-columns:minmax(0,1fr)"><div><b>${esc(r.x.name)}</b> <span class="tg2 st-w">${esc(r.stage)}</span><p class="tx">“${esc(String(msgText(r.li)).replace(/\s+/g,' ').slice(0,200))}”</p></div></div>`).join('')}</div><div class="ft"><button type="button" id="pgN">Voltar</button><button type="button" class="go" id="pgY">Autorizar e enviar ${rows.length}</button></div></div>`;
+ document.body.appendChild(el);
+ el.querySelector('#pgN').addEventListener('click',()=>el.remove());
+ el.addEventListener('click',e=>{if(e.target===el)el.remove()});
+ el.querySelector('#pgY').addEventListener('click',async ev=>{
+  ev.target.disabled=true;let q=0,sk=0,lastR=null;
+  for(const r of rows){try{lastR=await call({action:'approve',lead_id:r.x.id,text:'',audio:key,pergunta:key,idem_key:'pg:'+key+':'+r.x.id,greeting:false});q++}catch(e){sk++}}
+  el.remove();if(lastR)ingest(lastR);pgRender();toast(`${q} áudio${q===1?'':'s'} na fila${sk?`, ${sk} ignorado${sk>1?'s':''}`:''}`,null);
+ });
+ el.querySelector('#pgY').focus();
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.open&&!$('pglt'))pgClose()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-now="pg"]');if(b)pgOpen()});
+
 let POLL=null;
 const refresh=()=>{const p=pwd();if(p&&!document.hidden)csFeed(p).then(ingest).catch(()=>{})};
 function startPoll(){clearInterval(POLL);POLL=setInterval(refresh,8000)}
