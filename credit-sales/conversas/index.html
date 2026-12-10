@@ -122,7 +122,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .tg2.st-new{background:rgba(255,107,139,.14);color:#ff9bb1}.tg2.st-ok{background:rgba(124,240,197,.14);color:var(--mint)}.tg2.st-w{background:var(--surface);color:var(--mute)}
 .kn span{display:inline-block;background:var(--surface);border-radius:8px;padding:1px 7px;margin:1px 3px 1px 0;font-size:12px}.ms3{color:#ffd27a;font-size:12px}
 .sgt{max-width:300px;color:var(--mute);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.sd .bar{flex-wrap:wrap;gap:8px;height:auto;min-height:60px;padding-top:10px;padding-bottom:10px}.sd .bar .t{flex:1 0 100%}#vw{margin-left:0}
+.sd .bar{flex-wrap:wrap;gap:8px;height:auto;min-height:60px;padding-top:10px;padding-bottom:10px}.sd .bar .t{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sd .bar::after{content:"";order:2;flex:0 0 100%;height:0}.sd .bar #vw,.sd .bar #batch{order:3}#vw{margin-left:0}
 @media(max-width:700px){#vw{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
@@ -198,7 +198,7 @@ html.dopen body{overflow:hidden}
 .dtab td .dt{display:inline-block;width:min(160px,40vw);vertical-align:middle;margin-right:6px}
 .dtab input{width:7.5em;min-height:40px;border-radius:10px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:16px var(--fb);padding:0 10px}
 .dx:focus-visible,.dsw button:focus-visible,.dlist button:focus-visible,.dtab input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#dbb{width:auto;border-radius:20px;padding:0 12px;font:700 13px var(--fb);background:var(--surface);color:var(--ink)}
+#dbb{width:auto;height:46px;border-radius:14px;padding:0 18px;font:800 16px var(--fb);background:var(--accent);color:#fff;margin-left:auto;order:1;box-shadow:0 4px 14px rgba(76,102,255,.45)}#dbb:hover,#dbb:focus-visible{background:#6b80ff}
 @media(max-width:600px){.dkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dr,.dday{grid-template-columns:minmax(0,7.5em) minmax(0,1fr) auto}.dr em{display:none}.dtab th:nth-child(4),.dtab td:nth-child(4){display:none}}
 @media(prefers-reduced-motion:reduce){.dt i,.dt2 i{transition:none}}
 </style>
@@ -207,7 +207,7 @@ html.dopen body{overflow:hidden}
 <div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 <div class="wa" id="wa">
 <aside class="col sd">
- <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v4 conversas · áudio</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="dbb" title="Dashboard de controle" aria-label="Abrir dashboard de controle">📊 Dashboard</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
+ <div class="bar"><div class="t">Conversas <span style="font:400 11px var(--fm);opacity:.5;margin-left:6px">v4 conversas · áudio</span></div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="dbb" title="Dashboard de controle" aria-label="Abrir painel de controle">📊 Painel de controle</button><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
  <div class="sb"><input id="q" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar nome ou telefone" autocomplete="off"></div>
  <div class="ctl" id="ctl" hidden aria-live="polite"></div>
  <button class="alr" id="alr" data-f="need" hidden></button>
