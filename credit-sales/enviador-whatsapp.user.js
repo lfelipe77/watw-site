@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.6.0
+// @version      1.6.1
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -150,14 +150,16 @@
       if (typeof Cmd.openChatBottom === 'function') { try { await Cmd.openChatBottom({ chat }); } catch (_) { await Cmd.openChatBottom(chat); } }
       else if (typeof Cmd.openChatAt === 'function') await Cmd.openChatAt(chat);
       else return false;
-      return !!(await waitFor(() => headerTitle() === title && composer(), 6000));
+      // names made only of emoji show as images in the header, so also accept WhatsApp's own active chat id
+      const activeIs = () => { try { const a = C.Chat.getActive && C.Chat.getActive(); return !!(a && a.id && a.id._serialized === ref); } catch (_) { return false; } };
+      return !!(await waitFor(() => (headerTitle() === title || activeIs()) && composer(), 6000));
     } catch (e) { console.warn('[CreditSales] openByRef', e); return false; }
   }
   async function openChat(title, ref) {
     if (!title || /^contato sem nome/i.test(title)) return 'Contato sem nome salvo no WhatsApp: envie à mão.';
     if (ref && await openByRef(ref, title)) {
       const aria = composer().getAttribute('aria-label') || '';
-      if (/ para /.test(aria) && norm(aria.split(' para ').slice(1).join(' para ')) !== title) return `O campo de texto não é da conversa "${title}".`;
+      if (/ para /.test(aria) && headerTitle() === title && norm(aria.split(' para ').slice(1).join(' para ')) !== title) return `O campo de texto não é da conversa "${title}".`;
       if (composerText()) return 'Já havia texto digitado nessa conversa: não mexi.';
       return null;
     }
