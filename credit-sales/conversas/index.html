@@ -227,7 +227,7 @@ html.dopen body{overflow:hidden}
 <div id="gate"><form id="gf" autocomplete="off"><h2>Acesso restrito</h2><label for="gp" class="small">Senha</label><div class="pw"><input id="gp" type="password" autocomplete="current-password"><button type="button" class="eye" id="ge2" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16" style="display:none"/></svg></button></div><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
 <div class="wa" id="wa">
 <aside class="col sd">
- <div class="bar"><div class="t">Conversas</div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><button class="ib" id="dbb" title="Dashboard de controle" aria-label="Abrir painel de controle">📊 Painel</button><a class="ib" id="rbb" href="../dashboard/" target="_blank" rel="noopener" title="Robôs ao vivo: tela grande com robôs, metas e números" aria-label="Robôs ao vivo">🤖</a><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
+ <div class="bar"><div class="t">Conversas</div><button class="ib" id="vw" title="Alternar entre conversas e quadro">▦ Quadro</button><a class="ib" id="crmb" style="width:auto;height:38px;border-radius:19px;padding:0 12px;font:700 13px var(--fb);background:var(--surface);color:var(--ink);border:1px solid var(--rule);text-decoration:none" href="../crm/" title="CRM: todos os leads por etapa e temperatura" aria-label="Abrir CRM">CRM</a><button class="ib" id="dbb" title="Dashboard de controle" aria-label="Abrir painel de controle">📊 Painel</button><a class="ib" id="rbb" href="../dashboard/" target="_blank" rel="noopener" title="Robôs ao vivo: tela grande com robôs, metas e números" aria-label="Robôs ao vivo">🤖</a><button class="ib" id="batch" title="Aprovar todas as seguras" aria-label="Aprovar todas as seguras" hidden></button></div>
  <div class="sb"><input id="q" type="search" placeholder="Buscar nome ou telefone" aria-label="Buscar nome ou telefone" autocomplete="off"></div>
  <div class="chips" id="fl"></div>
  <div class="now" id="now" hidden></div>
@@ -649,6 +649,8 @@ function openLote(sc,grp){
 let POLL=null;
 const refresh=()=>{const p=pwd();if(p&&!document.hidden)csFeed(p).then(ingest).catch(()=>{})};
 function startPoll(){clearInterval(POLL);POLL=setInterval(refresh,8000)}
+// link direto vindo do CRM: /credit-sales/conversas/#lead=<id> abre a conversa desse lead
+let DL=(location.hash.match(/lead=([0-9a-f-]{36})/)||[])[1];const ing0=ingest;ingest=function(d){ing0(d);if(DL&&S.items.some(x=>x.id===DL)){const id=DL;DL=null;history.replaceState(null,'',location.pathname+location.search);window.csOpen(id)}};
 window.addEventListener('cs-data',e=>{ingest(e.detail);startPoll()});
 document.addEventListener('visibilitychange',refresh);
 {const p=pwd();if(p){let n=0;const go=()=>csFeed(p).then(d=>{document.body.className='unlocked';ingest(d);startPoll()}).catch(x=>{if(x==='bad'){try{csTok.clear()}catch(e){}}else if(n++<4)setTimeout(go,3000)});go()}}
