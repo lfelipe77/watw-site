@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" data-lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>(function(){try{var q=new URLSearchParams(location.search).get('lang'),s=JSON.parse(localStorage.getItem('rx.lang')||'null'),l=(q==='pt'||q==='en')?q:(s||'en');document.documentElement.setAttribute('data-lang',l);document.documentElement.lang=l==='pt'?'pt-BR':'en';var t=JSON.parse(localStorage.getItem('rx.theme')||'null');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}})()</script>
+<title>Brazil exam calendar 2027: OAB, public service, police, military · Rumo Exames</title>
+<meta name="rx-title-en" content="Brazil exam calendar 2027: OAB, public service, police, military · Rumo Exames"><meta name="rx-title-pt" content="Calendário de provas 2027: OAB, concursos, policiais e militares · Rumo Exames">
+<meta name="description" content="Test dates for the OAB, courts, federal agencies, police, military schools and ENEM, checked weekly against public sources. Follow an exam to get a reminder.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#0e1210">
+<link rel="canonical" href="https://weautomatetheworld.com/exames-preparatorios/calendario/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rumo Exames · WATW">
+<meta property="og:title" content="Brazil exam calendar 2027: OAB, public service, police, military · Rumo Exames"><meta property="og:description" content="Test dates for the OAB, courts, federal agencies, police, military schools and ENEM, checked weekly against public sources. Follow an exam to get a reminder.">
+<meta property="og:url" content="https://weautomatetheworld.com/exames-preparatorios/calendario/"><meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="pt_BR">
+<meta property="og:image" content="https://weautomatetheworld.com/exames-preparatorios/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/exames-preparatorios/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="/exames-preparatorios/assets/rx.css?v=1">
+<style>
+.cal-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:22px 0 14px}
+.search{flex:1;min-width:220px;max-width:360px;padding:11px 13px;border-radius:11px;border:1.5px solid var(--line2);background:var(--card);font-size:15px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchips button{border:1px solid var(--line2);background:var(--card);border-radius:99px;padding:7px 12px;font-size:13.5px;font-weight:600;cursor:pointer;color:var(--ink2)}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fchips b{font:600 11px var(--fm);opacity:.6;margin-left:4px}
+.strip{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;margin:8px 0 26px}
+.strip button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 4px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:72px}
+.strip button:hover{border-color:var(--ink)}
+.strip .mo{font:600 11px/1 var(--fm);text-transform:uppercase;color:var(--muted)}
+.strip .dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;max-width:44px}
+.strip .dots i{width:7px;height:7px;border-radius:50%;background:var(--ink)}
+.strip .dots i.t{background:transparent;border:1.5px solid var(--ink2)}
+.strip .dots i.o{background:var(--green)}
+.strip button.now{border-color:var(--green)}
+@media (max-width:760px){.strip{grid-template-columns:repeat(13,64px);overflow-x:auto;padding-bottom:6px}}
+.mgroup{margin-top:26px}
+.mgroup h2{font-size:22px;display:flex;gap:10px;align-items:baseline;padding-bottom:10px;border-bottom:1px solid var(--line);scroll-margin-top:80px}
+.mgroup h2 small{font:500 13px var(--fm);color:var(--muted)}
+.ex{display:grid;grid-template-columns:72px 1fr auto;gap:16px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line);scroll-margin-top:90px}
+.ex:target{background:var(--mint2);border-radius:12px;padding-left:10px}
+.ex .db{width:72px;height:72px;border-radius:14px;border:1.5px solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--card)}
+.ex .db b{font:700 26px/1 var(--fd)}
+.ex .db span{font:600 11px/1 var(--fm);text-transform:uppercase}
+.ex .db.tbd{border-style:dashed;border-color:var(--line2);color:var(--muted)}
+.ex .db.tbd b{font-size:15px}
+.ex h3{font-size:17.5px;letter-spacing:-.01em}
+.ex .meta{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:13px;color:var(--muted)}
+.ex .meta .fam{font:600 11px/1 var(--fm);text-transform:uppercase;letter-spacing:.04em;color:var(--green)}
+.ex .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ex .left{font:700 13px/1 var(--fm);white-space:nowrap}
+@media (max-width:700px){.ex{grid-template-columns:60px 1fr}.ex .db{width:60px;height:60px}.ex .acts{grid-column:1/-1;justify-content:flex-start}}
+.btn-xs{padding:7px 10px;font-size:13px;border-radius:9px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Calendário de concursos e exames 2027", "url": "https://weautomatetheworld.com/exames-preparatorios/calendario/", "inLanguage": ["en", "pt-BR"], "about": ["Exame de Ordem", "Concursos públicos", "Vestibulares", "Concursos militares"], "publisher": {"@type": "Organization", "name": "WATW (We Automate The World)", "url": "https://weautomatetheworld.com/"}}</script>
+</head>
+<body><a class="skip" href="#main"><span data-l="en">Skip to content</span><span data-l="pt">Pular para o conteúdo</span></a>
+<header class="nav"><div class="wrap">
+<a class="brand" href="/exames-preparatorios/"><span class="mk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M19 5H9.5M19 5v9.5" fill="none" stroke="#b8f5d0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Rumo<small><span data-l="en">exams</span><span data-l="pt">exames</span></small></a>
+<nav class="navl" id="navl" aria-label="Rumo Exames"><a href="/exames-preparatorios/"><span data-l="en">Home</span><span data-l="pt">Início</span></a><a href="/exames-preparatorios/praticar/"><span data-l="en">Practice</span><span data-l="pt">Praticar</span></a><a href="/exames-preparatorios/calendario/" aria-current="page"><span data-l="en">Calendar</span><span data-l="pt">Calendário</span></a><a href="/exames-preparatorios/planos/"><span data-l="en">Plans</span><span data-l="pt">Planos</span></a></nav>
+<div class="tools">
+<div class="lang" role="group" aria-label="Language / Idioma"><button type="button" data-set="en" aria-pressed="true">EN</button><button type="button" data-set="pt" aria-pressed="false">PT</button></div>
+<button class="iconbtn" type="button" data-theme-toggle data-al-en="Switch light or dark theme" data-al-pt="Alternar tema claro ou escuro"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z" fill="currentColor"/></svg></button>
+<button class="iconbtn menu" type="button" aria-controls="navl" aria-expanded="false" data-al-en="Menu" data-al-pt="Menu"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div></div></header>
+
+<main id="main"><section style="padding:40px 0 60px"><div class="wrap">
+<div class="sec-h" style="margin-bottom:0"><span class="kicker"><span data-l="en">Exam calendar</span><span data-l="pt">Calendário de provas</span></span>
+<h1 style="font-size:clamp(34px,5vw,56px)"><span data-l="en">Every big exam in Brazil, on one calendar.</span><span data-l="pt">As grandes provas do Brasil em um só calendário.</span></h1>
+<p class="lede"><span data-l="en">OAB, courts, federal agencies, police, military schools and ENEM. Follow an exam and we will remind you before registration closes and when its practice opens.</span><span data-l="pt">OAB, tribunais, órgãos federais, policiais, escolas militares e ENEM. Siga uma prova e avisamos antes de fechar a inscrição e quando o treino dela abrir.</span></p>
+<p class="small muted"><span id="c-count"></span> · <span data-l="en">Checked on</span><span data-l="pt">Conferido em</span> <span id="c-checked"></span>. <span data-l="en">Dates may change; the official notice (edital) always prevails.</span><span data-l="pt">Datas sujeitas a alteração; confira sempre o edital oficial.</span></p></div>
+<div class="cal-tools"><input class="search" id="c-q" type="search" data-ph-en="Search: OAB, TRT, PM, Receita…" data-ph-pt="Buscar: OAB, TRT, PM, Receita…" data-al-en="Search exams" data-al-pt="Buscar provas"><div class="fchips" id="c-f" role="group"></div></div>
+<div class="strip" id="c-strip" aria-label="Months"></div>
+<div id="c-list"></div>
+</div></section></main>
+
+<div class="modal" id="m-follow" role="dialog" aria-modal="true" aria-labelledby="m-follow-h"><div class="box card">
+<button class="iconbtn close" type="button" data-al-en="Close" data-al-pt="Fechar">✕</button>
+<form class="form rx-lead" data-source="seguir" novalidate data-ok-en="&lt;b&gt;Following.&lt;/b&gt; We will email you before registration closes and when the practice for this exam opens." data-ok-pt="&lt;b&gt;Você está seguindo.&lt;/b&gt; Avisamos por e-mail antes de fechar a inscrição e quando o treino desta prova abrir.">
+<span class="kicker"><span data-l="en">Follow this exam</span><span data-l="pt">Seguir esta prova</span></span>
+<h3 id="m-follow-h">…</h3>
+<div class="row2"><div class="field"><label for="c-n"><span data-l="en">Your name</span><span data-l="pt">Seu nome</span></label><input id="c-n" name="nome" autocomplete="name" required></div>
+<div class="field"><label for="c-e">E-mail</label><input id="c-e" name="email" type="email" autocomplete="email" inputmode="email"></div></div>
+<div class="field"><label for="c-w">WhatsApp <span class="muted small"><span data-l="en">(optional)</span><span data-l="pt">(opcional)</span></span></label><input id="c-w" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" data-ph-en="+55 11 90000-0000" data-ph-pt="(11) 90000-0000"></div>
+<div class="hp" aria-hidden="true"><label for="c-site">Site</label><input id="c-site" name="site" tabindex="-1" autocomplete="off"></div>
+<label class="consent"><input type="checkbox" name="consent" required> <span><span data-l="en">I agree to receive my study plan and news by email or WhatsApp. I can leave at any time. <a href="/privacy/">Privacy</a></span><span data-l="pt">Aceito receber o plano e novidades por e-mail ou WhatsApp. Posso sair quando quiser. <a href="/privacidade/">Privacidade</a></span></span></label>
+<p class="err" role="alert" hidden></p>
+<button class="btn btn-ink" type="submit"><span data-l="en">Follow</span><span data-l="pt">Seguir</span></button>
+</form></div></div>
+<footer class="foot"><div class="wrap">
+<div class="links"><a href="/exames-preparatorios/">Rumo Exames</a><a href="/exames-preparatorios/praticar/"><span data-l="en">Practice</span><span data-l="pt">Praticar</span></a><a href="/exames-preparatorios/calendario/"><span data-l="en">Exam calendar</span><span data-l="pt">Calendário de provas</span></a><a href="/exames-preparatorios/planos/"><span data-l="en">Plans</span><span data-l="pt">Planos</span></a><a href="/privacy/" data-l="en">Privacy</a><a href="/privacidade/" data-l="pt">Privacidade</a><a href="mailto:we@weautomatetheworld.com">we@weautomatetheworld.com</a></div>
+<p><span data-l="en"><b>How we work.</b> Practice questions are original, written in the style of each exam and grounded in the law they cite, with a link to the official text. They are not official questions from FGV or any exam board. The predicted score is a statistical estimate, not a promise of approval. Exam dates come from public sources and the official notice (edital) always prevails.</span><span data-l="pt"><b>Como trabalhamos.</b> As questões são originais, escritas no estilo de cada prova e baseadas na lei que citam, com link para o texto oficial. Não são questões oficiais da FGV nem de outra banca. A nota prevista é uma estimativa estatística, não uma promessa de aprovação. As datas vêm de fontes públicas e o edital oficial sempre prevalece.</span></p>
+<p><span data-l="en">Rumo Exames is a product of</span><span data-l="pt">Rumo Exames é um produto da</span> <a href="/">WATW · We Automate The World</a>. © <span id="yr">2026</span> · 11816 Inwood Rd #1358, Dallas, TX 75244</p>
+</div></footer>
+<script src="/exames-preparatorios/assets/rx.js?v=1" defer></script><script src="/exames-preparatorios/data/exams.js?v=1" defer></script><script src="/exames-preparatorios/assets/calendar.js?v=1" defer></script>
+</body></html>
