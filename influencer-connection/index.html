@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Influencer Connection | Pay creators for results</title>
+<meta name="description" content="Influencer Connection matches brands with creators, holds the campaign budget in escrow and pays out when the video hits the targets you agreed: views, clicks or tracked sales.">
+<meta name="theme-color" content="#0b0912">
+<link rel="icon" href="/influencer-connection/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://weautomatetheworld.com/influencer-connection/">
+<meta property="og:title" content="Influencer Connection | Pay creators for results">
+<meta property="og:description" content="Brands fund the campaign. Creators call their shot. Escrow pays out on verified views and sales.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/influencer-connection/assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="nav" aria-label="Main">
+  <div class="wrap navin">
+    <a class="logo" href="/influencer-connection/" aria-label="Influencer Connection home">
+      <svg viewBox="0 0 40 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="var(--lime)" stroke-width="3.5"/><circle cx="28" cy="12" r="8.5" fill="none" stroke="var(--pink)" stroke-width="3.5"/></svg>
+      <span>Influencer<b>Connection</b></span>
+    </a>
+    <div class="links">
+      <a href="#how"><span data-l="en">How it works</span><span data-l="pt">Como funciona</span></a>
+      <a href="#shot"><span data-l="en">Call your shot</span><span data-l="pt">Faça sua previsão</span></a>
+      <a href="#tracking"><span data-l="en">Tracking</span><span data-l="pt">Rastreamento</span></a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="navr">
+      <button class="lang" type="button" id="langBtn" aria-label="Mudar para português">PT</button>
+      <a class="btn sm lime" href="#join"><span data-l="en">Join the waitlist</span><span data-l="pt">Entrar na lista</span></a>
+    </div>
+  </div>
+</nav>
+
+<main id="main">
+
+<!-- HERO -->
+<header class="hero band">
+  <div class="glow g1" aria-hidden="true"></div><div class="glow g2" aria-hidden="true"></div>
+  <div class="wrap herogrid">
+    <div class="herotext">
+      <p class="eyebrow"><span class="dot"></span><span data-l="en">For brands and creators in Brazil · Early access</span><span data-l="pt">Para marcas e criadores no Brasil · Acesso antecipado</span></p>
+      <h1>
+        <span data-l="en">Pay creators for <em>results</em>, not promises.</span>
+        <span data-l="pt">Pague criadores por <em>resultado</em>, não por promessa.</span>
+      </h1>
+      <p class="lead">
+        <span data-l="en">We match your brand with the right creators, hold the budget in escrow, and release payment when the video hits the target you agreed on: views, clicks or tracked sales.</span>
+        <span data-l="pt">Conectamos sua marca aos criadores certos, guardamos a verba em custódia e liberamos o pagamento quando o vídeo bate a meta combinada: visualizações, cliques ou vendas rastreadas.</span>
+      </p>
+      <div class="ctas">
+        <a class="btn lime" href="#join" data-role="brand"><span data-l="en">I'm a brand</span><span data-l="pt">Sou marca</span> <span aria-hidden="true">→</span></a>
+        <a class="btn ghost" href="#join" data-role="creator"><span data-l="en">I'm a creator</span><span data-l="pt">Sou criador</span></a>
+      </div>
+      <ul class="ticks">
+        <li><span data-l="en">Budget held by Stripe until results are verified</span><span data-l="pt">Verba guardada pela Stripe até o resultado ser verificado</span></li>
+        <li><span data-l="en">Metrics read from the platform, not screenshots</span><span data-l="pt">Métricas lidas da plataforma, não de prints</span></li>
+        <li><span data-l="en">Unearned bonus goes back to the brand</span><span data-l="pt">Bônus não atingido volta para a marca</span></li>
+      </ul>
+    </div>
+
+    <!-- Live campaign card (example animation) -->
+    <div class="stage" aria-label="Example campaign animation">
+      <div class="phone">
+        <div class="video">
+          <div class="vbg" aria-hidden="true"></div>
+          <div class="vtop"><span class="avatar" aria-hidden="true"></span><span class="handle">@your.creator</span><span class="tag" data-l="en">Example</span><span class="tag" data-l="pt">Exemplo</span></div>
+          <div class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></div>
+          <div class="vbottom">
+            <div class="counter"><b id="vcount">0</b> <span data-l="en">views</span><span data-l="pt">views</span></div>
+            <div class="meter"><i id="vbar"></i><span class="mark" style="left:50%"></span><span class="mark goal" style="left:100%"></span></div>
+            <div class="meterlbl"><span data-l="en">bonus starts</span><span data-l="pt">bônus começa</span><span data-l="en">prediction</span><span data-l="pt">previsão</span></div>
+          </div>
+          <div class="hit" id="hit"><span data-l="en">Target hit</span><span data-l="pt">Meta batida</span></div>
+        </div>
+      </div>
+      <div class="escrow">
+        <p class="small"><span data-l="en">Escrow status</span><span data-l="pt">Status da custódia</span></p>
+        <ol class="steps" id="steps">
+          <li><span data-l="en">Funded</span><span data-l="pt">Depositado</span></li>
+          <li><span data-l="en">Live</span><span data-l="pt">No ar</span></li>
+          <li><span data-l="en">Measuring</span><span data-l="pt">Medindo</span></li>
+          <li><span data-l="en">Paid</span><span data-l="pt">Pago</span></li>
+        </ol>
+        <div class="sales"><span class="sicon" aria-hidden="true">🛒</span><span><b id="scount">0</b> <span data-l="en">tracked sales via code</span><span data-l="pt">vendas rastreadas pelo cupom</span> <code>CREATOR10</code></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- HOW -->
+<section class="band" id="how">
+  <div class="wrap">
+    <p class="kicker"><span data-l="en">How it works</span><span data-l="pt">Como funciona</span></p>
+    <h2><span data-l="en">Four steps. Money only moves when the work is done.</span><span data-l="pt">Quatro passos. O dinheiro só se move quando o trabalho é entregue.</span></h2>
+    <ol class="how">
+      <li>
+        <span class="n">01</span>
+        <h3><span data-l="en">Match</span><span data-l="pt">Match</span></h3>
+        <p><span data-l="en">We score creators on niche, audience location, engagement quality and price, and show you why each one fits.</span><span data-l="pt">Pontuamos criadores por nicho, localização da audiência, qualidade do engajamento e preço, e mostramos por que cada um combina.</span></p>
+      </li>
+      <li>
+        <span class="n">02</span>
+        <h3><span data-l="en">Fund</span><span data-l="pt">Deposite</span></h3>
+        <p><span data-l="en">You deposit the campaign budget by card or Pix. Stripe holds it; the creator can see it is there.</span><span data-l="pt">Você deposita a verba por cartão ou Pix. A Stripe guarda; o criador vê que o dinheiro está lá.</span></p>
+      </li>
+      <li>
+        <span class="n">03</span>
+        <h3><span data-l="en">Post</span><span data-l="pt">Publique</span></h3>
+        <p><span data-l="en">The creator publishes with a tracked link and coupon code. We read views and sales straight from the platforms.</span><span data-l="pt">O criador publica com link rastreado e cupom. Lemos views e vendas direto das plataformas.</span></p>
+      </li>
+      <li>
+        <span class="n">04</span>
+        <h3><span data-l="en">Get paid</span><span data-l="pt">Receba</span></h3>
+        <p><span data-l="en">The base is released on publish, the bonus when the target is hit. Whatever was not earned returns to the brand.</span><span data-l="pt">A base é liberada na publicação, o bônus quando a meta é batida. O que não foi atingido volta para a marca.</span></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- CALL YOUR SHOT -->
+<section class="band alt" id="shot">
+  <div class="wrap shotgrid">
+    <div>
+      <p class="kicker"><span data-l="en">Call your shot</span><span data-l="pt">Faça sua previsão</span></p>
+      <h2><span data-l="en">Creators predict their own results. Then they prove it.</span><span data-l="pt">Criadores preveem o próprio resultado. Depois provam.</span></h2>
+      <p class="lead"><span data-l="en">Instead of a flat fee, the creator names the number they will hit. The bonus pays in full at that number, and part of it from halfway there. A creator who keeps calling it right builds a reliability score that brands can see.</span><span data-l="pt">Em vez de um cachê fixo, o criador diz o número que vai bater. O bônus paga inteiro nesse número, e uma parte a partir da metade. Quem acerta sempre ganha uma nota de confiabilidade que as marcas enxergam.</span></p>
+      <p class="note"><span data-l="en">Nobody stakes their own money and nobody wins more than the agreed fee. It is a performance contract, not a bet.</span><span data-l="pt">Ninguém arrisca dinheiro próprio e ninguém ganha mais que o valor combinado. É contrato por desempenho, não aposta.</span></p>
+    </div>
+
+    <form class="calc" id="calc" onsubmit="return false" aria-label="Payout calculator">
+      <div class="calchead"><b><span data-l="en">Payout calculator</span><span data-l="pt">Simulador de pagamento</span></b><span class="tag"><span data-l="en">Try it</span><span data-l="pt">Teste</span></span></div>
+      <label><span class="lbl"><span data-l="en">Campaign budget</span><span data-l="pt">Verba da campanha</span><output id="oBudget"></output></span>
+        <input type="range" id="budget" min="1000" max="50000" step="500" value="5000"></label>
+      <label><span class="lbl"><span data-l="en">Guaranteed base</span><span data-l="pt">Base garantida</span><output id="oBase"></output></span>
+        <input type="range" id="base" min="10" max="70" step="5" value="40"></label>
+      <label><span class="lbl"><span data-l="en">Creator's prediction (views)</span><span data-l="pt">Previsão do criador (views)</span><output id="oPred"></output></span>
+        <input type="range" id="pred" min="10000" max="1000000" step="10000" value="100000"></label>
+      <label><span class="lbl"><span data-l="en">Actual views after 7 days</span><span data-l="pt">Views reais após 7 dias</span><output id="oAct"></output></span>
+        <input type="range" id="act" min="0" max="1500000" step="5000" value="75000"></label>
+      <div class="result">
+        <div><small><span data-l="en">Creator receives</span><span data-l="pt">Criador recebe</span></small><b id="rCreator"></b></div>
+        <div><small><span data-l="en">Back to brand</span><span data-l="pt">Volta para a marca</span></small><b id="rBrand"></b></div>
+      </div>
+      <div class="split" aria-hidden="true"><i id="sBase"></i><i id="sBonus"></i><i id="sBack"></i></div>
+      <p class="small" id="rText"></p>
+    </form>
+  </div>
+</section>
+
+<!-- TRACKING -->
+<section class="band" id="tracking">
+  <div class="wrap">
+    <p class="kicker"><span data-l="en">Built-in tracking</span><span data-l="pt">Rastreamento embutido</span></p>
+    <h2><span data-l="en">Know which video sold what.</span><span data-l="pt">Saiba qual vídeo vendeu o quê.</span></h2>
+    <p class="lead"><span data-l="en">Every creator gets their own link and coupon code from day one. Sales are matched back to the video, so you can pay per sale as well as per view.</span><span data-l="pt">Cada criador recebe link e cupom próprios desde o primeiro dia. As vendas voltam para o vídeo certo, então você pode pagar por venda além de por view.</span></p>
+    <div class="cards4">
+      <article class="card">
+        <div class="ic" aria-hidden="true">🔗</div>
+        <h3><span data-l="en">Tracked link</span><span data-l="pt">Link rastreado</span></h3>
+        <p><span data-l="en">A short link per creator that lands on your store with the campaign tagged.</span><span data-l="pt">Um link curto por criador que chega na sua loja com a campanha marcada.</span></p>
+      </article>
+      <article class="card">
+        <div class="ic" aria-hidden="true">🏷️</div>
+        <h3><span data-l="en">Coupon code</span><span data-l="pt">Cupom</span></h3>
+        <p><span data-l="en">Counts the buyer who saw the video but typed your address by hand.</span><span data-l="pt">Conta quem viu o vídeo mas digitou o endereço da loja na mão.</span></p>
+      </article>
+      <article class="card">
+        <div class="ic" aria-hidden="true">🍪</div>
+        <h3><span data-l="en">First-party cookie</span><span data-l="pt">Cookie próprio</span></h3>
+        <p><span data-l="en">Remembers the click for the attribution window, only after the visitor says yes.</span><span data-l="pt">Lembra o clique durante a janela de atribuição, só depois que o visitante aceita.</span></p>
+      </article>
+      <article class="card">
+        <div class="ic" aria-hidden="true">🛍️</div>
+        <h3><span data-l="en">Store connection</span><span data-l="pt">Conexão com a loja</span></h3>
+        <p><span data-l="en">Shopify and Nuvemshop first; any store can send orders to a webhook.</span><span data-l="pt">Shopify e Nuvemshop primeiro; qualquer loja pode enviar pedidos por webhook.</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- SPLIT -->
+<section class="band alt" id="who">
+  <div class="wrap two">
+    <article class="side brand">
+      <p class="kicker"><span data-l="en">For brands</span><span data-l="pt">Para marcas</span></p>
+      <h3 class="big"><span data-l="en">Spend on results you can see.</span><span data-l="pt">Invista em resultado que dá para ver.</span></h3>
+      <ul>
+        <li><span data-l="en">Matched creators with the reasons shown</span><span data-l="pt">Criadores sugeridos com o motivo explicado</span></li>
+        <li><span data-l="en">Pay a base, then bonuses on views or sales</span><span data-l="pt">Pague uma base e bônus por views ou vendas</span></li>
+        <li><span data-l="en">Unearned bonus refunded automatically</span><span data-l="pt">Bônus não atingido devolvido automaticamente</span></li>
+        <li><span data-l="en">One dashboard for every campaign</span><span data-l="pt">Um painel para todas as campanhas</span></li>
+      </ul>
+      <a class="btn lime" href="#join" data-role="brand"><span data-l="en">Get early access</span><span data-l="pt">Quero acesso antecipado</span></a>
+    </article>
+    <article class="side creator">
+      <p class="kicker"><span data-l="en">For creators</span><span data-l="pt">Para criadores</span></p>
+      <h3 class="big"><span data-l="en">See the money before you post.</span><span data-l="pt">Veja o dinheiro antes de postar.</span></h3>
+      <ul>
+        <li><span data-l="en">Budget is deposited before you start</span><span data-l="pt">A verba é depositada antes de você começar</span></li>
+        <li><span data-l="en">Guaranteed base on publish</span><span data-l="pt">Base garantida na publicação</span></li>
+        <li><span data-l="en">Bonus for beating your own prediction</span><span data-l="pt">Bônus por bater sua própria previsão</span></li>
+        <li><span data-l="en">Payouts to your bank via Stripe</span><span data-l="pt">Pagamento na sua conta via Stripe</span></li>
+      </ul>
+      <a class="btn pink" href="#join" data-role="creator"><span data-l="en">Join as a creator</span><span data-l="pt">Entrar como criador</span></a>
+    </article>
+  </div>
+</section>
+
+<!-- ARENA -->
+<section class="band" id="arena">
+  <div class="wrap arena">
+    <div>
+      <p class="kicker"><span data-l="en">Coming next · Prediction arena</span><span data-l="pt">Em breve · Arena de previsões</span></p>
+      <h2><span data-l="en">Think you can tell which video will blow up?</span><span data-l="pt">Acha que sabe qual vídeo vai bombar?</span></h2>
+      <p class="lead"><span data-l="en">Guess how each campaign will perform before it goes live. Earn points for close calls and climb the leaderboard. Free to play, points only, no money in or out.</span><span data-l="pt">Chute o resultado de cada campanha antes de ir ao ar. Ganhe pontos por acertos próximos e suba no ranking. Grátis, só pontos, sem dinheiro entrando ou saindo.</span></p>
+    </div>
+    <div class="guess" aria-hidden="true">
+      <div class="gq"><span data-l="en">Will this Reel pass its prediction in 7 days?</span><span data-l="pt">Esse Reel passa da previsão em 7 dias?</span></div>
+      <div class="gbtns"><span class="yes"><span data-l="en">Yes</span><span data-l="pt">Sim</span></span><span class="no"><span data-l="en">No</span><span data-l="pt">Não</span></span></div>
+      <div class="gpts">+50 pts</div>
+    </div>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section class="band alt" id="join">
+  <div class="wrap joingrid">
+    <div>
+      <p class="kicker"><span data-l="en">Early access</span><span data-l="pt">Acesso antecipado</span></p>
+      <h2><span data-l="en">We are opening with a small group of brands first.</span><span data-l="pt">Vamos abrir primeiro com um grupo pequeno de marcas.</span></h2>
+      <p class="lead"><span data-l="en">Tell us who you are and we will reach out personally. Creators are welcome too; we will invite you as brand campaigns open in your niche.</span><span data-l="pt">Conte quem você é e falamos com você pessoalmente. Criadores também são bem-vindos; vamos convidar conforme abrirem campanhas no seu nicho.</span></p>
+    </div>
+    <form class="lead-form" id="joinForm" novalidate>
+      <div class="role" role="radiogroup" aria-label="I am">
+        <label><input type="radio" name="tipo" value="brand" checked><span data-l="en">I'm a brand</span><span data-l="pt">Sou marca</span></label>
+        <label><input type="radio" name="tipo" value="creator"><span data-l="en">I'm a creator</span><span data-l="pt">Sou criador</span></label>
+      </div>
+      <label class="f"><span><span data-l="en">Your name</span><span data-l="pt">Seu nome</span></span><input name="nome" autocomplete="name" required></label>
+      <label class="f"><span class="when-brand"><span data-l="en">Company</span><span data-l="pt">Empresa</span></span><span class="when-creator"><span data-l="en">Main @handle</span><span data-l="pt">@ principal</span></span><input name="escritorio" required></label>
+      <label class="f"><span><span data-l="en">Work email</span><span data-l="pt">E-mail</span></span><input name="email" type="email" autocomplete="email" required></label>
+      <label class="f"><span>WhatsApp <small>(<span data-l="en">optional</span><span data-l="pt">opcional</span>)</small></span><input name="whatsapp" type="tel" autocomplete="tel"></label>
+      <label class="f"><span class="when-brand"><span data-l="en">Monthly creator budget</span><span data-l="pt">Verba mensal com criadores</span></span><span class="when-creator"><span data-l="en">Niche and platform</span><span data-l="pt">Nicho e plataforma</span></span>
+        <select name="carteira" class="when-brand">
+          <option value="">—</option><option>Up to R$5k</option><option>R$5k–20k</option><option>R$20k–100k</option><option>R$100k+</option>
+        </select>
+        <input name="carteira_c" class="when-creator" placeholder="e.g. skincare · Instagram">
+      </label>
+      <input type="text" name="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="chk"><input type="checkbox" name="consent"><span><span data-l="en">I agree that Influencer Connection (WATW) may contact me about early access. See our</span><span data-l="pt">Concordo que o Influencer Connection (WATW) entre em contato sobre o acesso antecipado. Veja nossa</span> <a href="/privacy/" data-l="en">privacy policy</a><a href="/privacidade/" data-l="pt">política de privacidade</a>.</span></label>
+      <p class="err" hidden></p>
+      <button class="btn lime full" type="submit"><span data-l="en">Request early access</span><span data-l="pt">Pedir acesso antecipado</span></button>
+    </form>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="band" id="faq">
+  <div class="wrap narrow">
+    <h2>FAQ</h2>
+    <details><summary><span data-l="en">Is this betting?</span><span data-l="pt">Isso é aposta?</span></summary>
+      <p><span data-l="en">No. Nobody puts in their own money to win more. Brands pay creators for work, with part of the fee tied to results. Any bonus that is not earned goes back to the brand. The prediction arena is points only.</span><span data-l="pt">Não. Ninguém coloca dinheiro próprio para ganhar mais. Marcas pagam criadores por um trabalho, com parte do valor ligada ao resultado. Bônus não atingido volta para a marca. A arena de previsões é só por pontos.</span></p></details>
+    <details><summary><span data-l="en">Who holds the money?</span><span data-l="pt">Quem guarda o dinheiro?</span></summary>
+      <p><span data-l="en">Payments run through Stripe. The budget stays in the platform's Stripe balance until the campaign is measured, then it is transferred to the creator or refunded to the brand.</span><span data-l="pt">Os pagamentos passam pela Stripe. A verba fica no saldo Stripe da plataforma até a campanha ser medida, e então vai para o criador ou volta para a marca.</span></p></details>
+    <details><summary><span data-l="en">How are views and sales verified?</span><span data-l="pt">Como views e vendas são verificadas?</span></summary>
+      <p><span data-l="en">Creators connect their Instagram or YouTube account, and we read the post's numbers from the official API at the end of the measuring window. Sales come from the creator's link, coupon code and your store's order data.</span><span data-l="pt">O criador conecta Instagram ou YouTube e lemos os números do post pela API oficial ao fim da janela de medição. As vendas vêm do link, do cupom e dos pedidos da sua loja.</span></p></details>
+    <details><summary><span data-l="en">What about cookies and my data?</span><span data-l="pt">E os cookies e meus dados?</span></summary>
+      <p><span data-l="en">Tracking cookies are set only if you accept them. Without consent we keep only what the page needs to work. You can change your choice any time with "Cookie settings" at the bottom of the page.</span><span data-l="pt">Cookies de rastreamento só são gravados se você aceitar. Sem consentimento guardamos apenas o necessário para a página funcionar. Você pode mudar a escolha quando quiser em "Configurar cookies", no rodapé.</span></p></details>
+    <details><summary><span data-l="en">When does it launch?</span><span data-l="pt">Quando lança?</span></summary>
+      <p><span data-l="en">We are onboarding a first group of brands in Brazil. Join the waitlist and we will contact you directly.</span><span data-l="pt">Estamos começando com um primeiro grupo de marcas no Brasil. Entre na lista e falamos com você diretamente.</span></p></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap footin">
+    <span>Influencer Connection · <a href="/">We Automate The World</a></span>
+    <span class="flinks"><a href="/privacy/" data-l="en">Privacy</a><a href="/privacidade/" data-l="pt">Privacidade</a><button type="button" class="linkbtn" id="cookieSettings"><span data-l="en">Cookie settings</span><span data-l="pt">Configurar cookies</span></button></span>
+  </div>
+</footer>
+
+<!-- Cookie consent (LGPD): nothing beyond essential storage until the visitor chooses -->
+<div class="consent" id="consent" role="dialog" aria-live="polite" aria-label="Cookie consent" hidden>
+  <p><b><span data-l="en">Cookies</span><span data-l="pt">Cookies</span></b>
+  <span data-l="en">We use a first-party cookie to remember which creator link brought you here, so campaigns are credited correctly. It is only set if you accept.</span><span data-l="pt">Usamos um cookie próprio para lembrar qual link de criador trouxe você até aqui, para creditar a campanha certa. Ele só é gravado se você aceitar.</span></p>
+  <div class="cbtns">
+    <button type="button" class="btn sm ghost" data-consent="essential"><span data-l="en">Essential only</span><span data-l="pt">Só essenciais</span></button>
+    <button type="button" class="btn sm lime" data-consent="all"><span data-l="en">Accept tracking</span><span data-l="pt">Aceitar rastreamento</span></button>
+  </div>
+</div>
+
+<script src="/influencer-connection/assets/track.js"></script>
+<script src="/influencer-connection/assets/app.js"></script>
+</body>
+</html>
