@@ -276,6 +276,8 @@ const lt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String
 const ERR={audio_unavailable:'Esse áudio não está disponível (já foi mandado ou ainda não está no servidor).',generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.'};
 const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'')+(m.transcript?': “'+m.transcript+'”':'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
 let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,panel:!matchMedia('(max-width:1100px)').matches,pins:new Set(),videos:[],vx:{},ans:{list:[],used:{}},ax:{},g:{mode:'off',seconds:null,elig:new Set(),ob:new Map()},gx:{}};
+// o bloco { } deste script esconde S, esc e pwd; o script da resposta automática (mais abaixo) precisa deles
+window.S=S;window.esc=esc;window.pwd=pwd;window.select=select;window.ingest=ingest;window.toast=toast;window.renderList=renderList;
 let last=null;
 function toast(t,undo){$('toastTxt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},6000)}
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').hidden=true});
