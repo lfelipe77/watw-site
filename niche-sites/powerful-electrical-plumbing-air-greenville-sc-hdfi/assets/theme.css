@@ -156,3 +156,4 @@ h1 em,h2 em{font-style:normal;color:var(--accent)}
 .foot p{margin:4px 0}
 .foot-r{display:flex;align-items:center;gap:18px}
 .foot .call{color:#fff}
+.foot p.wrap{margin:0 auto}
