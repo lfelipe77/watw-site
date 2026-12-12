@@ -13,6 +13,8 @@ Toda novidade vai primeiro para o anel **piloto** (a Ana sempre, mais 1 ou 2) e 
 
 Chaves criadas: `topo_nome` (piloto), `login_novo`, `menu_novo`, `ver_como` (todas `off`).
 
+`ver_como` (12/12): seletor "Ver como: Admin / vendedor" no topo. Para testar sem ligar a chave: abrir qualquer página com `?vercomo=1` (grava no navegador; `?vercomo=0` desliga). Promover: `update feature_flags set state='piloto' where key='ver_como'`. Por enquanto só troca a escolha guardada (cs-view / cs-seller); os dados das telas continuam os da Ana até o feed aceitar o vendedor.
+
 Enviador (Tampermonkey): canal estável = branch `enviador-whatsapp`; canal piloto = branch
 `enviador-piloto` (mesmo script, `@updateURL` apontando para a prévia do piloto). Versão nova
 vai primeiro ao piloto; promover = levar o mesmo commit para `enviador-whatsapp`.
