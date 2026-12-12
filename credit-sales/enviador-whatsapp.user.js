@@ -1,9 +1,9 @@
 // ==UserScript==
-// @name         Credit Sales - enviador WhatsApp Web
+// @name         Credit Sales - enviador WhatsApp Web (piloto)
 // @namespace    https://weautomatetheworld.com/credit-sales/
 // @version      1.6.3
-// @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
-// @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
+// @downloadURL  https://enviador-piloto.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
+// @updateURL    https://enviador-piloto.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
 // @match        https://web.whatsapp.com/*
 // @grant        GM_xmlhttpRequest
