@@ -71,6 +71,45 @@
   var add = function () { if (!document.getElementById('cs-topo')) document.body.insertBefore(h, document.body.firstChild); };
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 
+  // "Ver como": seletor no topo para alternar entre a visão Admin e a de cada vendedor.
+  // Guarda a escolha em localStorage ('cs-seller' = slug do vendedor, 'cs-view' = 'admin').
+  function verComo() {
+    if (document.getElementById('cs-vc')) return;
+    var view = null, cur = null; try { view = localStorage.getItem('cs-view'); cur = localStorage.getItem('cs-seller'); } catch (e) {}
+    var C = window.CS, list = C.sellers || [];
+    var curSlug = cur || (C.seller && C.seller.slug) || '';
+    var isAdmin = view === 'admin';
+    var label = isAdmin ? 'Admin' : ((C.seller && C.seller.name) || 'Vendedor');
+    var st2 = document.createElement('style');
+    st2.textContent = '#cs-vc{position:relative;flex:none}#cs-vc>button{font:600 13px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;border:1px solid ' + (isAdmin ? '#ffd23f' : '#223454') + ';background:' + (isAdmin ? 'rgba(255,210,63,.12)' : 'transparent') + ';color:#eaf0ff;cursor:pointer;white-space:nowrap}' +
+      '#cs-vc>button small{font:500 11px "JetBrains Mono",ui-monospace,monospace;color:#a9b8d6}' +
+      '#cs-vc ul{position:absolute;right:0;top:calc(100% + 6px);min-width:210px;margin:0;padding:6px;list-style:none;background:#0e1a30;border:1px solid #223454;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.45);display:none;z-index:50}' +
+      '#cs-vc.open ul{display:block}#cs-vc li button{width:100%;text-align:left;font:600 14px Inter,system-ui,sans-serif;padding:9px 10px;border:0;border-radius:8px;background:transparent;color:#eaf0ff;cursor:pointer;display:flex;justify-content:space-between;gap:10px}' +
+      '#cs-vc li button:hover{background:#16264a}#cs-vc li button[aria-current]{background:#4c66ff}#cs-vc li em{font:500 11px "JetBrains Mono",ui-monospace,monospace;color:#a9b8d6;font-style:normal}#cs-vc li button[aria-current] em{color:#dfe6ff}' +
+      '#cs-vc .cs-h{font:500 11px "JetBrains Mono",ui-monospace,monospace;color:#a9b8d6;padding:4px 10px 2px;letter-spacing:.04em}' +
+      '#cs-vc button:focus-visible{outline:3px solid #8ea0ff;outline-offset:2px}@media(max-width:700px){#cs-vc>button small{display:none}}';
+    document.head.appendChild(st2);
+    var box = document.createElement('div'); box.id = 'cs-vc';
+    var items = '<li><div class="cs-h">VER COMO</div></li>' +
+      '<li><button type="button" data-v="admin"' + (isAdmin ? ' aria-current="true"' : '') + '>Admin <em>todos</em></button></li>' +
+      list.map(function (x) { var on = !isAdmin && x.slug === curSlug; return '<li><button type="button" data-s="' + x.slug + '"' + (on ? ' aria-current="true"' : '') + '>' + String(x.name).replace(/[<>&]/g, '') + ' <em>' + (x.ring === 'piloto' ? 'piloto' : 'vendedor') + '</em></button></li>'; }).join('');
+    box.innerHTML = '<button type="button" aria-haspopup="true" aria-expanded="false" id="cs-vcb">Ver como: <b>' + String(label).replace(/[<>&]/g, '') + '</b> <small>▾</small></button><ul>' + items + '</ul>';
+    var nav = h.querySelector('nav'); h.insertBefore(box, nav);
+    var btn = box.querySelector('#cs-vcb');
+    btn.addEventListener('click', function (e) { e.stopPropagation(); var o = box.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+    document.addEventListener('click', function () { box.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.classList.remove('open'); });
+    box.querySelectorAll('li button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        try {
+          if (b.getAttribute('data-v') === 'admin') { localStorage.setItem('cs-view', 'admin'); }
+          else { localStorage.removeItem('cs-view'); localStorage.setItem('cs-seller', b.getAttribute('data-s')); }
+        } catch (e) {}
+        location.reload();
+      });
+    });
+  }
+
   // Fase 0 (12/12): configuração do vendedor (anel piloto/estável + chaves ligadas).
   // window.CS.on('chave') diz se um recurso novo está ligado para este vendedor.
   // Se a função falhar, tudo continua como antes (nenhuma chave ligada).
@@ -92,6 +131,10 @@
         h.querySelectorAll('.cs-br b span').forEach(function (el) { el.textContent = 'Robôs ' + (/a$/i.test(n) ? 'da ' : 'do ') + n; });
         h.querySelector('.cs-br').title = 'Fábrica de Robôs ' + (/a$/i.test(n) ? 'da ' : 'do ') + n;
       }
+      // Ver como (12/12): chave 'ver_como' (ou ?vercomo=1 na prévia) mostra o seletor Admin / vendedor
+      try { if (/[?&]vercomo=1/.test(location.search)) localStorage.setItem('cs-dev-vercomo', '1'); if (/[?&]vercomo=0/.test(location.search)) localStorage.removeItem('cs-dev-vercomo'); } catch (e) {}
+      var dev = false; try { dev = localStorage.getItem('cs-dev-vercomo') === '1'; } catch (e) {}
+      if (window.CS.on('ver_como') || dev) verComo();
       document.dispatchEvent(new CustomEvent('cs:config', { detail: window.CS }));
     }).catch(function () {});
   })();
