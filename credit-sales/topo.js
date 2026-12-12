@@ -78,7 +78,7 @@
     var view = null, cur = null; try { view = localStorage.getItem('cs-view'); cur = localStorage.getItem('cs-seller'); } catch (e) {}
     var C = window.CS, list = (C.sellers && C.sellers.length) ? C.sellers : [{ slug: 'ana', name: 'Ana', ring: 'piloto' }];
     var curSlug = cur || (C.seller && C.seller.slug) || '';
-    var isAdmin = view === 'admin';
+    var isAdmin = view === 'admin' || /\/credit-sales-admin/.test(location.pathname);
     var label = isAdmin ? 'Admin' : ((C.seller && C.seller.name) || 'Vendedor');
     var st2 = document.createElement('style');
     st2.textContent = '#cs-vc{position:relative;flex:none}#cs-vc>button{font:600 13px Inter,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:9px;border:1px solid ' + (isAdmin ? '#ffd23f' : '#223454') + ';background:' + (isAdmin ? 'rgba(255,210,63,.12)' : 'transparent') + ';color:#eaf0ff;cursor:pointer;white-space:nowrap}' +
@@ -95,6 +95,11 @@
       list.map(function (x) { var on = !isAdmin && x.slug === curSlug; return '<li><button type="button" data-s="' + x.slug + '"' + (on ? ' aria-current="true"' : '') + '>' + String(x.name).replace(/[<>&]/g, '') + ' <em>' + (x.ring === 'piloto' ? 'piloto' : 'vendedor') + '</em></button></li>'; }).join('');
     box.innerHTML = '<button type="button" aria-haspopup="true" aria-expanded="false" id="cs-vcb">Ver como: <b>' + String(label).replace(/[<>&]/g, '') + '</b> <small>▾</small></button><ul>' + items + '</ul>';
     var nav = h.querySelector('nav'); h.insertBefore(box, nav);
+    var onAdm = /\/credit-sales-admin/.test(location.pathname);
+    var oal = document.getElementById('cs-adm'); if (oal) oal.remove();
+    var al = document.createElement('a'); al.id = 'cs-adm'; al.href = '/credit-sales-admin/'; al.textContent = 'Admin';
+    if (onAdm) al.setAttribute('aria-current', 'page');
+    nav.appendChild(al);
     var btn = box.querySelector('#cs-vcb');
     btn.addEventListener('click', function (e) { e.stopPropagation(); var o = box.classList.toggle('open'); btn.setAttribute('aria-expanded', o ? 'true' : 'false'); });
     document.addEventListener('click', function () { box.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
@@ -105,7 +110,9 @@
           if (b.getAttribute('data-v') === 'admin') { localStorage.setItem('cs-view', 'admin'); }
           else { localStorage.removeItem('cs-view'); localStorage.setItem('cs-seller', b.getAttribute('data-s')); }
         } catch (e) {}
-        location.reload();
+        if (b.getAttribute('data-v') === 'admin') location.href = '/credit-sales-admin/' + (/[?&]vercomo=1/.test(location.search) ? '?vercomo=1' : '');
+        else if (/\/credit-sales-admin/.test(location.pathname)) location.href = '/credit-sales/conversas/' + (/[?&]vercomo=1/.test(location.search) ? '?vercomo=1' : '');
+        else location.reload();
       });
     });
   }
