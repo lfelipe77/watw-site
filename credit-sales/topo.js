@@ -70,6 +70,31 @@
     '<nav aria-label="Páginas">' + links + '</nav>';
   var add = function () { if (!document.getElementById('cs-topo')) document.body.insertBefore(h, document.body.firstChild); };
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
+
+  // Fase 0 (12/12): configuração do vendedor (anel piloto/estável + chaves ligadas).
+  // window.CS.on('chave') diz se um recurso novo está ligado para este vendedor.
+  // Se a função falhar, tudo continua como antes (nenhuma chave ligada).
+  window.CS = window.CS || { features: [], seller: null, sellers: [], on: function (k) { return this.features.indexOf(k) >= 0; } };
+  (function cfg() {
+    var tok = null; try { tok = localStorage.getItem('cs-tok'); } catch (e) {}
+    if (!tok) return;
+    var want = null; try { want = localStorage.getItem('cs-seller'); } catch (e) {}
+    fetch('https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-sales-config', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ password: tok, seller: want || undefined })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j) return;
+      window.CS.features = Array.isArray(j.features) ? j.features : [];
+      window.CS.seller = j.seller || null;
+      window.CS.sellers = Array.isArray(j.sellers) ? j.sellers : [];
+      if (window.CS.on('topo_nome') && window.CS.seller && window.CS.seller.name) {
+        var n = String(window.CS.seller.name);
+        h.querySelectorAll('.cs-br b span').forEach(function (el) { el.textContent = 'Robôs ' + (/a$/i.test(n) ? 'da ' : 'do ') + n; });
+        h.querySelector('.cs-br').title = 'Fábrica de Robôs ' + (/a$/i.test(n) ? 'da ' : 'do ') + n;
+      }
+      document.dispatchEvent(new CustomEvent('cs:config', { detail: window.CS }));
+    }).catch(function () {});
+  })();
   h.querySelector('#cs-back').addEventListener('click', function () {
     // volta para a página anterior do próprio site; se veio de fora (ou abriu direto), vai para as Conversas
     var same = document.referrer && document.referrer.indexOf(location.origin) === 0;
