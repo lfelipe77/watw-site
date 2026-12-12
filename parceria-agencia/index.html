@@ -65,6 +65,17 @@ input[type=range]{width:100%;accent-color:var(--o)}
 .road p{color:#d6d4cf;font-size:15px}
 .banner{background:var(--o);color:#1a0a05;border-radius:22px;padding:34px}
 .banner h2{margin-bottom:10px}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin-top:18px}
+.pn.rev .shot{order:2}
+@media(max-width:760px){.pn{grid-template-columns:1fr}.pn.rev .shot{order:0}}
+.shot{border:1px solid var(--k3);border-radius:16px;overflow:hidden;background:var(--k2)}
+.shot img{display:block;width:100%;height:auto}
+.pn h3{font-size:30px;margin-bottom:8px}
+.pn p{color:#d6d4cf;margin-bottom:12px}
+.pn ul{padding-left:18px;color:#d6d4cf;margin-bottom:14px}
+.pn li{margin:4px 0}
+a.go{display:inline-block;background:var(--o);color:#1a0a05;font-weight:700;text-decoration:none;border-radius:99px;padding:9px 18px;font-size:14px}
+.lock{color:var(--g);font-size:12px;margin-left:8px}
 footer{max-width:1040px;margin:0 auto;padding:20px 22px 70px;color:var(--g);font-size:13px}
 </style>
 </head>
@@ -132,6 +143,48 @@ footer{max-width:1040px;margin:0 auto;padding:20px 22px 70px;color:var(--g);font
     <div class="card"><div class="n">1</div><h3>Boas-vindas em minutos</h3><p>Todo cliente novo recebe um áudio de boas-vindas logo que chega, mesmo quando ela está em outra conversa.</p></div>
     <div class="card"><div class="n">2</div><h3>Resposta no jeito dela</h3><p>As respostas chegam prontas, em texto ou em áudio com a voz dela. Ela confere e envia.</p></div>
     <div class="card"><div class="n">3</div><h3>Foco em quem vai fechar</h3><p>Áudios dos clientes viram texto, vídeos das motos estão à mão, e ela sabe quem está pronto para fechar.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="tag">3b · Os painéis</span>
+  <h2>O que cada pessoa enxerga</h2>
+  <p class="lead">Três telas simples. O vendedor aprova e conversa; o gerente acompanha tudo. Os prints abaixo usam dados de demonstração.</p>
+
+  <div class="pn">
+    <div class="shot"><img src="img/fabrica-robos.jpg" alt="Painel Fábrica ao vivo com os robôs trabalhando" loading="lazy"></div>
+    <div>
+      <h3>Fábrica ao vivo</h3>
+      <p>Mostra, em tempo real, o trabalho do robô e como estão os clientes.</p>
+      <ul><li>Quantas mensagens chegaram e foram respondidas</li><li>Tempo de resposta e clientes esperando</li><li>Quem está quente, quem pediu ligação, quem sumiu</li></ul>
+      <a class="go" href="/credit-sales/dashboard/">Abrir a Fábrica</a><span class="lock">pede senha</span>
+    </div>
+  </div>
+
+  <div class="pn rev">
+    <div class="shot"><img src="img/crm-funil.jpg" alt="CRM em quadro com as etapas do cliente" loading="lazy"></div>
+    <div>
+      <h3>CRM em funil</h3>
+      <p>Cada cliente em uma coluna, do primeiro "oi" até o pagamento.</p>
+      <ul><li>Etapas: novo, respondeu, moto definida, parcela, dados, aprovado, pagamento, fechado</li><li>Quente, morno ou frio, com o motivo</li><li>Aponta quem precisa de resposta agora</li></ul>
+      <a class="go" href="/credit-sales/crm/">Abrir o CRM</a><span class="lock">pede senha</span>
+    </div>
+  </div>
+
+  <div class="pn">
+    <div class="shot"><img src="img/crm-lista.jpg" alt="CRM em lista com moto, carta e próximo passo" loading="lazy"></div>
+    <div>
+      <h3>CRM em lista</h3>
+      <p>A mesma informação em linhas, com busca e filtros.</p>
+      <ul><li>Moto, valor da carta e parcela</li><li>Última mensagem e próximo passo</li><li>De onde veio o cliente e quando entrou</li></ul>
+      <a class="go" href="/credit-sales/crm/">Abrir a lista</a><span class="lock">pede senha</span>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:22px">
+    <h3 style="font-size:28px;margin-bottom:6px">Conversas</h3>
+    <p style="color:#d6d4cf;margin-bottom:12px">Onde o vendedor trabalha no dia a dia: lista de conversas, a resposta sugerida pronta e um toque para aprovar e enviar.</p>
+    <a class="go" href="/credit-sales/conversas/">Abrir Conversas</a><span class="lock">pede senha</span>
   </div>
 </section>
 
