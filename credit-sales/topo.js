@@ -76,7 +76,7 @@
   function verComo() {
     if (document.getElementById('cs-vc')) return;
     var view = null, cur = null; try { view = localStorage.getItem('cs-view'); cur = localStorage.getItem('cs-seller'); } catch (e) {}
-    var C = window.CS, list = C.sellers || [];
+    var C = window.CS, list = (C.sellers && C.sellers.length) ? C.sellers : [{ slug: 'ana', name: 'Ana', ring: 'piloto' }];
     var curSlug = cur || (C.seller && C.seller.slug) || '';
     var isAdmin = view === 'admin';
     var label = isAdmin ? 'Admin' : ((C.seller && C.seller.name) || 'Vendedor');
@@ -116,6 +116,9 @@
   window.CS = window.CS || { features: [], seller: null, sellers: [], on: function (k) { return this.features.indexOf(k) >= 0; } };
   (function cfg() {
     var tok = null; try { tok = localStorage.getItem('cs-tok'); } catch (e) {}
+    if (!tok) { try { var mm = document.cookie.match(/(?:^|; )cs-tok=([^;]+)/); tok = mm ? mm[1] : null; } catch (e) {} }
+    // o seletor de teste (?vercomo=1) não depende da configuração: aparece mesmo se ela falhar
+    try { if (/[?&]vercomo=1/.test(location.search)) localStorage.setItem('cs-dev-vercomo', '1'); if (/[?&]vercomo=0/.test(location.search)) localStorage.removeItem('cs-dev-vercomo'); if (localStorage.getItem('cs-dev-vercomo') === '1') verComo(); } catch (e) {}
     if (!tok) return;
     var want = null; try { want = localStorage.getItem('cs-seller'); } catch (e) {}
     fetch('https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-sales-config', {
@@ -134,7 +137,7 @@
       // Ver como (12/12): chave 'ver_como' (ou ?vercomo=1 na prévia) mostra o seletor Admin / vendedor
       try { if (/[?&]vercomo=1/.test(location.search)) localStorage.setItem('cs-dev-vercomo', '1'); if (/[?&]vercomo=0/.test(location.search)) localStorage.removeItem('cs-dev-vercomo'); } catch (e) {}
       var dev = false; try { dev = localStorage.getItem('cs-dev-vercomo') === '1'; } catch (e) {}
-      if (window.CS.on('ver_como') || dev) verComo();
+      if (window.CS.on('ver_como') || dev) { var old = document.getElementById('cs-vc'); if (old) old.remove(); verComo(); }
       document.dispatchEvent(new CustomEvent('cs:config', { detail: window.CS }));
     }).catch(function () {});
   })();
