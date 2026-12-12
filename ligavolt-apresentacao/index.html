@@ -252,7 +252,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <div class="pg"><h3><span class="lock">Com senha</span> · área de parceiros</h3><ul>
 <li><b>Projeto A–Z:</b> 26 passos, 9 contratos, documentos, telas</li>
 <li><b>Proposta:</b> a proposta ao Guilherme, em 9 capítulos</li>
-<li><b>Tecnologia:</b> OCPP, OCPI, divisão do pagamento, plano de 12 meses</li>
+<li><b>Tecnologia:</b> OCPP, OCPI, divisão do pagamento, entrega em 1 a 3 meses</li>
 <li><b>Operação:</b> protótipos do painel do dono e da central</li>
 <li>Sem valores comerciais: tudo "a negociar"</li>
 </ul></div>
@@ -264,7 +264,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <span class="part">Parte 3 · Proposta ao Guilherme (Blev)</span>
 <h2>A taxa que cada posto paga todo mês pode ficar com a Blev.</h2>
 <p class="mute">Uma plataforma de recarga com a marca da Blev, construída e operada pela LigaVolt, ligada aos carregadores dos mentorados e ao app da BYD. Hoje essa taxa vai para plataformas de terceiros e a receita da Blev acaba quando a mentoria acaba.</p>
-<div class="figs"><div class="fig c"><b>317+</b><span>postos abertos por mentorados</span></div><div class="fig"><b>~5 meses</b><span>até o piloto cobrando</span></div><div class="fig"><b>~12 meses</b><span>até a plataforma completa</span></div></div>
+<div class="figs"><div class="fig c"><b>317+</b><span>postos abertos por mentorados</span></div><div class="fig h"><b>1 mês</b><span>piloto cobrando</span></div><div class="fig"><b>3 meses</b><span>plataforma completa</span></div><div class="fig"><b>até 12</b><span>meses só se a negociação travar</span></div></div>
 
 <div class="who4" id="who4"></div>
 
@@ -275,9 +275,9 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <h3 style="font-size:22px;margin:34px 0 0">Termos que vamos definir juntos</h3>
 <div class="terms" id="terms"></div>
 
-<h3 style="font-size:22px;margin:34px 0 0">Cronograma, do sim ao primeiro posto no app da BYD</h3>
+<h3 style="font-size:22px;margin:34px 0 0">Cronograma: piloto em 1 mês, plataforma completa em 3</h3><p class="mute" style="font-size:15px;margin:6px 0 0">Desenvolvimento rápido, com tecnologia pronta de mercado (OCPP, OCPI, gateway com split). O que pode alongar o prazo é negociação, não tecnologia.</p>
 <div class="tl" id="tl"></div>
-<div class="scale"><div></div><div><span>Sem. 1</span><span>Mês 3</span><span>Mês 6</span><span>Mês 9</span><span>Mês 12</span></div></div>
+<div class="scale"><div></div><div><span>Início</span><span>Mês 1</span><span>Mês 2</span><span>Mês 3</span></div></div><div class="tr" style="margin-top:10px"><div class="lab">Até 12 meses</div><div class="trk" style="border:1px dashed #3b4f6b;background:none"><div class="seg" style="left:0;width:100%;background:repeating-linear-gradient(45deg,#1a2638 0 10px,#0d1524 10px 20px);color:var(--mute)">Só se depender de negociação com BYD/Tupi ou parceiros</div></div></div>
 
 <h3 style="font-size:22px;margin:34px 0 0">As 4 decisões para começar o piloto</h3>
 <div class="dec">
@@ -416,7 +416,7 @@ $('flow').innerHTML=FL.map(f=>`<div class="fs"><span class="k">${f[0]}</span><b>
 const T=[['Taxa ao mentorado','Percentual sobre o faturamento de cada posto.'],['Carência de entrada','Período inicial com taxa reduzida para facilitar a troca.'],['Divisão Blev / LigaVolt','Como o resultado da plataforma é dividido.'],['Quem financia a construção','LigaVolt investe, Blev coinveste, ou começamos alugando.'],['Roaming com a BYD','Custos e repasses do roaming, quando entrar.'],['Prazo e saída','Duração do contrato, SLA e plano de saída.']];
 $('terms').innerHTML=T.map(t=>`<div class="tm"><b>${esc(t[0])}</b><span>A negociar</span><p>${esc(t[1])}</p></div>`).join('');
 
-const TL=[['Semana 1','Conversa de 30 min',0,2,1],['Semanas 2–3','NDA e carta de intenções',1,5,1],['Meses 1–3','Base técnica e app',4,25,0],['Meses 3–5','Pagamento, split, nota · piloto',25,42,1],['Meses 4–6','Painel do dono e marca Blev',33,50,0],['Meses 6–9','Roaming com o app BYD',50,75,0],['Meses 9–12','Escala e migração',75,100,0]];
+const TL=[['Semana 1','Conversa, NDA e carta',0,9,1],['Semanas 1–4','Base OCPP e app',4,33,0],['Fim do mês 1','Piloto cobrando',26,45,1],['Mês 2','Painel do dono e marca Blev',33,66,0],['Meses 2–3','Roaming OCPI pronto',50,100,0],['Mês 3','Escala e migração dos postos',72,100,0]];
 $('tl').innerHTML=TL.map(t=>`<div class="tr"><div class="lab">${t[0]}</div><div class="trk"><div class="seg${t[4]?' p':''}" style="left:${t[2]}%;width:${Math.max(t[3]-t[2],2)}%" title="${esc(t[1])}">${t[3]-t[2]>14?esc(t[1]):''}</div></div></div>`).join('');
 for(const r of document.querySelectorAll('.tr')){const s=r.querySelector('.seg');if(!s.textContent){const l=r.querySelector('.lab');l.textContent+=' · '+s.title;}}
 
@@ -430,7 +430,7 @@ const CT=[['Carta de intenções','Blev × LigaVolt','Objetivo, exclusividade, p
 ['Termo de anfitrião','Dono do local × dono do posto','Repasse por recarga, vaga, energia, prazo','Por posto',2],
 ['Termos de uso do app','Motorista × plataforma','Cobrança, cancelamento, estorno, dados','Piloto',2],
 ['Conta de pagamentos','Plataforma e donos × gateway','Subcontas, split, prazos de recebimento, chargeback','Piloto',2],
-['Roaming OCPI','Plataforma × BYD Recharge (Tupi)','Tarifa entre redes, acerto mensal, SLA, marca no app','Meses 6–9',3],
+['Roaming OCPI','Plataforma × BYD Recharge (Tupi)','Tarifa entre redes, acerto mensal, SLA, marca no app','Mês 3 ou quando a BYD aprovar',3],
 ['Manutenção (opcional)','Dono × LigaVolt','Preventiva, corretiva, tempo de atendimento','Por posto',2]];
 $('ct').innerHTML=CT.map((c,i)=>`<tr><td>${i+1}</td><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td><span class="ph${c[4]>1?' p'+c[4]:''}">${esc(c[3])}</span></td></tr>`).join('');
 }
