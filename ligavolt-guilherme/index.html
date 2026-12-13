@@ -191,12 +191,32 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 @media(max-width:760px){.out{grid-template-columns:minmax(0,1fr)}}
 .ot{border:1px solid #4a3d05;background:#151204;border-radius:14px;padding:16px}
 .ot b{display:block;color:var(--hot);font-size:18px;margin-bottom:4px}.ot p{margin:0;font-size:15px}
+/* oferta */
+.of{background:linear-gradient(180deg,#071a12,var(--bg) 80%)}
+.conf{display:inline-block;margin-left:8px;border:1px dashed var(--hot);color:var(--hot);font-weight:700;font-size:13px;border-radius:99px;padding:2px 10px;vertical-align:middle}
+.vs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 40px;margin:20px 0 8px}
+.vs .v b{display:block;font-size:clamp(64px,10vw,112px);font-weight:900;line-height:.95}
+.vs .v span{font-size:15px;color:var(--mute)}
+.vs .v.us b{color:var(--ok)}.vs .v.them b{color:var(--none);text-decoration:line-through;text-decoration-thickness:4px}
+.ramp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+@media(max-width:760px){.ramp{grid-template-columns:minmax(0,1fr)}}
+.rp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;border-top:4px solid var(--c)}
+.rp small{color:var(--mute);font-weight:600;font-size:14px}
+.rp b{display:block;font-size:clamp(40px,5vw,56px);font-weight:900;line-height:1.05;color:var(--c)}
+.rp p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.ex{margin-top:22px;border:1px solid #1f4a35;background:#08170f;border-radius:16px;padding:18px 20px}
+.ex h3{margin:0 0 12px;font-size:19px}
+.exg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.exg{grid-template-columns:minmax(0,1fr)}}
+.exg div b{display:block;font-size:clamp(28px,3.6vw,40px);font-weight:900;line-height:1.1}
+.exg div span{font-size:14px;color:var(--mute)}
+@media print{.rp,.ex,.vs{break-inside:avoid}}
 </style>
 </head>
 <body>
 <nav class="nav"><div class="in">
 <a class="logo" href="#topo" aria-label="LigaVolt, início"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt</a>
-<a class="l" href="#feito">O que já fizemos</a><a class="l" href="#proposta">Proposta</a><a class="l" href="#byd">BYD</a><a class="l" href="#prazo">Prazo</a><a class="l" href="#termos">Termos e contratos</a><a class="l" href="#reuniao">Reunião</a>
+<a class="l" href="#feito">O que já fizemos</a><a class="l" href="#proposta">Proposta</a><a class="l" href="#oferta">Oferta</a><a class="l" href="#byd">BYD</a><a class="l" href="#prazo">Prazo</a><a class="l" href="#termos">Termos e contratos</a><a class="l" href="#reuniao">Reunião</a>
 </div></nav>
 
 <header class="band hero" id="topo"><div class="in hgrid">
@@ -237,6 +257,21 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <h3 style="font-size:22px;margin:34px 0 0">Como funciona, do carregador ao dinheiro</h3>
 <div class="flow" id="flow"></div>
 <p class="mute" style="font-size:15px;margin-top:12px">O app, o painel e o recibo saem com a marca da Blev. A marca e a tecnologia LigaVolt continuam da LigaVolt. Se a Pluggo já faz parte disso, a LigaVolt pode construir e operar em cima dela.</p>
+</div></section>
+
+<section class="band of" id="oferta"><div class="in">
+<span class="part" style="background:var(--ok)">Oferta para os mentorados</span><span class="conf">proposta a confirmar</span>
+<h2>O mentorado paga menos que na Tupi.</h2>
+<div class="vs"><div class="v us"><b>8%</b><span>do faturamento, na plataforma Blev</span></div><div class="v them"><b>10%</b><span>na Tupi, hoje</span></div></div>
+<p class="mute">E entra quase de graça no primeiro ano.</p>
+<div class="ramp">
+<div class="rp" style="--c:var(--ok)"><small>Meses 1 a 6</small><b>0%</b><p>até R$ 20 mil de faturamento por mês. Acima disso, 5,8% só sobre o que passar.</p></div>
+<div class="rp" style="--c:var(--cy)"><small>Meses 7 a 12</small><b>5,8%</b><p>do faturamento.</p></div>
+<div class="rp" style="--c:var(--ink)"><small>Mês 13 em diante</small><b>8%</b><p>do faturamento. 2 pontos abaixo da Tupi.</p></div>
+</div>
+<div class="ex"><h3>Exemplo: posto que fatura R$ 12 mil por mês, no 1º ano</h3>
+<div class="exg"><div><b style="color:var(--none)">R$ 14.400</b><span>pagaria na Tupi (10%)</span></div><div><b style="color:var(--ok)">R$ 4.176</b><span>paga na plataforma Blev</span></div><div><b style="color:var(--hot)">R$ 10.224</b><span>fica no bolso do mentorado</span></div></div>
+</div>
 </div></section>
 
 <section class="band byd" id="byd"><div class="in">
@@ -288,7 +323,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </div>
 </div></section>
 
-<footer class="band"><div class="in">LigaVolt · Felipe · dezembro de 2026. Material confidencial preparado para a Blev. Valores, percentuais e prazos comerciais: a negociar. Dados de mercado (EZVolt, YellotMob, Tupi) de fontes públicas.</div></footer>
+<footer class="band"><div class="in">LigaVolt · Felipe · dezembro de 2026. Material confidencial preparado para a Blev. Oferta aos mentorados: proposta a confirmar. Demais valores, percentuais e prazos comerciais: a negociar. Dados de mercado (EZVolt, YellotMob, Tupi) de fontes públicas.</div></footer>
 
 <script>
 {
@@ -310,8 +345,8 @@ $('ask').innerHTML=A.map(a=>`<div class="ak"><h3>${esc(a[0])}</h3><p>${esc(a[1])
 const TL=[['Semana 1','Conversa, NDA e carta',0,9,1],['Semanas 1–4','Base OCPP e app',4,33,0],['Fim do mês 1','Piloto cobrando',26,45,1],['Mês 2','Painel do dono e marca Blev',33,66,0],['Meses 2–3','Roaming OCPI pronto',50,100,0],['Mês 3','Escala e migração dos postos',72,100,0]];
 $('tl').innerHTML=TL.map(t=>`<div class="tr"><div class="lab">${t[0]}</div><div class="trk"><div class="seg${t[4]?' p':''}" style="left:${t[2]}%;width:${t[3]-t[2]}%" title="${esc(t[1])}">${t[3]-t[2]>14?esc(t[1]):''}</div></div></div>`).join('');
 for(const r of document.querySelectorAll('#tl .tr')){const s=r.querySelector('.seg');if(!s.textContent){r.querySelector('.lab').textContent+=' · '+s.title;}}
-const T=[['Taxa ao mentorado','Percentual sobre o faturamento de cada posto.'],['Carência de entrada','Período inicial com taxa reduzida para facilitar a troca.'],['Divisão Blev / LigaVolt','Como o resultado da plataforma é dividido.'],['Quem financia a construção','LigaVolt investe, Blev coinveste, ou começamos alugando.'],['Roaming com a BYD','Custos e repasses do roaming, quando entrar.'],['Prazo e saída','Duração do contrato, SLA e plano de saída.']];
-$('terms').innerHTML=T.map(t=>`<div class="tm"><b>${esc(t[0])}</b><span>A negociar</span><p>${esc(t[1])}</p></div>`).join('');
+const T=[['Taxa ao mentorado','Percentual sobre o faturamento de cada posto.','Proposta: 8%'],['Carência de entrada','Período inicial com taxa reduzida para facilitar a troca.','Proposta: 0% por 6 meses'],['Divisão Blev / LigaVolt','Como o resultado da plataforma é dividido.'],['Quem financia a construção','LigaVolt investe, Blev coinveste, ou começamos alugando.'],['Roaming com a BYD','Custos e repasses do roaming, quando entrar.'],['Prazo e saída','Duração do contrato, SLA e plano de saída.']];
+$('terms').innerHTML=T.map(t=>`<div class="tm"><b>${esc(t[0])}</b><span>${esc(t[2]||'A negociar')}</span><p>${esc(t[1])}</p></div>`).join('');
 const CT=[['Carta de intenções','Blev × LigaVolt','Objetivo, exclusividade, prazo do piloto, confidencialidade','Semana 1',1],['Licença white-label + SLA','Blev × LigaVolt','Uso da marca Blev; tecnologia e marca LigaVolt seguem da LigaVolt; divisão; disponibilidade; saída','Semana 1–2',1],['Tratamento de dados (LGPD)','Blev × LigaVolt','Quem é controlador e operador dos dados de motoristas e donos','Semana 1–2',1],['Adesão do dono do posto','Dono × plataforma','Taxa e carência, split, suporte, saída sem multa','Mês 1',2],['Termo de anfitrião','Dono do local × dono do posto','Repasse por recarga, vaga, energia, prazo','Por posto',2],['Termos de uso do app','Motorista × plataforma','Cobrança, cancelamento, estorno, dados','Mês 1',2],['Conta de pagamentos','Plataforma e donos × gateway','Subcontas, split, prazos de recebimento, chargeback','Mês 1',2],['Roaming OCPI','Plataforma × BYD Recharge (Tupi)','Tarifa entre redes, acerto mensal, SLA, marca no app','Quando a BYD aprovar',3],['Manutenção (opcional)','Dono × LigaVolt','Preventiva, corretiva, tempo de atendimento','Por posto',2]];
 $('ct').innerHTML=CT.map((c,i)=>`<tr><td>${i+1}</td><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td><span class="ph${c[4]>1?' p'+c[4]:''}">${esc(c[3])}</span></td></tr>`).join('');
 const AG=[['0–5 min','Abertura','O que a LigaVolt já tem no ar e o teste de prospecção.'],['5–15 min','A proposta','Plataforma com a marca Blev, como funciona do carregador ao dinheiro, quem ganha o quê.'],['15–25 min','Pluggo e BYD','Como a Pluggo entra, se entrar. Quem fala com a BYD e o que pedir.'],['25–40 min','As 4 decisões','Marca, divisão, quem financia e os postos do piloto.'],['40–45 min','Próximos passos','NDA e carta de intenções, data de início, quem faz o quê.']];
