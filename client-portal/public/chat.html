@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Your website assistant</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#0b1020;color:#e8ecf5;display:flex;flex-direction:column;height:100dvh}
+header{padding:14px 18px;border-bottom:1px solid #1e2748;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:15px}header small{opacity:.65}header a{color:#8fb4ff;font-size:14px}
+#log{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:min(560px,88%);padding:10px 14px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.user{align-self:flex-end;background:#2b59ff}.assistant{align-self:flex-start;background:#141b34;border:1px solid #1e2748}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid #1e2748}
+textarea{flex:1;resize:none;border-radius:12px;border:1px solid #2a3560;background:#0f1630;color:inherit;padding:10px;font:inherit;height:48px}
+button{border:0;border-radius:12px;background:#2b59ff;color:#fff;padding:0 18px;font:inherit;font-weight:600;cursor:pointer}button:disabled{opacity:.5}
+</style></head><body>
+<header><div><b id="name">…</b><br><small id="usage"></small></div><a id="site" target="_blank" rel="noopener">View my site</a></header>
+<div id="log"></div>
+<form id="f"><textarea id="t" maxlength="1000" placeholder="Tell me what to change… / Diga o que mudar…" autofocus></textarea><button id="b">Send</button></form>
+<script>
+const $=id=>document.getElementById(id),log=$("log");
+function add(role,text){const d=document.createElement("div");d.className="m "+role;d.textContent=text;log.append(d);log.scrollTop=log.scrollHeight}
+(async()=>{const r=await fetch("/api/me");if(r.status===401){document.body.innerHTML="<p style='padding:30px'>This link is private. Please use the link Felipe sent you.</p>";return}
+const me=await r.json();$("name").textContent=me.name;$("usage").textContent=me.used+" / "+me.cap+" messages this month";$("site").href="/demo/"+me.slug;
+me.history.length?me.history.forEach(h=>add(h.role,h.text)):add("assistant",me.lang==="pt"?"Olá! Diga o que quer mudar no seu site: textos, horários, avisos. Preços e contatos passam pela aprovação do Felipe.":"Hi! Tell me what to change on your site: text, hours, announcements. Prices and contact details go through Felipe for approval.")})();
+$("f").onsubmit=async e=>{e.preventDefault();const t=$("t").value.trim();if(!t)return;$("t").value="";add("user",t);$("b").disabled=true;
+try{const r=await fetch("/api/chat",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({message:t})});const j=await r.json();add("assistant",j.reply||j.error||"Error")}catch{add("assistant","Connection error, try again.")}$("b").disabled=false};
+$("t").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("f").requestSubmit()}});
+</script></body></html>
