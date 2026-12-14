@@ -515,7 +515,10 @@ document.addEventListener('change',e=>{if(e.target.id==='grc'){const x=S.items.f
 // edição da Ana guardada neste aparelho (10/12): sobrevive a recarregar a página e a novas sugestões da IA; vale enquanto o cliente não escrever de novo
 const EDK='cs-edits';const edLoad=()=>{try{return JSON.parse(localStorage.getItem(EDK)||'{}')}catch(e){return {}}};
 const edSave=(id,t,at)=>{try{const m=edLoad();if(t&&t.trim())m[id]={t,at:at||'',w:Date.now()};else delete m[id];const ks=Object.keys(m);if(ks.length>200)ks.sort((a,b)=>m[a].w-m[b].w).slice(0,ks.length-200).forEach(k=>delete m[k]);localStorage.setItem(EDK,JSON.stringify(m))}catch(e){}};
-window.csEdRestore=()=>{const m=edLoad();S.items.forEach(x=>{const e=m[x.id];if(!e||S.dirty[x.id])return;if(e.at===(x.at||'')&&(x.st==='new'||x.st==='retomar'||x.st==='failed')){S.txt[x.id]=e.t;S.dirty[x.id]=true}else if(e.at!==(x.at||''))edSave(x.id,'')})};
+const loteOn=()=>{try{if(/[?&]lote_editar=1/.test(location.search))localStorage.setItem('cs-dev-lote','1');if(/[?&]lote_editar=0/.test(location.search))localStorage.removeItem('cs-dev-lote');if(localStorage.getItem('cs-dev-lote')==='1')return true}catch(e){}return !!(window.CS&&window.CS.on&&window.CS.on('lote_editar'))};
+// rascunho editado também no servidor (action save_draft; só vale se a sugestão da IA ainda é a mesma)
+const edSrv={};const edPush=(x,t)=>{if(!loteOn())return;clearTimeout(edSrv[x.id]);edSrv[x.id]=setTimeout(()=>{call({action:'save_draft',lead_id:x.id,text:t||'',base:x.l.draft_updated_at||''}).catch(()=>{})},900)};
+window.csEdRestore=()=>{const m=edLoad();if(loteOn())S.items.forEach(x=>{const d=x.qual&&x.qual.edited_draft;if(d&&typeof d.text==='string'&&d.text&&d.base===(x.l.draft_updated_at||'')&&!S.dirty[x.id]&&!m[x.id]&&(x.st==='new'||x.st==='retomar')){S.txt[x.id]=d.text;S.dirty[x.id]=true}});S.items.forEach(x=>{const e=m[x.id];if(!e||S.dirty[x.id])return;if(e.at===(x.at||'')&&(x.st==='new'||x.st==='retomar'||x.st==='failed')){S.txt[x.id]=e.t;S.dirty[x.id]=true}else if(e.at!==(x.at||''))edSave(x.id,'')})};
 document.addEventListener('input',e=>{if(e.target.id==='ta'){const x=S.items.find(i=>i.id===S.sel);if(x){S.txt[x.id]=e.target.value;S.dirty[x.id]=true;S.cf=null;edSave(x.id,e.target.value,x.at);updSend(x)}autoh(e.target)}});
 document.addEventListener('keydown',e=>{
  if(e.target.id==='ta'&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!matchMedia('(max-width:700px)').matches){e.preventDefault();send();return}
@@ -632,8 +635,7 @@ function openLote(sc,grp){
  const first=x=>!x.hist.some(m=>m.dir==='out');
  const typ=x=>(x.st==='retomar'?'Retomada '+(x.fu||1)+' de 3':(first(x)?'Primeira resposta':'Resposta ao cliente'))+(wantG(x)?' + áudio da Gabi':'')+((x.qual&&x.qual.video)?' + vídeo':'');
  // Editor de rascunho no lote (flag lote_editar, piloto primeiro): texto editado vive em S.txt/S.dirty e no cs-edits (mesmo rascunho do chat).
- let dv=false;try{if(/[?&]lote_editar=1/.test(location.search))localStorage.setItem('cs-dev-lote','1');if(/[?&]lote_editar=0/.test(location.search))localStorage.removeItem('cs-dev-lote');dv=localStorage.getItem('cs-dev-lote')==='1'}catch(e){} // ?lote_editar=1 liga só neste navegador, para testar na prévia
- const E=dv||!!(window.CS&&window.CS.on&&window.CS.on('lote_editar'));
+ const E=loteOn();
  const curT=x=>(E&&S.dirty[x.id]&&typeof S.txt[x.id]==='string')?S.txt[x.id]:(x.suggestion||'');
  const isEd=x=>E&&curT(x)!==(x.suggestion||'');
  // hard=true bloqueia a marcação; hard=false só avisa e pede confirmação extra
@@ -670,8 +672,8 @@ function openLote(sc,grp){
   if(b.dataset.ed){const ta=document.createElement('textarea');ta.className='eta';ta.value=curT(x);ta.rows=4;ta.setAttribute('aria-label','Editar mensagem para '+x.name);
    const bar=document.createElement('div');bar.className='ebar';bar.innerHTML='<button type="button" class="edb" data-edok="'+esc(id)+'">Pronto</button><button type="button" class="edr" data-edrs="'+esc(id)+'">restaurar sugestão</button>';
    w.querySelector('.tx').hidden=true;b.hidden=true;w.appendChild(ta);w.appendChild(bar);autoh(ta);ta.focus();
-   ta.addEventListener('input',()=>{autoh(ta);S.txt[id]=ta.value;S.dirty[id]=ta.value!==(x.suggestion||'');S.cf=null;edSave(id,S.dirty[id]?ta.value:'',x.at);el.dataset.cw='';refreshRow(x)});return}
-  if(b.dataset.edrs){const ta=w.querySelector('textarea');S.dirty[id]=false;delete S.txt[id];edSave(id,'');if(ta){ta.value=x.suggestion||'';autoh(ta)}el.dataset.cw='';refreshRow(x);return}
+   ta.addEventListener('input',()=>{autoh(ta);S.txt[id]=ta.value;S.dirty[id]=ta.value!==(x.suggestion||'');S.cf=null;edSave(id,S.dirty[id]?ta.value:'',x.at);edPush(x,S.dirty[id]?ta.value:'');el.dataset.cw='';refreshRow(x)});return}
+  if(b.dataset.edrs){const ta=w.querySelector('textarea');S.dirty[id]=false;delete S.txt[id];edSave(id,'');edPush(x,'');if(ta){ta.value=x.suggestion||'';autoh(ta)}el.dataset.cw='';refreshRow(x);return}
   if(b.dataset.edok){const ta=w.querySelector('textarea'),bar=w.querySelector('.ebar');if(ta)ta.remove();if(bar)bar.remove();w.querySelector('.tx').hidden=false;w.querySelector('[data-ed]').hidden=false;refreshRow(x)}};
  const close=()=>{el.remove();document.removeEventListener('keydown',esc2)};
  const esc2=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc2);
