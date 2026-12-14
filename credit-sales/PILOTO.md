@@ -18,3 +18,5 @@ Chaves criadas: `topo_nome` (piloto), `login_novo`, `menu_novo`, `ver_como` (tod
 Enviador (Tampermonkey): canal estável = branch `enviador-whatsapp`; canal piloto = branch
 `enviador-piloto` (mesmo script, `@updateURL` apontando para a prévia do piloto). Versão nova
 vai primeiro ao piloto; promover = levar o mesmo commit para `enviador-whatsapp`.
+
+`lote_editar` (14/12): editor de rascunho no modal "revisar N mensagens" das Conversas (✎ Editar texto, restaurar sugestão, verificações refeitas no texto editado). Teste local sem ligar a chave: `?lote_editar=1` (`=0` desliga). Ligar para a Ana: `insert into feature_flags(key,state) values ('lote_editar','piloto') on conflict (key) do update set state='piloto', updated_at=now();` (confira as colunas da tabela antes).
