@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.csTok={get(){let t='';try{t=localStorage.getItem('cs-tok')||''}catch(e){}if(!t){const m=document.cookie.match(/(?:^|; )cs-tok=([^;]+)/);t=m?m[1]:''}return t},set(t){try{localStorage.setItem('cs-tok',t)}catch(e){}const d=location.hostname.replace(/^www\./,''),a='; max-age=31536000; path=/; SameSite=Lax; Secure';document.cookie='cs-tok='+t+a+'; domain='+d;if(!/(?:^|; )cs-tok=/.test(document.cookie))document.cookie='cs-tok='+t+a}}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel do gerente · Credit Sales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#091120;--bg2:#0e1a30;--card:#12203a;--line:#223454;--ink:#eaf0ff;--mute:#a9b8d6;--blue:#4c66ff;--lime:#7cf0c5;--sun:#ffd23f;--org:#ff8a3d;--pink:#ff7ab8;--red:#ff5c7a;--fd:"Bricolage Grotesque",Inter,system-ui,sans-serif;--fb:Inter,system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:radial-gradient(1100px 600px at 8% -10%,#1b2f6b 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.45 var(--fb);min-height:100%}
+.wrap{max-width:1280px;margin:0 auto;padding:18px clamp(12px,2.4vw,28px) 48px}
+h1,h2,h3{font-family:var(--fd);margin:0;letter-spacing:-.01em}
+.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.gate form{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:28px;width:min(420px,100%);display:grid;gap:14px}
+.gate input{font:inherit;font-size:18px;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg2);color:var(--ink)}
+.gate button{font:800 16px var(--fb);border:0;border-radius:999px;padding:13px 20px;background:var(--lime);color:#0b1526;cursor:pointer}
+.gate .er{color:var(--red);min-height:1.2em;font-weight:700}
+body.on .gate{display:none}body:not(.on) .app{display:none}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.top h1{font-size:clamp(26px,3.4vw,40px);line-height:1}
+.tag{font:800 12px var(--fb);letter-spacing:.06em;text-transform:uppercase;background:rgba(255,210,63,.16);color:var(--sun);border:1px solid var(--sun);border-radius:999px;padding:4px 10px}
+.top .sp{flex:1}.upd{color:var(--mute);font-size:14px}
+.sub{color:var(--mute);margin:4px 0 14px;font-size:15px}
+.sec{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;margin-top:16px}
+.sec h2{font-size:22px}
+.tot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:800px){.tot{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tot div{background:var(--bg2);border-radius:16px;padding:12px 14px}.tot b{display:block;font:800 clamp(26px,3.4vw,38px)/1.05 var(--fd)}.tot span{color:var(--mute);font-weight:700;font-size:13px}
+.sel{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:14px}
+.sl{background:var(--bg2);border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:12px}
+.sl header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sl h3{font-size:22px}
+.pill{font:800 12px var(--fb);border-radius:999px;padding:3px 10px;background:#1b2a4d;color:var(--mute)}
+.pill.on{background:rgba(124,240,197,.16);color:var(--lime)}.pill.warn{background:rgba(255,138,61,.16);color:var(--org)}.pill.off{background:rgba(255,92,122,.16);color:var(--red)}.pill.pil{background:rgba(255,210,63,.16);color:var(--sun)}
+.m{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m div{background:var(--card);border-radius:12px;padding:8px 10px}.m b{display:block;font:800 22px/1.1 var(--fd)}.m span{color:var(--mute);font-size:12px;font-weight:700}
+.fn{display:grid;gap:7px}.fr{display:grid;grid-template-columns:120px minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:13px;font-weight:700}
+.fr i{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,var(--lime),var(--blue))}.fr em{background:#1b2a4d;border-radius:99px;display:block}.fr b{text-align:right}
+.ft{color:var(--mute);font-size:13px;margin:0}
+.soon{border:2px dashed var(--line);border-radius:16px;padding:14px;color:var(--mute);font-weight:600}
+.soon b{color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+</style>
+</head>
+<body>
+<script src="/credit-sales/topo.js"></script>
+<div class="gate"><form id="gf"><h1>Painel do gerente</h1><p style="margin:0;color:var(--mute)">Mesma senha do painel de conversas.</p><label for="gp" style="font-weight:800">Senha</label><input id="gp" type="password" autocomplete="current-password" required><button>Entrar</button><div class="er" id="ge" role="alert"></div></form></div>
+<div class="app wrap">
+ <div class="top"><h1>Painel do gerente</h1><span class="tag">versão 1</span><span class="sp"></span><span class="upd" id="upd"></span></div>
+ <p class="sub">Todos os vendedores num lugar só: como está o robô, quantos leads chegaram, quem respondeu e quanto falta. Hoje só a Ana tem dados; os outros aparecem aqui assim que forem cadastrados.</p>
+ <div class="tot" id="tot"></div>
+ <div class="sec"><h2>Vendedores</h2><div class="sel" id="sel" style="margin-top:12px"></div></div>
+ <div class="sec"><h2>Em breve neste painel</h2><div class="soon" style="margin-top:12px"><b>Ranking e comparativos</b> entre vendedores, <b>respostas que mais vendem</b> (com o botão "Fechei" e o teste de vozes), <b>pausar um vendedor</b> e <b>convidar vendedor novo</b>. Cada item entra primeiro para o piloto e depois para todos.</div></div>
+</div>
+<script>
+{
+const FN='https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-sales-feed',CT='https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-sales-control';
+const TZ='America/Sao_Paulo',DEZ=Date.parse('2026-12-01T03:00:00Z'),H=3600e3,D=24*H;
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=n=>Number(n||0).toLocaleString('pt-BR');
+const dayKey=t=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(t);
+const ago=t=>{if(!t)return '—';const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<60?`há ${m} min`:m<1440?`há ${Math.round(m/60)} h`:`há ${Math.round(m/1440)} d`};
+const dur=s=>s==null?'—':s<60?Math.round(s)+' s':s<3600?Math.round(s/60)+' min':(s/3600).toFixed(1).replace('.',',')+' h';
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const tok=()=>{try{return csTok.get()||''}catch(e){return ''}};
+async function call(url,pw,x){const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw,...(x||{})})});if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()}
+let FEED=null,CTRL=null;
+function stats(d){
+ const now=Date.now(),today=dayKey(now),leads=d.leads||[];
+ const isLead=l=>l&&l.status!=='not-lead',sold=l=>l.status==='sold';
+ const msgs=(d.messages||[]).map(m=>({...m,t:Date.parse(m.sent_at)})).filter(m=>!isNaN(m.t)&&m.msg_type!=='revoked');
+ const per=new Map();msgs.forEach(m=>{(per.get(m.lead_id)||per.set(m.lead_id,[]).get(m.lead_id)).push(m)});per.forEach(a=>a.sort((x,y)=>x.t-y.t));
+ const realOut=m=>m.direction==='out'&&m.msg_type!=='automated_greeting_message';
+ const dez=leads.filter(l=>{const a=per.get(l.id);return isLead(l)&&a&&a.length&&a[0].t>=DEZ});
+ const answeredUs=l=>{const a=per.get(l.id)||[];const fo=a.findIndex(realOut);return fo>=0&&a.slice(fo+1).some(m=>m.direction==='in')};
+ const known=l=>{const k=l.qual&&l.qual.known;return k&&typeof k==='object'?k:{}};
+ const qualified=l=>{const k=known(l);return !!(k['Produto']||k['Bem desejado'])};
+ const hot=l=>l.status==='hot'||(l.qual&&l.qual.temp==='hot');
+ const waiting=dez.filter(l=>{const a=per.get(l.id)||[];const last=a[a.length-1];return last&&last.direction==='in'&&!sold(l)&&!l.opted_out});
+ const rts=[];per.forEach((a,id)=>{const l=leads.find(x=>x.id===id);if(!isLead(l))return;for(let i=0;i<a.length;i++){const m=a[i];if(m.direction!=='in'||m.t<now-7*D)continue;if(i>0&&a[i-1].direction==='in')continue;const nx=a.slice(i+1).find(realOut);if(nx)rts.push((nx.t-m.t)/1000)}});
+ const inT=msgs.filter(m=>m.direction==='in'&&dayKey(m.t)===today).length,outT=msgs.filter(m=>realOut(m)&&dayKey(m.t)===today).length;
+ const mk=dayKey(now).slice(0,7);
+ const soldM=leads.filter(l=>sold(l)&&dayKey(Date.parse(l.last_contact_at||l.last_in_at||0)||0).slice(0,7)===mk).length;
+ return {dez:dez.length,resp:dez.filter(answeredUs).length,qual:dez.filter(qualified).length,hot:dez.filter(l=>hot(l)||sold(l)).length,sold:dez.filter(sold).length,waiting:waiting.length,rt:median(rts),inT,outT,soldM};
+}
+function render(){
+ if(!FEED)return;const s=stats(FEED),c=CTRL;
+ const lastIn=c&&c.last_in_at?Date.parse(c.last_in_at):0,lastOut=c&&c.last_sent_at?Date.parse(c.last_sent_at):0;
+ const fresh=Math.max(lastIn,lastOut),on=c&&c.send_mode==='live';
+ const online=fresh&&Date.now()-fresh<2*H;
+ const robo=!c?['sem dados','']:!on?['envios pausados','off']:online?['robô ativo','on']:['robô parado','warn'];
+ const funnel=[['Chegaram',s.dez],['Responderam',s.resp],['Disseram o que querem',s.qual],['Quentes',s.hot],['Vendidos',s.sold]];
+ const mx=Math.max(1,s.dez);
+ $('tot').innerHTML=`<div><b>1</b><span>vendedor com dados</span></div><div><b>${num(s.dez)}</b><span>leads de dezembro</span></div><div><b>${num(s.waiting)}</b><span>esperando resposta agora</span></div><div><b>${num(s.soldM)}</b><span>vendas no mês</span></div>`;
+ $('sel').innerHTML=`<article class="sl"><header><h3>Ana</h3><span class="pill pil">piloto</span><span class="pill ${robo[1]}">${esc(robo[0])}</span></header>
+ <div class="m"><div><b>${num(s.inT)}</b><span>recebidas hoje</span></div><div><b>${num(s.outT)}</b><span>enviadas hoje</span></div><div><b>${esc(dur(s.rt))}</b><span>1ª resposta (mediana 7 dias)</span></div>
+ <div><b>${num(s.waiting)}</b><span>esperando</span></div><div><b>${c?num(c.queued):'—'}</b><span>na fila de envio</span></div><div><b>${c?num(c.failed_24h):'—'}</b><span>falhas em aberto (24 h)</span></div></div>
+ <div class="fn">${funnel.map(f=>`<div class="fr"><span>${esc(f[0])}</span><em><i style="width:${Math.max(2,Math.round(f[1]/mx*100))}%"></i></em><b>${num(f[1])}</b></div>`).join('')}</div>
+ <p class="ft">Última mensagem lida ${esc(ago(lastIn))} · último envio ${esc(ago(lastOut))}</p></article>`;
+ $('upd').textContent='atualizado '+new Date().toLocaleTimeString('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
+}
+let busy=false;
+async function load(pw){if(busy||document.hidden)return;busy=true;try{const p=pw||tok();const [f,c]=await Promise.all([call(FN,p,pw?{remember:true}:{}),call(CT,p,{action:'status'}).catch(()=>null)]);if(f.token)csTok.set(f.token);FEED=f;CTRL=c;document.body.classList.add('on');render()}catch(x){if(x==='bad'){document.body.classList.remove('on');if(pw)throw x}else if(pw)throw x}finally{busy=false}}
+$('gf').addEventListener('submit',async e=>{e.preventDefault();$('ge').textContent='';try{await load($('gp').value.trim())}catch(x){$('ge').textContent=x==='bad'?'Senha errada.':'Não consegui conectar. Tente de novo.'}});
+if(tok())load();
+setInterval(()=>load(),30000);document.addEventListener('visibilitychange',()=>load());
+}
+</script>
+</body>
+</html>

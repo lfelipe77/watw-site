@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa de processos Beira Rio</title>
+<meta name="claude:search" content="Mapa dos processos de um escritório de contabilidade desenhado como linhas de metrô, uma por área, com etapas manuais marcadas, seguido de um ranking de automações por valor, esforço e risco, um plano de ação em fases com responsáveis, a lista de acessos a pedir e um passo a passo para compartilhar tokens com Bitwarden Send. Documento em português, fundo cinza escuro com destaques em laranja no topo e branco abaixo.">
+<meta name="robots" content="noindex, nofollow"><link rel="canonical" href="https://weautomatetheworld.com/beira-rio/mapa/"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* BRAND: Beira Rio (laranja #FF5A00, cinza escuro #2B3539)
+   VOICE: claro e prático, documento de trabalho entre consultor e contador
+   IDEA: mapa de metrô do escritório: cada área é uma linha, cada etapa uma estação
+   PICTURE: as linhas no topo, estações manuais em coral, automáticas em lima
+   COLOUR and TYPE: verde profundo #2B3539, lima #e6f5c8, coral #FF5A00; Inter Tight + Inter
+   LAYOUT: achado e números no topo, mapa largo, depois ranking, plano, acessos, perguntas */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141719);--ink:light-dark(#1A1A1A,#e7efec);--mut:light-dark(#5f6b70,#aab3b7);--line:light-dark(#e2e2e2,#343d41);--g:#2B3539;--g2:light-dark(#C24A00,#FF8A4D);--lime:#e6f5c8;--coral:#FF5A00;--soft:light-dark(#F5F5F5,#1d2326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.6vw,48px)}h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}h3{font-size:19px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.w{max-width:1240px;margin:0 auto}
+.bm{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:14px;color:#dfe3e4;font-size:14px}.bm b{font:700 20px "Inter Tight";color:#fff;border-left:5px solid #FF5A00;padding-left:10px}.hero{background:var(--g);color:#fff}.hero p{color:#dfe3e4;max-width:760px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid #4a575d;margin-top:24px}
+.figs div{padding:14px 12px 0 0}.figs b{display:block;font:700 clamp(26px,3.4vw,38px) "Inter Tight";color:var(--lime)}.figs span{font-size:14px;color:#dfe3e4}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;margin-top:18px;color:#dfe3e4}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:3px solid #fff}
+.dot.m{background:var(--coral)}.dot.a{background:#F5F5F5}.dot.n{background:#8d9a9f}
+nav.scroll{padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);white-space:nowrap}nav.scroll .nv{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}nav.scroll .nv::-webkit-scrollbar{display:none}nav.scroll a{flex:none}nav.scroll a:first-child{margin-left:-10px}
+nav a{color:var(--g2);text-decoration:none;font-weight:600;font-size:14px;padding:8px 10px;border-radius:6px}nav a:hover,nav a:focus-visible{background:var(--soft)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.map{background:var(--g);color:#fff;padding-top:0}
+.ln{padding:18px 0;border-top:1px solid #44525a}
+.lh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:12px}
+.lh h3{color:#fff}.chip{font-size:13px;background:#3a464b;color:var(--lime);border-radius:20px;padding:2px 10px;white-space:nowrap}
+.track{display:flex;flex-wrap:wrap;row-gap:14px;position:relative}
+.st{flex:1 1 150px;position:relative;padding:22px 10px 0 0;font-size:14px;color:#eceeef}
+.st::before{content:"";position:absolute;left:0;right:0;top:8px;height:4px;background:#6b7a80}
+.st:last-child::before{right:auto;width:16px}
+.st i{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;background:#8d9a9f}
+.st.m i{background:var(--coral)}.st.a i{background:#F5F5F5}
+.st.m{color:#fff;font-weight:500}
+.pain{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px;margin-top:12px;font-size:14px;color:#dfe3e4}
+.pain b{color:#fff}
+.lab{font-size:12px;border-radius:4px;padding:1px 6px;font-weight:600;white-space:nowrap}
+.f{background:#d9f0e4;color:#14573f}.inf{background:#fdf0cf;color:#6b4e00}.dec{background:#ffe0da;color:#8a2414}
+p.sm,.sm{color:var(--mut);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+.r{white-space:nowrap}
+.pips{display:inline-flex;gap:3px}.pips s{width:10px;height:10px;border-radius:2px;background:var(--line)}.pips s.on{background:var(--g2)}.pips.k s.on{background:var(--coral)}
+.now{background:#FFE3D1;color:#5c2400}.wait{background:#ffe0da;color:#8a2414}
+.quad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:14px 0 6px}
+.q{background:var(--soft);border-radius:8px;padding:14px;min-height:120px}.q h3{font-size:16px;margin-bottom:8px}
+.q span{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border-radius:14px;background:var(--bg);border:1px solid var(--line);font-size:13.5px}
+.q.top{background:light-dark(#e6f5c8,#1b3a20)}
+.ph{display:grid;grid-template-columns:150px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:0;border-top:2px solid var(--g2);margin-top:18px}
+.ph>div{padding:12px 12px 12px 0;font-size:14.5px}.ph h3{font-size:17px}.ph .who{font-size:12.5px;color:var(--mut);font-weight:600;display:block;margin-bottom:2px}
+.ph ul{margin:0;padding-left:18px}
+.box{background:var(--soft);border-radius:8px;padding:14px 16px;margin:14px 0}
+.warn{border-left:4px solid var(--coral)}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+.msg{white-space:pre-wrap;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:14px;font:15px/1.5 Inter,sans-serif}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--g);color:#fff;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media(max-width:800px){.ph{grid-template-columns:minmax(0,1fr)}.ph>div:first-child{padding-bottom:0}.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.pain,.quad{grid-template-columns:minmax(0,1fr)}.st{flex-basis:46%}
+table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin:12px 0}
+.tool{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.tool h3{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;font-size:19px}
+.tag{font:600 12.5px Inter,sans-serif;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--g2);white-space:nowrap}
+.tool .why{color:var(--mut);margin:4px 0 8px;font-size:14.5px}.tool ul{margin:0;padding-left:20px}.tool li{margin:3px 0;font-size:14.5px}
+.rev{font-size:13.5px;color:var(--mut);margin:8px 0 0}
+ul.rules{padding:0;list-style:none;margin:8px 0 0}ul.rules li{padding:9px 0 9px 28px;position:relative;border-bottom:1px solid var(--line);font-size:15px}
+ul.rules li::before{content:"\2715";position:absolute;left:4px;color:var(--coral);font-weight:700}ul.rules li.ok::before{content:"\2713";color:var(--g2)}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<header class="band hero"><div class="w">
+<div class="bm"><b>Beira Rio Contabilidade</b><span>Projeto de automação com a WATW</span></div>
+<h1>Beira Rio: o trabalho manual está entre os sistemas, não dentro deles</h1>
+<p>Acessórias e Jettax já fazem muito sozinhos. O tempo da equipe vai em ler 80+ grupos de WhatsApp, renomear e arquivar documentos à mão, conferir credenciais vencidas e manter o Notion. Este mapa mostra cada área, o que já é automático, o que ainda é manual e por onde começar.</p>
+<div class="figs">
+<div><b>80+</b><span>grupos de WhatsApp lidos pela equipe</span></div>
+<div><b>87</b><span>empresas monitoradas no Jettax 360</span></div>
+<div><b>8</b><span>áreas mapeadas, 11 automações candidatas</span></div>
+<div><b>3</b><span>começam já, com dados fictícios</span></div>
+</div>
+<div class="key"><span><i class="dot m"></i>etapa manual hoje</span><span><i class="dot a"></i>já automática</span><span><i class="dot n"></i>etapa neutra</span><span><span class="lab f">Fato</span> dito na call de 08/12 ou visto nos prints</span><span><span class="lab inf">Inferência</span> nossa leitura, confirmar com o Evair</span></div>
+</div></header>
+
+<nav class="scroll" aria-label="Seções"><div class="w nv"><a href="#mapa">Mapa</a><a href="#automacoes">Automações</a><a href="#plano">Plano de ação</a><a href="#fase0">Fase 0</a><a href="#acessos">Acessos e senhas</a><a href="#perguntas">Perguntas ao Evair</a></div></nav>
+
+<section class="band map" id="mapa"><div class="w" id="lines"></div>
+<p class="sm" style="color:#c4cacc;margin-top:18px">Fonte: nota e transcrição da call de 08/12/2026 (a transcrição corta nos minutos finais; o resumo cobre a call toda) e prints da tela compartilhada. Nenhum nome de cliente foi copiado para cá.</p></section>
+
+<section class="band" id="automacoes"><div class="w">
+<h2>O que automatizar, por valor, esforço e risco</h2>
+<p>Começar pelo que é só leitura e já tem dados estruturados (Jettax, Notion, Drive). Deixar para depois o que fala com cliente ou mexe em imposto (WhatsApp, carnê-leão, emissão de nota).</p>
+<div class="quad">
+<div class="q top"><h3>Fazer primeiro: alto valor, baixo esforço</h3><div id="q1"></div></div>
+<div class="q"><h3>Planejar: alto valor, mais esforço</h3><div id="q2"></div></div>
+<div class="q"><h3>Encaixar quando der</h3><div id="q3"></div></div>
+<div class="q"><h3>Depois, com cuidado: risco alto</h3><div id="q4"></div></div>
+</div>
+<table class="stack"><thead><tr><th>#</th><th>Automação</th><th>Valor</th><th>Esforço</th><th>Risco</th><th>Ferramentas</th><th>Quando começa</th></tr></thead><tbody id="rank"></tbody></table>
+<p class="sm">Valor, esforço e risco são nossa estimativa (<span class="lab inf">Inferência</span>), de 1 a 3. Risco considera dado sensível (LGPD), contato direto com cliente e erro de imposto.</p>
+</div></section>
+
+<section class="band" id="plano" style="background:var(--soft)"><div class="w">
+<h2>Plano de ação em fases</h2>
+<p>Decidido na call: começar em <b>modo de teste</b>, simulando as respostas da IA antes de operar contas reais <span class="lab f">Fato</span>. O Evair está fechando balanços, então o desenvolvimento em detalhe fica para o começo do ano <span class="lab f">Fato</span>; as datas abaixo são nossa proposta <span class="lab inf">Inferência</span>. Duas trilhas rodam sempre em paralelo: <b>Teste</b> (dados fictícios, no Drive do WATW) e <b>Produção</b> (dados reais, no Drive do Evair, só depois do NDA).</p>
+<div id="phases"></div>
+</div></section>
+
+<section class="band" id="fase0"><div class="w">
+<h2>Fase 0 passo a passo: o que fazer agora</h2>
+<p>Quatro coisas, nesta ordem. Nenhum dado real é enviado antes da primeira.</p>
+<table class="stack"><thead><tr><th>#</th><th>O que fazer</th><th>Quem</th><th>Situação (08/12, 15h)</th></tr></thead><tbody>
+<tr><td>1</td><td><b>Assinar o NDA com a cláusula de LGPD.</b> O link de assinatura foi enviado pelo Jotform Sign ao e-mail do Evair. Se não encontrar, o Felipe reenvia na hora.</td><td>Evair</td><td><span class="lab f">Felipe assinou, falta o Evair</span></td></tr>
+<tr><td>2</td><td><b>Copiar a pasta Beira Rio do OneDrive para o Google Drive</b> (só essa pasta, não o computador inteiro) e compartilhar com <code>we@weautomatetheworld.com</code> como Editor.</td><td>Evair</td><td><span class="lab dec">Pendente</span></td></tr>
+<tr><td>3</td><td><b>Criar a conta grátis no Bitwarden</b> e confirmar o e-mail. O passo a passo para enviar tokens está na seção Acessos.</td><td>Evair</td><td><span class="lab dec">Pendente</span></td></tr>
+<tr><td>4</td><td><b>Dizer qual número de WhatsApp já está em todos os grupos.</b> A conexão é feita junto, numa ligação.</td><td>Evair</td><td><span class="lab dec">Pendente</span></td></tr>
+</tbody></table>
+<details class="box"><summary><b>Bitwarden ou 1Password?</b></summary>
+<p>Os dois guardam senhas e geram um link para compartilhar com quem não tem conta. O que muda aqui: o Bitwarden tem plano grátis de verdade e o Send de texto é grátis, que é tudo o que precisamos. O 1Password não tem plano grátis (só teste de 14 dias) e o compartilhamento por link faz parte da conta paga. Por isso usamos o Bitwarden: o Evair não paga nada e o Felipe só abre o link.</p>
+<p class="sm">Fonte: páginas de ajuda de cada um e uma comparação independente, lidas em 08/12/2026.</p></details>
+</div></section>
+
+<section class="band" id="acessos"><div class="w">
+<h2>Acessos: o que pedir e como o Evair envia</h2>
+<div class="box warn"><b>Só depois do NDA assinado pelos dois lados.</b> Até lá, nenhum token, senha ou documento real. O Evair cria cada token na própria conta, com o mínimo de permissão, e pode revogar quando quiser.</div>
+<p>Sempre que possível, o Evair cria um <b>acesso próprio para o Felipe</b> (usuário ou token novo), em vez de passar a senha dele. Assim dá para desligar a qualquer momento sem trocar a senha de ninguém. Cada cartão diz em que fase o acesso entra e como revogar.</p><div class="tools" id="tools"></div>
+
+<div class="two">
+<div>
+<h3 style="margin-top:18px">Passo a passo do Bitwarden Send (para o Evair)</h3>
+<ol class="steps">
+<li>Criar uma conta grátis em <a href="https://bitwarden.com">bitwarden.com</a> e confirmar o e-mail (sem e-mail verificado o Send não funciona).</li>
+<li>No cofre, abrir <b>Send</b> e clicar em <b>Novo Send</b>. Tipo: <b>Texto</b> (o plano grátis só envia texto, o que basta para tokens).</li>
+<li>Nome: algo simples, como “Jettax”. Colar <b>um token por Send</b> no campo de texto (limite de cerca de 700 caracteres).</li>
+<li><b>Data de exclusão: 2 dias (48 horas).</b></li>
+<li><b>Contagem máxima de acessos: 1.</b> Depois de aberto, o link morre.</li>
+<li>Em “Quem pode ver”, escolher <b>senha</b> e criar uma senha para esse Send.</li>
+<li>Salvar, copiar o link e mandar o <b>link pelo WhatsApp</b>.</li>
+<li>A <b>senha vai por outro canal</b>: ligação ou outro app. Nunca no mesmo WhatsApp do link.</li>
+</ol>
+<p class="sm">Quem recebe não precisa de conta no Bitwarden: o link abre no navegador. Fonte: documentação oficial do Bitwarden (Create a Send, Send Lifespan), lida em 08/12/2026.</p>
+</div>
+<div>
+<h3 style="margin-top:18px">Do nosso lado (Felipe)</h3>
+<ol class="steps">
+<li>Felipe abre o link no navegador, digita a senha recebida por telefone.</li>
+<li>Copia o token direto para o cofre de segredos do ambiente do cliente (segredos do Cloudflare Worker), sem passar por chat, e-mail, arquivo ou conversa com a IA.</li>
+<li>Avisa o Evair “recebido”. Se o link aparecer como indisponível, o Evair só cria outro Send.</li>
+<li>Se o link disser que “não existe ou não está mais disponível” antes de você abrir, peça ao Evair para revogar aquele token e mandar outro.</li><li>Registra no rastreador de conectividade: sistema, data, permissão, quem criou. Nunca o token.</li><li>No fim do piloto, apaga os itens do cofre e os segredos depois que o Evair revogar.</li>
+</ol>
+<p class="sm">Não é preciso mandar convite do Bitwarden ao Evair: ele cria o link e nós só abrimos. Isso substitui o item “enviar convites do Bitwarden” da nota da call.</p>
+</div></div>
+
+<h3 style="margin-top:22px">Regras de segurança</h3>
+<ul class="rules">
+<li class="ok">Só depois do NDA com a cláusula de LGPD assinado pelos dois.</li>
+<li class="ok">Um sistema por Send. Link pelo WhatsApp, senha por ligação.</li>
+<li class="ok">Sempre 1 acesso e exclusão em 2 dias. A senha do Send é inventada na hora, só para ele.</li>
+<li class="ok">No fim do piloto, ou quando quiser, revogue os tokens, remova o usuário do Felipe e tire os compartilhamentos.</li>
+<li>Nunca envie a senha mestra do Bitwarden.</li>
+<li>Nunca envie certificado digital (arquivo A1 ou .pfx) nem a senha dele.</li>
+<li>Nunca envie login do e-CAC ou gov.br, nem procurações.</li>
+<li>Nunca envie código de verificação (SMS, WhatsApp, autenticador).</li>
+</ul>
+<h3 style="margin-top:18px">Mensagem pronta para o Felipe mandar (quando o NDA estiver assinado)</h3>
+<div class="msg" id="wa">Oi Evair! Para a gente conectar os sistemas em modo de teste, segue o jeito seguro de me passar os acessos:
+
+1. Crie uma conta grátis em bitwarden.com e confirme o e-mail.
+2. No cofre, vá em Send > Novo Send > Texto.
+3. Cole um token por Send. Data de exclusão: 2 dias. Contagem máxima de acessos: 1. Coloque uma senha.
+4. Me mande o link aqui no WhatsApp e a senha por ligação.
+
+O que preciso, nesta ordem:
+• Jettax 360: token da API/MCP, só leitura
+• Notion: token de uma integração interna (te passo o passo a passo) e compartilhar só as páginas do piloto
+• Acessórias: token da API, de um usuário que possa criar e editar tarefas
+• Google Drive: nada de senha, só compartilhar a pasta migrada com o nosso Google do projeto
+
+Você pode revogar qualquer acesso quando quiser. Qualquer dúvida me chama!</div>
+<p><button id="cp">Copiar mensagem</button> <span class="sm" id="cpn" aria-live="polite"></span></p>
+</div></section>
+
+<section class="band" id="perguntas"><div class="w">
+<h2>Perguntas abertas para o Evair</h2>
+<ol class="steps" id="qs"></ol>
+<p class="sm">Preparado em 08/12/2026 a partir da call, dos prints e do material do projeto. Sem preços.</p>
+</div></section>
+
+<script>{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F='<span class="lab f">Fato</span>',I='<span class="lab inf">Inferência</span>';
+const lines=[
+{n:'1. Entrada de documentos',t:['WhatsApp','AC Docs (Acessórias)','e-mail','OneDrive'],s:[['Cliente manda extrato, recibo ou nota','n'],['Chega por grupo, AC Docs ou e-mail','n'],['Equipe baixa e renomeia','m'],['Arquiva na pasta do cliente à mão','m'],['Contabilidade no Domínio','n']],d:'Renomear e arquivar à mão; documentos espalhados em três canais. '+F,o:'Pasta padrão no Drive + agente que classifica, renomeia e arquiva; depois um portal por cliente com lista de pendências. '+I},
+{n:'2. Atendimento no WhatsApp',t:['80+ grupos','número do escritório','a equipe'],s:[['Cliente pergunta ou pede nota no grupo','n'],['A equipe lê todos os grupos','m'],['Marcam quem esqueceu de marcar, avisam a equipe','m'],['Pedido vira tarefa (às vezes)','m']],d:'Leitura humana de 80+ grupos; pedido pode se perder, nada fica registrado no CRM. '+F,o:'Agente que lê, resume e cria tarefa no Notion por cliente; canal técnico ainda a decidir (ver “A decidir”). '+I},
+{n:'3. Obrigações e envio de guias',t:['Acessórias'],s:[['Cadastro da empresa e perfil','n'],['Gera obrigações e lista de entregas','a'],['Equipe joga as guias na pasta Envio','m'],['Robô lê o CNPJ e envia por WhatsApp, e-mail e app','a'],['Equipe confere depois','m']],d:'Já é bem automatizado; sobra a conferência e a cobrança de documentos. '+F,o:'Refinar a cobrança de documentos e ler a lista de entregas para o painel do Evair (API do Acessórias, a confirmar no plano dele). '+I},
+{n:'4. Monitoramento fiscal',t:['Jettax 360','e-CAC','gov.br'],s:[['Cadastra credencial: certificado, procuração ou código','m'],['Módulos Prevenção e Federal rodam','a'],['Situação fiscal, débitos e multas','a'],['Certificado vence: busca inativa','m'],['Relatório gerado na tela, não arquivado','m']],d:'Credenciais vencidas exigem atualização manual; relatórios e CNDs não vão para a pasta do cliente. '+F,o:'Relatório semanal de credenciais com problema e PDFs de situação fiscal/CND salvos na pasta do cliente, via API do Jettax, só leitura. e-CAC e gov.br ficam fora. '+I},
+{n:'5. Contabilidade',t:['Domínio'],s:[['Lançamentos e obrigações no Domínio','n'],['Sem foco em integração','n']],d:'O Evair não vê necessidade de automatizar aqui. '+F,o:'Nenhuma integração agora. No máximo, preparar arquivos de importação no futuro, sem escrever no Domínio.'},
+{n:'6. Tarefas, clientes e CRM',t:['Notion'],s:[['TODOS OS CLIENTES com status Mensal','n'],['Comentários soltos por cliente','m'],['Tarefas, Reuniões, Equipe, Comercial pouco usados','m'],['Clientes não acessam o Notion','n']],d:'Hoje é “quase uma planilha”; ele quer tarefas por responsável, reuniões e CRM dentro do card do cliente. '+F,o:'Reorganizar o Notion: card do cliente com tarefas, reuniões e histórico; página por pessoa filtrada; CRM comercial. '+I},
+{n:'7. Arquivo e financeiro',t:['OneDrive pessoal → Google Drive','Excel'],s:[['Pasta Beira Rio > Operacional > Clientes por nicho','n'],['Novo cliente: copia a PASTA MODELO à mão','m'],['6 subpastas: Declarações, Doc. Empresa, Doc. Sócio, Impostos e Notas, Movimento Mensal, Relatório Fiscal','n'],['Financeiro em Excel','n']],d:'OneDrive pessoal não compartilha com a IA; decidiu migrar para o Google Drive. '+F,o:'Migração com a mesma estrutura; criação automática da pasta de cliente novo; financeiro fica no Excel por enquanto. '+I},
+{n:'8. Imposto de renda e carnê-leão',t:['formulário','agente de resumo'],s:[['Define documentos de cada cliente','m'],['Cobra e recebe documentos','m'],['Resume e confere','m'],['Carnê-leão mensal','m']],d:'Esperam muita demanda de IR no próximo ano; tudo manual hoje. '+F,o:'Formulário que gera a lista de documentos por cliente + agente que resume o que chegou, pronto antes da temporada. '+I},
+];
+document.getElementById('lines').innerHTML=lines.map(l=>`<div class="ln"><div class="lh"><h3>${l.n}</h3>${l.t.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
+<div class="track">${l.s.map(s=>`<div class="st ${s[1]}"><i></i>${esc(s[0])}</div>`).join('')}</div>
+<div class="pain"><div><b>Dor:</b> ${l.d}</div><div><b>Oportunidade:</b> ${l.o}</div></div></div>`).join('');
+
+const A=[
+['Relatório semanal de credenciais com problema (certificados vencidos ou vencendo, buscas inativas)',3,1,1,'Jettax API (leitura), Notion','wait','q1','O Jettax já mostra alertas na tela; o ganho é virar lista com responsável e prazo no Notion.'],
+['Notion organizado: card do cliente com tarefas, reuniões e CRM',3,1,1,'Notion','now','q1','Montar com clientes fictícios agora; ligar no Notion dele depois do token.'],
+['Pasta padrão no Drive e criação automática para cliente novo',2,1,1,'Google Drive','now','q1','Replica a PASTA MODELO com dados fictícios já; aplica após a migração.'],
+['Situação fiscal e CND em PDF salvos na pasta do cliente',3,2,1,'Jettax API (leitura), Drive','wait','q2','Confirmar se a API do Jettax entrega o PDF ou só os dados.'],
+['Classificar, renomear e arquivar documentos recebidos',3,2,2,'Agente de IA, Drive, Notion','now','q2','Testar com 30 documentos fictícios antes de qualquer arquivo real.'],
+['Formulário de IR + agente que resume os documentos',3,2,2,'Formulário, agente de IA, Drive','now','q2','Pronto antes da temporada do IR 2027.'],
+['Portal do cliente: lista de pendências, envio e check',3,3,2,'Site, Drive, Notion, Cloudflare','now','q2','Protótipo já existe com dados fictícios.'],
+['Cobrança de documentos refinada',2,2,2,'Acessórias API, Notion','wait','q3','O Acessórias já cobra; melhorar texto e acompanhamento.'],
+['Geração de contratos a partir de modelo',2,1,1,'Modelo do Evair, Drive','now','q3','Ele já tem um modelo que monta o contrato; refinar.'],
+['Monitorar os 80+ grupos e registrar pedidos no CRM',3,3,3,'Canal WhatsApp a decidir, Notion','wait','q4','Maior ganho de tempo, mas depende do canal e da revisão de LGPD.'],
+['Carnê-leão e emissão de nota pelo site',2,3,3,'Gov/prefeitura, certificado','wait','q4','Mexe em imposto e em sistemas do governo; só depois de tudo o resto.'],
+];
+const pip=(n,k)=>`<span class="pips ${k||''}" aria-label="${n} de 3">${[1,2,3].map(i=>`<s class="${i<=n?'on':''}"></s>`).join('')}</span>`;
+document.getElementById('rank').innerHTML=A.map((a,i)=>`<tr><td>${i+1}</td><td><b>${esc(a[0])}</b><br><span class="sm">${esc(a[7])}</span></td><td>${pip(a[1])}</td><td>${pip(a[2])}</td><td>${pip(a[3],'k')}</td><td>${esc(a[4])}</td><td><span class="lab ${a[5]}">${a[5]=='now'?'Já, com dados fictícios':'Depois do NDA e tokens'}</span></td></tr>`).join('');
+['q1','q2','q3','q4'].forEach(q=>{document.getElementById(q).innerHTML=A.map((a,i)=>a[6]==q?`<span>${i+1}. ${esc(a[0].split(/[:(]/)[0])}</span>`:'').join('')});
+
+const P=[
+['Fase 0 · agora','dezembro, sem dados reais',['Enviar o e-mail com os 2 passos e acompanhar a assinatura do NDA (você já assinou em 08/12)','Montar o ambiente de teste no Drive do WATW e duplicar a estrutura com dados fictícios','Combinar com o Evair a ligação para conectar o WhatsApp'],['Assinar o NDA com a cláusula de LGPD (link enviado pelo Jotform Sign)','Criar a conta grátis no Bitwarden','Copiar a pasta Beira Rio do OneDrive para o Google Drive e compartilhar com we@weautomatetheworld.com como Editor','Informar qual número de WhatsApp está em todos os grupos'],['Este mapa e o mockup do portal','Réplica fictícia do Notion, da PASTA MODELO e do relatório de credenciais','Protótipo do formulário de IR e do modelo de contrato']],
+['Fase 1 · conectar','após o NDA, fim de dezembro ou janeiro',['Abrir os links do Bitwarden Send e guardar os tokens nos segredos, nunca em chat','Atualizar o rastreador de conectividade','Escolher 3 a 5 clientes do piloto','Duplicar projetos com informações para teste'],['Criar os tokens (Jettax só leitura, Notion, Acessórias) e enviar pelo Bitwarden Send','Compartilhar a pasta do Drive e conectar o WhatsApp numa ligação','Aprovar os clientes do piloto'],['Testar cada conexão com um registro inofensivo','Rodar em modo de teste: simular as respostas da IA e mostrar ao Evair']],
+['Fase 2 · ganhos rápidos','janeiro',['Revisar com o Evair o que a IA sugeriu','Ligar cada automação só depois do ok dele','Criar o portal do cliente (primeira versão)'],['Validar o relatório de credenciais e o Notion novo','Dar ok por automação'],['Relatório de credenciais','Notion organizado','Arquivo automático e PDFs de situação fiscal']],
+['Fase 3 · temporada de IR','fevereiro a março',['Definir com o Evair o fluxo do IR','Publicar o portal com pendências por cliente'],['Validar a lista de documentos por tipo de cliente'],['Formulário de IR + agente de resumo','Portal do cliente com pendências']],
+['Fase 4 · depois','a partir de abril',['Decidir o canal do WhatsApp com revisão de risco e LGPD'],['Liberar os grupos de teste'],['Monitor de grupos → Notion','Estudo de carnê-leão e emissão de nota']],
+];
+document.getElementById('phases').innerHTML=P.map(p=>`<div class="ph"><div><h3>${p[0]}</h3><span class="sm">${p[1]}</span></div>${[['Felipe',p[2]],['Evair',p[3]],['Claude (IA)',p[4]]].map(c=>`<div><span class="who">${c[0]}</span><ul>${c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');
+
+const TL=[
+{n:"Google Drive",how:"Compartilhar a pasta",ph:"Fase 0",why:"Para o Felipe ler e organizar os documentos do piloto.",todo:["Com a pasta Beira Rio já copiada para o Google Drive, clique em Compartilhar.","Adicione we@weautomatetheworld.com como Editor."],rev:"Nada vai pelo Bitwarden. Revogar: remover o e-mail em Compartilhar. O OneDrive pessoal não conecta com a nossa ferramenta, por isso a migração."},
+{n:"WhatsApp",how:"Ligação",ph:"Fase 0 e 1",why:"Para entender os pedidos dos grupos de suporte.",todo:["Diga qual número já está em todos os grupos (de preferência o do escritório).","Combinamos um horário e a conexão é feita junto, numa ligação.","Nunca mande código de verificação nem QR code por mensagem."],rev:"Revogar: sair da sessão conectada no celular do escritório ou remover o número dos grupos."},
+{n:"Notion",how:"Bitwarden Send",ph:"Fase 1",why:"Para ler e atualizar a base de clientes e tarefas.",todo:["notion.so/profile/integrations > Nova integração (tipo Interna).","Marque Ler, Atualizar e Inserir conteúdo. Crie a página WATW piloto e conecte a integração nela (••• > Conexões).","Mande o Segredo da integração por Send."],rev:"Revogar: excluir a integração."},
+{n:"Jettax 360",how:"Bitwarden Send",ph:"Fase 1",why:"Para ler situação fiscal e débitos das empresas do piloto. Só leitura.",todo:["Gere um token de API somente leitura para cada uma das 3 a 5 empresas do piloto.","Mande num Send, um por empresa."],rev:"Se não achar a opção, peça ao suporte do Jettax. Revogar: apagar os tokens."},
+{n:"Acessórias",how:"Convite + Send",ph:"Fase 1",why:"Para acompanhar obrigações e criar ou atualizar tarefas do piloto.",todo:["Crie um usuário para o Felipe, com o e-mail Google do projeto, que possa criar e editar tarefas.","Se o plano tiver API, mande o token por Send."],rev:"Se não achar a opção, peça ao suporte do Acessórias. Revogar: desativar o usuário e o token."},
+{n:"Domínio",how:"Arquivo",ph:"Fase 1",why:"Para gerar arquivos no formato que o Evair importa. Ninguém grava dentro do Domínio.",todo:["Salve um exemplo do layout de importação na pasta compartilhada. Nenhum login é necessário."],rev:"Nada a revogar."},
+{n:"Site beirariocontabilidade.com.br",how:"Bitwarden Send, se precisar",ph:"Fase 3",why:"Só para publicar o portal do cliente.",todo:["Acesso à hospedagem ou ao domínio, apenas com a permissão necessária para o portal."],rev:"Revogar: remover o usuário."}
+];
+document.getElementById('tools').innerHTML=TL.map(t=>`<article class="tool"><h3>${esc(t.n)}<span class="tag">${esc(t.ph)} · ${esc(t.how)}</span></h3><p class="why">${esc(t.why)}</p><ul>${t.todo.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="rev">${esc(t.rev)}</p></article>`).join('');
+
+
+const Q=['Quais grupos de WhatsApp mais concentram pedidos de documentos e de notas?','Quantos pedidos por semana chegam pelos grupos e quanto tempo a equipe gastam neles?','Seu Google é Workspace? Cabe a migração do OneDrive no espaço atual?','Seu plano do Acessórias inclui API? E o Jettax inclui o MCP ou a API?','A API do Jettax entrega o PDF da situação fiscal e da CND, ou só os dados?','Quem atualiza as credenciais no Jettax hoje e com que frequência os certificados vencem?','Como você quer o card do cliente no Notion: quais campos, quais status de reunião, quem é responsável por quê?','Para o IR: quais tipos de cliente (médicos, exportadores de serviço, investidores) e qual a lista de documentos de cada um?','A emissão de nota pelo site seria NFS-e de qual prefeitura, e quem emite hoje?','O modelo de contrato que você já usa: pode compartilhar uma versão em branco?','Você tem manuais ou passo a passo de como executa os processos em cada plataforma (Acessórias, Jettax, Domínio)?','Existe um número de WhatsApp (de preferência o do escritório) que já esteja em todos os grupos de clientes?','Quando terminam os balanços, para marcarmos o início da Fase 1?'];
+document.getElementById('qs').innerHTML=Q.map(q=>`<li>${esc(q)}</li>`).join('');
+
+document.getElementById('cp').addEventListener('click',()=>{const t=document.getElementById('wa').textContent,n=document.getElementById('cpn');try{navigator.clipboard.writeText(t).then(()=>n.textContent='Copiado.',()=>n.textContent='Selecione o texto e copie.')}catch(e){n.textContent='Selecione o texto e copie.'}});
+}</script>
+</body></html>

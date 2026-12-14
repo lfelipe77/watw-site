@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plano da reunião com o gerente · We Automate The World</title>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--o:#ff4a1c;--k:#0d0d0f;--k2:#17171b;--k3:#26262d;--g:#9a9aa5;--w:#f6f4ef}
+*{box-sizing:border-box;margin:0}
+body{background:var(--k);color:var(--w);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3,.big{font-family:'Sofia Sans Condensed',Inter,sans-serif;font-weight:900;line-height:1}
+section{max-width:960px;margin:0 auto;padding:46px 20px}
+.tag{display:block;color:var(--o);font-weight:600;font-size:13px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+h1{font-size:clamp(40px,8vw,80px);text-transform:uppercase}
+h1 span{color:var(--o)}
+h2{font-size:clamp(30px,5vw,44px);margin-bottom:12px}
+.lead{color:var(--g);font-size:18px;max-width:620px;margin-top:16px}
+.card{background:var(--k2);border:1px solid var(--k3);border-radius:18px;padding:22px;margin-top:14px}
+.tl{display:flex;height:64px;border-radius:14px;overflow:hidden;margin:18px 0 6px;gap:3px}
+.tl button{border:0;cursor:pointer;color:#1a0a05;font:700 14px Inter;background:var(--o);opacity:.55;transition:.15s;padding:0 4px;min-width:0}
+.tl button.on{opacity:1;outline:3px solid var(--w);outline-offset:-3px}
+.tl button span{display:block;font:900 22px 'Sofia Sans Condensed'}
+.axis{display:flex;justify-content:space-between;color:var(--g);font-size:12px}
+.pt h3{font-size:30px;margin-bottom:6px}
+.pt .mins{color:var(--o);font-weight:600;font-size:14px;margin-bottom:8px}
+.pt ul{padding-left:18px;color:#d6d4cf}
+.pt li{margin:5px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.grid .card{margin:0}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--k3);cursor:pointer}
+.chk:last-child{border:0}
+.chk input{margin-top:5px;width:20px;height:20px;accent-color:var(--o);flex:none}
+.chk.d span{text-decoration:line-through;color:var(--g)}
+.prog{height:10px;background:var(--k3);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.prog div{height:100%;background:var(--o);width:0;transition:.2s}
+a.go{display:inline-block;background:var(--o);color:#1a0a05;font-weight:700;text-decoration:none;border-radius:99px;padding:10px 20px;font-size:14px;margin:6px 8px 0 0}
+a.go.alt{background:var(--k3);color:var(--w)}
+.who{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.who div{background:var(--k);border:1px solid var(--k3);border-radius:12px;padding:10px 14px;font-size:14px}
+.who b{color:var(--o)}
+.note{color:var(--g);font-size:13px;margin-top:10px}
+</style>
+</head>
+<body>
+<section style="padding-top:70px">
+  <span class="tag">We Automate The World · plano da reunião</span>
+  <h1>30 minutos para <span>fechar o piloto</span></h1>
+  <p class="lead">Mostrar o resultado da Ana, deixar o gerente ver os painéis, falar da equipe de 10 e sair com o piloto de 30 dias combinado.</p>
+</section>
+
+<section style="padding-top:0">
+  <span class="tag">1 · Roteiro</span>
+  <h2>Os 30 minutos, bloco a bloco</h2>
+  <p class="note" style="margin:0">Clique em um bloco para ver o que falar.</p>
+  <div class="tl" id="tl"></div>
+  <div class="axis"><span>0 min</span><span>10</span><span>20</span><span>30 min</span></div>
+  <div class="card pt" id="pt"></div>
+</section>
+
+<section>
+  <span class="tag">2 · O que levar</span>
+  <h2>Material da reunião</h2>
+  <div class="card">
+    <a class="go" href="/parceria-agencia/">Apresentação com os resultados</a>
+    <a class="go alt" href="/agendar">Agendar a conversa</a>
+    <p class="note">Na apresentação estão o antes e depois, o simulador de vendas da equipe, os painéis e o plano de crescimento. Os painéis pedem senha: abra-os antes da reunião e deixe a tela pronta.</p>
+  </div>
+</section>
+
+<section>
+  <span class="tag">3 · Objetivo</span>
+  <h2>Saímos da reunião com...</h2>
+  <div class="card">
+    <div class="prog"><div id="bar"></div></div><div class="note" id="cnt" style="margin:0 0 6px"></div>
+    <div id="goals"></div>
+  </div>
+</section>
+
+<section>
+  <span class="tag">4 · Perguntas</span>
+  <h2>O que precisamos saber dele</h2>
+  <div class="grid">
+    <div class="card"><h3 style="font-size:24px;margin-bottom:8px">Sobre a equipe</h3><ul style="padding-left:18px;color:#d6d4cf"><li>Quantos vendedores atendem consórcio hoje?</li><li>Como recebem os leads e quantos por dia?</li><li>Quem vai ser o primeiro grupo do piloto?</li></ul></div>
+    <div class="card"><h3 style="font-size:24px;margin-bottom:8px">Sobre as regras</h3><ul style="padding-left:18px;color:#d6d4cf"><li>A administradora limita atendimento automatizado ou uso de IA?</li><li>O que pode e o que não pode ser dito sobre o produto?</li><li>Qual é o horário comercial oficial?</li></ul></div>
+    <div class="card"><h3 style="font-size:24px;margin-bottom:8px">Sobre crescer</h3><ul style="padding-left:18px;color:#d6d4cf"><li>De onde vêm os leads e dá para ter mais?</li><li>A agência trabalha com outras administradoras?</li><li>Quais produtos além de moto interessam?</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <span class="tag">5 · Antes da reunião</span>
+  <h2>Quem faz o quê</h2>
+  <div class="who">
+    <div><b>Felipe</b> conduz e mostra os painéis</div>
+    <div><b>Ana</b> conta como é o dia a dia com o robô</div>
+    <div><b>Todos</b> conferem os números e os links no dia anterior</div>
+  </div>
+  <p class="note">Pendente: confirmar com a Ana as vendas fechadas em dezembro para citar na reunião.</p>
+</section>
+
+<script>
+const P=[
+ {t:'Abertura',m:3,l:['Agradecer o tempo e dizer o objetivo: ver os resultados e combinar um piloto','Contar em uma frase o que o sistema faz: o robô atende, o vendedor fecha']},
+ {t:'Resultado da Ana',m:7,l:['Antes e depois: 16 clientes no melhor dia contra 124','Respondidos em até 1 hora: de 69% para 94%','Deixar a Ana contar como foi para ela']},
+ {t:'Painéis',m:7,l:['Abrir a Fábrica ao vivo e o CRM','Mostrar o que o gerente vai enxergar por vendedor','Conversas: a resposta pronta e o toque para enviar']},
+ {t:'Equipe de 10',m:5,l:['Abrir o simulador e ajustar com os números dele','Mostrar quanto a mais a equipe pode vender por mês e em 12 meses']},
+ {t:'Parceria e piloto',m:5,l:['Piloto de 30 dias com a Ana e 1 ou 2 vendedores','Parceria de crescimento: ganhamos quando a equipe vende mais','Detalhes de cobrança ficam para uma segunda conversa']},
+ {t:'Próximos passos',m:3,l:['Escolher os vendedores do piloto','Combinar a data de início','Marcar o retorno de acompanhamento']}
+];
+const tl=document.getElementById('tl'),pt=document.getElementById('pt');
+function show(i){[...tl.children].forEach((b,j)=>b.classList.toggle('on',i==j));const p=P[i];pt.innerHTML=`<div class="mins">${p.m} minutos</div><h3>${p.t}</h3><ul>${p.l.map(x=>'<li>'+x+'</li>').join('')}</ul>`}
+P.forEach((p,i)=>{const b=document.createElement('button');b.style.flex=p.m;b.innerHTML=`<span>${p.m}'</span>${p.t}`;b.onclick=()=>show(i);tl.appendChild(b)});show(0);
+const G=['Piloto de 30 dias aprovado','Vendedores do piloto escolhidos','Data de início definida','Regras da agência e da administradora entendidas','Combinado o retorno de acompanhamento'];
+let st={};try{st=JSON.parse(localStorage.getItem('goals')||'{}')}catch(e){}
+const gd=document.getElementById('goals');
+function draw(){gd.innerHTML='';let n=0;G.forEach((g,i)=>{const l=document.createElement('label');l.className='chk'+(st[i]?' d':'');l.innerHTML=`<input type="checkbox" ${st[i]?'checked':''}><span>${g}</span>`;l.querySelector('input').onchange=e=>{st[i]=e.target.checked;try{localStorage.setItem('goals',JSON.stringify(st))}catch(x){}draw()};if(st[i])n++;gd.appendChild(l)});
+ document.getElementById('bar').style.width=(100*n/G.length)+'%';document.getElementById('cnt').textContent=n+' de '+G.length+' combinados'}
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LigaVolt e Blev</title>
+<meta name="claude:search" content="Proposta da LigaVolt para a Blev: plataforma de recarga white-label com a marca Blev, o que a LigaVolt já construiu, como funciona, pedidos à BYD, cronograma de 1 a 3 meses, termos a negociar, contratos e a pauta da reunião. Página escura com azul elétrico, cartões e linha do tempo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05080f;--bg2:#0a1120;--card:#0d1524;--line:#1d2a3d;--ink:#eef4fb;--mute:#a7b6c8;--cy:#2ad4ff;--red:#e3262f;--hot:#ffcf3a;--ok:#36e08f;--bot:#7c8cff;--none:#3a4a60}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:60px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(32px,4.5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5.4vw,56px);line-height:1.05;font-weight:900;margin:.25em 0 .3em}
+h2{font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-weight:800;margin:0 0 .35em}
+h3{line-height:1.2}
+p{max-width:70ch}
+.kick{color:var(--cy);font-weight:600;font-size:15px;margin:0}
+.mute{color:var(--mute)}
+.alt{background:var(--bg2)}
+.part{display:inline-block;color:var(--bg);background:var(--cy);font-weight:800;font-size:14px;border-radius:99px;padding:3px 12px;margin-bottom:12px}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:22px;color:var(--ink);text-decoration:none}
+.logo svg{width:36px;height:36px}
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:rgba(5,8,15,.94);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:0 max(5vw,16px)}
+.nav .logo{font-size:17px;margin-right:12px;flex:none}.nav .logo svg{width:26px;height:26px}
+.nav a.l{flex:none;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;padding:14px 10px}
+.nav a.l:hover,.nav a.l:focus-visible{color:var(--cy)}
+/* hero */
+.hero{background:radial-gradient(110% 90% at 90% 0,#0f2a44 0,var(--bg) 62%);border-bottom:1px solid var(--line)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.map{display:grid;gap:10px}
+.mi{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-decoration:none;color:inherit}
+.mi:hover,.mi:focus-visible{border-color:var(--cy);outline:none}
+.mi b{display:block;font-size:18px}.mi span{font-size:14px;color:var(--mute)}
+.mi .big{font-size:30px;font-weight:900;color:var(--cy);text-align:center}
+.mi.h .big{color:var(--hot)}
+/* figures */
+.figs{display:flex;flex-wrap:wrap;gap:12px 32px;margin:18px 0}
+.fig b{display:block;font-size:clamp(36px,4.6vw,54px);font-weight:900;line-height:1}
+.fig span{font-size:14px;color:var(--mute)}
+.fig.h b{color:var(--hot)}.fig.c b{color:var(--cy)}
+/* funnel */
+.wg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:860px){.wg{grid-template-columns:minmax(0,1fr)}}
+.fun{display:grid;gap:10px}
+.fl{display:grid;gap:4px;cursor:pointer;background:none;border:0;color:inherit;text-align:left;padding:0;font:inherit}
+.fl .bar{height:50px;border-radius:12px;display:flex;align-items:center;padding:0 16px;font-weight:800;font-size:21px;color:#05080f;transition:transform .2s}
+.fl:hover .bar,.fl:focus-visible .bar{transform:translateX(6px)}
+.fl:focus-visible{outline:2px solid var(--cy);outline-offset:4px;border-radius:12px}
+.fl small{font-size:14px;color:var(--mute)}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.st .t{font-size:13px;color:var(--cy);font-weight:600}
+.st h3{margin:.3em 0;font-size:18px}
+.st p{margin:0;font-size:15px;color:var(--mute)}
+.st svg{width:38px;height:38px;display:block;margin-bottom:6px}
+/* hot */
+.hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+@media(max-width:900px){.hcards{grid-template-columns:minmax(0,1fr)}}
+.hc{background:#151204;border:1px solid #4a3d05;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.hc .tag{align-self:flex-start;background:var(--hot);color:#1a1300;font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
+.hc h3{margin:0;font-size:23px}
+.hc .city{font-size:14px;color:var(--mute)}
+.hc q{display:block;font-size:17px;line-height:1.45}
+.hc .next{margin-top:auto;border-top:1px solid #3a3108;padding-top:12px;font-size:15px}
+.hc .next b{color:var(--hot)}
+/* split + chips */
+.split{display:flex;height:44px;border-radius:12px;overflow:hidden;margin:16px 0 10px}
+.split button{border:0;cursor:pointer;color:#05080f;font:800 16px Archivo,sans-serif;padding:0;overflow:hidden}
+.split button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 14px;min-height:44px;font:600 15px Archivo,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:12px;height:12px;border-radius:50%}
+.chip[aria-pressed=true]{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy) inset}
+.chip:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+select,input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;font:16px Archivo,sans-serif}
+input{flex:1 1 220px}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:14px minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1.6fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.row i{width:12px;height:12px;border-radius:50%}
+.row .c{font-size:14px;color:var(--mute)}.row .n{font-size:15px}
+@media(max-width:700px){.row{grid-template-columns:14px minmax(0,1fr)}.row .c,.row .n{grid-column:2}}
+.count{font-size:15px;color:var(--mute)}
+details.all{margin-top:20px;border:1px solid var(--line);border-radius:16px;padding:6px 16px 16px;background:var(--bg)}
+details.all summary{cursor:pointer;font-weight:800;font-size:18px;padding:12px 0;min-height:44px}
+/* services */
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:860px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.svc{grid-template-columns:minmax(0,1fr)}}
+.sv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;border-top:4px solid var(--c,var(--cy))}
+.sv h3{margin:0 0 6px;font-size:19px}.sv p{margin:0;font-size:15px;color:var(--mute)}
+.sv .who{margin-top:10px;font-size:14px;color:var(--ink)}
+.site{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:22px}
+@media(max-width:760px){.site{grid-template-columns:minmax(0,1fr)}}
+.pg{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.pg h3{margin:0 0 10px;font-size:19px}
+.pg ul{margin:0;padding-left:18px;color:var(--mute);font-size:15px}
+.pg li{margin:4px 0}.pg li b{color:var(--ink);font-weight:600}
+.lock{color:var(--hot)}
+/* proposal */
+.who4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:900px){.who4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.who4{grid-template-columns:minmax(0,1fr)}}
+.w{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.w small{color:var(--cy);font-weight:600;font-size:14px}.w h3{margin:.2em 0;font-size:20px}.w p{margin:0;font-size:15px;color:var(--mute)}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:22px;counter-reset:f}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr)}}
+.fs{position:relative;padding:16px 18px 16px 18px;background:var(--card);border:1px solid var(--line)}
+.fs:first-child{border-radius:16px 0 0 16px}.fs:last-child{border-radius:0 16px 16px 0}
+@media(max-width:760px){.fs:first-child{border-radius:16px 16px 0 0}.fs:last-child{border-radius:0 0 16px 16px}}
+.fs b{display:block;font-size:17px;margin-bottom:4px}.fs p{margin:0;font-size:15px;color:var(--mute)}
+.fs .k{font-size:13px;color:var(--cy);font-weight:600}
+.terms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+@media(max-width:760px){.terms{grid-template-columns:minmax(0,1fr)}}
+.tm{border:1px dashed #3b4f6b;border-radius:14px;padding:14px 16px}
+.tm b{display:block}.tm span{font-size:14px;color:var(--hot);font-weight:600}
+.tm p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.dec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+@media(max-width:760px){.dec{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dc{background:var(--cy);color:#05080f;border-radius:14px;padding:16px}
+.dc b{display:block;font-size:19px}.dc span{font-size:14px}
+/* timeline */
+.tl{margin-top:20px;display:grid;gap:8px}
+.tr{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center}
+@media(max-width:600px){.tr{grid-template-columns:minmax(0,1fr)}}
+.tr .lab{font-size:14px;color:var(--mute)}
+.tr .trk{position:relative;height:40px;background:var(--card);border-radius:10px}
+.tr .seg{position:absolute;top:4px;bottom:4px;border-radius:8px;background:var(--cy);color:#05080f;font-weight:700;font-size:14px;display:flex;align-items:center;padding:0 10px;white-space:nowrap;overflow:hidden}
+.tr .seg.p{background:var(--hot)}
+.scale{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;font-size:13px;color:var(--mute)}
+.scale div:last-child{display:flex;justify-content:space-between}
+@media(max-width:600px){.scale{grid-template-columns:minmax(0,1fr)}.scale div:first-child{display:none}}
+/* byd */
+.byd{background:linear-gradient(180deg,#140607,var(--bg) 75%)}
+.ask{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+@media(max-width:900px){.ask{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.ask{grid-template-columns:minmax(0,1fr)}}
+.ak{background:var(--card);border:1px solid #4a1418;border-radius:16px;padding:16px}
+.ak h3{margin:0 0 6px;font-size:18px}.ak p{margin:0;font-size:15px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{border-radius:16px;padding:16px 18px;background:var(--card);border:1px solid var(--line)}
+.box h3{margin:0 0 6px;font-size:18px}.box p{margin:0;font-size:15px;color:var(--mute)}
+.ref{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ref span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:15px}
+.ref b{color:var(--cy)}
+/* contracts */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:16px;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td:first-child{color:var(--cy);font-weight:800}
+td b{font-weight:700}
+.ph{display:inline-block;font-size:13px;font-weight:700;border-radius:99px;padding:2px 9px;background:#16314a;color:var(--cy);white-space:nowrap}
+.ph.p2{background:#3a3108;color:var(--hot)}.ph.p3{background:#3a1216;color:#ff8a90}
+.next2{display:grid;gap:10px;margin-top:16px;padding:0;list-style:none}
+.next2 li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.next2 li b{color:var(--cy)}
+.next2 .d{flex:none;width:12px;height:12px;border-radius:50%;background:var(--hot)}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:400}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media print{.nav,.tools,#filt,.count,.split,#legend,.hint{display:none!important}details.all{display:block}details.all>*{display:block}.band{padding-block:28px;break-inside:auto}.hc,.sv,.w,.ak,.fs,.tm,.st,.row,.mi,tr{break-inside:avoid}h2{break-after:avoid}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:10mm}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<style>
+.built{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+@media(max-width:860px){.built{grid-template-columns:minmax(0,1fr)}}
+.bt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.bt b.n{display:block;font-size:44px;font-weight:900;line-height:1;color:var(--cy)}
+.bt h3{margin:.4em 0 .3em;font-size:20px}.bt p{margin:0;font-size:15px;color:var(--mute)}
+.agenda{display:grid;gap:10px;margin-top:18px}
+.ag{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+@media(max-width:560px){.ag{grid-template-columns:minmax(0,1fr);gap:4px}}
+.ag .tm2{font-weight:800;color:var(--cy);font-size:17px}
+.ag h3{margin:0 0 4px;font-size:18px}.ag p{margin:0;font-size:15px;color:var(--mute)}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:760px){.out{grid-template-columns:minmax(0,1fr)}}
+.ot{border:1px solid #4a3d05;background:#151204;border-radius:14px;padding:16px}
+.ot b{display:block;color:var(--hot);font-size:18px;margin-bottom:4px}.ot p{margin:0;font-size:15px}
+/* oferta */
+.of{background:linear-gradient(180deg,#071a12,var(--bg) 80%)}
+.conf{display:inline-block;margin-left:8px;border:1px dashed var(--hot);color:var(--hot);font-weight:700;font-size:13px;border-radius:99px;padding:2px 10px;vertical-align:middle}
+.vs{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 40px;margin:20px 0 8px}
+.vs .v b{display:block;font-size:clamp(64px,10vw,112px);font-weight:900;line-height:.95}
+.vs .v span{font-size:15px;color:var(--mute)}
+.vs .v.us b{color:var(--ok)}.vs .v.them b{color:var(--none);text-decoration:line-through;text-decoration-thickness:4px}
+.ramp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+@media(max-width:760px){.ramp{grid-template-columns:minmax(0,1fr)}}
+.rp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;border-top:4px solid var(--c)}
+.rp small{color:var(--mute);font-weight:600;font-size:14px}
+.rp b{display:block;font-size:clamp(40px,5vw,56px);font-weight:900;line-height:1.05;color:var(--c)}
+.rp p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.ex{margin-top:22px;border:1px solid #1f4a35;background:#08170f;border-radius:16px;padding:18px 20px}
+.ex h3{margin:0 0 12px;font-size:19px}
+.exg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:600px){.exg{grid-template-columns:minmax(0,1fr)}}
+.exg div b{display:block;font-size:clamp(28px,3.6vw,40px);font-weight:900;line-height:1.1}
+.exg div span{font-size:14px;color:var(--mute)}
+@media print{.rp,.ex,.vs{break-inside:avoid}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="in">
+<a class="logo" href="#topo" aria-label="LigaVolt, início"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt</a>
+<a class="l" href="#feito">O que já fizemos</a><a class="l" href="#proposta">Proposta</a><a class="l" href="#oferta">Oferta</a><a class="l" href="#byd">BYD</a><a class="l" href="#prazo">Prazo</a><a class="l" href="#termos">Termos e contratos</a><a class="l" href="#reuniao">Reunião</a>
+</div></nav>
+
+<header class="band hero" id="topo"><div class="in hgrid">
+<div>
+<span class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0b1630" stroke="#2ad4ff" stroke-width="2"/><path d="M18 6l-7 11h5.5l-2.5 9 8.5-12.5H17z" fill="#fff"/></svg>LigaVolt</span>
+<h1>Uma plataforma de recarga com a marca da Blev, no ar em 1 a 3 meses.</h1>
+<p class="mute">A LigaVolt constrói e opera. A Blev passa a ter receita todo mês sobre cada posto dos mentorados, e esses postos aparecem no app da BYD.</p>
+<p class="kick">Para Guilherme Bento · Blev · dezembro de 2026 · confidencial</p>
+</div>
+<div class="map">
+<a class="mi h" href="#prazo"><div class="big">1</div><div><b>Mês para o piloto cobrando</b><span>3 a 5 postos de mentorados</span></div></a>
+<a class="mi" href="#prazo"><div class="big">3</div><div><b>Meses para a plataforma completa</b><span>até 12 só se a negociação travar</span></div></a>
+<a class="mi" href="#feito"><div class="big">6</div><div><b>Serviços da LigaVolt já no ar</b><span>em ligavolt.com</span></div></a>
+<a class="mi" href="#termos"><div class="big">9</div><div><b>Contratos, em ordem</b><span>valores a negociar</span></div></a>
+<a class="mi" href="#reuniao"><div class="big">4</div><div><b>Decisões para a reunião</b><span>pauta de 45 minutos</span></div></a>
+</div>
+</div></header>
+
+<section class="band" id="feito"><div class="in">
+<span class="part">O que a LigaVolt já fez</span>
+<h2>Site, serviços e um teste real de prospecção</h2>
+<p class="mute">Antes de pedir uma decisão, a LigaVolt pôs a operação para rodar.</p>
+<div class="built">
+<div class="bt"><b class="n">6</b><h3>Serviços no ar</h3><p>ligavolt.com com uma página para cada serviço, calculadora para investidor e área de parceiros com o projeto de A a Z.</p></div>
+<div class="bt"><b class="n">53</b><h3>Negócios contatados em 1 hora</h3><p>Um robô achou hotéis, pousadas e estacionamentos no litoral de SC e mandou mensagem personalizada a cada um.</p></div>
+<div class="bt"><b class="n" style="color:var(--hot)">68%</b><h3>Responderam</h3><p>3 pediram próximo passo e 6 já têm carregador e podem entrar numa rede gerenciada. Tudo foi classificado numa planilha.</p></div>
+</div>
+<h3 style="font-size:22px;margin:32px 0 0">Os 6 serviços, que a Blev pode oferecer aos mentorados</h3>
+<div class="svc" id="svc"></div>
+</div></section>
+
+<section class="band alt" id="proposta"><div class="in">
+<span class="part">A proposta</span>
+<h2>A taxa que cada posto paga todo mês pode ficar com a Blev.</h2>
+<p class="mute">Hoje essa taxa vai para plataformas de terceiros e a receita da Blev termina quando a mentoria termina. Com uma plataforma de marca própria, cada posto vira receita recorrente.</p>
+<div class="figs"><div class="fig c"><b>317+</b><span>postos abertos por mentorados</span></div><div class="fig"><b>White-label</b><span>a marca que aparece é a da Blev</span></div></div>
+<div class="who4" id="who4"></div>
+<h3 style="font-size:22px;margin:34px 0 0">Como funciona, do carregador ao dinheiro</h3>
+<div class="flow" id="flow"></div>
+<p class="mute" style="font-size:15px;margin-top:12px">O app, o painel e o recibo saem com a marca da Blev. A marca e a tecnologia LigaVolt continuam da LigaVolt. Se a Pluggo já faz parte disso, a LigaVolt pode construir e operar em cima dela.</p>
+</div></section>
+
+<section class="band of" id="oferta"><div class="in">
+<span class="part" style="background:var(--ok)">Oferta para os mentorados</span><span class="conf">proposta a confirmar</span>
+<h2>O mentorado paga menos que na Tupi.</h2>
+<div class="vs"><div class="v us"><b>8%</b><span>do faturamento, na plataforma Blev</span></div><div class="v them"><b>10%</b><span>na Tupi, hoje</span></div></div>
+<p class="mute">E entra quase de graça no primeiro ano.</p>
+<div class="ramp">
+<div class="rp" style="--c:var(--ok)"><small>Meses 1 a 6</small><b>0%</b><p>até R$ 20 mil de faturamento por mês. Acima disso, 5,8% só sobre o que passar.</p></div>
+<div class="rp" style="--c:var(--cy)"><small>Meses 7 a 12</small><b>5,8%</b><p>do faturamento.</p></div>
+<div class="rp" style="--c:var(--ink)"><small>Mês 13 em diante</small><b>8%</b><p>do faturamento. 2 pontos abaixo da Tupi.</p></div>
+</div>
+<div class="ex"><h3>Exemplo: posto que fatura R$ 12 mil por mês, no 1º ano</h3>
+<div class="exg"><div><b style="color:var(--none)">R$ 14.400</b><span>pagaria na Tupi (10%)</span></div><div><b style="color:var(--ok)">R$ 4.176</b><span>paga na plataforma Blev</span></div><div><b style="color:var(--hot)">R$ 10.224</b><span>fica no bolso do mentorado</span></div></div>
+</div>
+</div></section>
+
+<section class="band byd" id="byd"><div class="in">
+<span class="part" style="background:#ff6b72">O que pedir à BYD</span>
+<h2>Os postos da rede no app BYD Recharge, pelo caminho que outras redes já usaram.</h2>
+<p class="mute">O BYD Recharge é operado pela Tupi. Outras redes entraram nele por roaming (OCPI). A relação com a BYD fica com a Blev, e a LigaVolt cuida da parte técnica.</p>
+<div class="ref"><span><b>EZVolt</b> · cerca de 450 postos por roaming</span><span><b>YellotMob</b> · cerca de 170 postos por roaming</span></div>
+<div class="ask" id="ask"></div>
+<div class="two">
+<div class="box"><h3>O que a BYD ganha</h3><p>Mais pontos no app sem investir, centenas de eletropostos com protocolo aberto e menos "onde eu carrego?" na hora de vender o carro.</p></div>
+<div class="box"><h3>Se a BYD demorar</h3><p>A rede funciona desde o primeiro dia com o app da Blev, os mapas de recarga e o QR no posto. O roaming fica pronto do lado técnico e entra quando a BYD aprovar.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="prazo"><div class="in">
+<span class="part">Prazo</span>
+<h2>Piloto cobrando em 1 mês. Plataforma completa em 3.</h2>
+<p class="mute">Usamos tecnologia de mercado já pronta (OCPP, OCPI, gateway com split). O que pode alongar o prazo é negociação, não tecnologia.</p>
+<div class="tl" id="tl"></div>
+<div class="scale"><div></div><div><span>Início</span><span>Mês 1</span><span>Mês 2</span><span>Mês 3</span></div></div>
+<div class="tr" style="margin-top:10px"><div class="lab">Até 12 meses</div><div class="trk" style="border:1px dashed #3b4f6b;background:none"><div class="seg" style="left:0;width:100%;background:repeating-linear-gradient(45deg,#1a2638 0 10px,#0d1524 10px 20px);color:var(--mute)">Só se depender de negociação com BYD/Tupi ou parceiros</div></div></div>
+</div></section>
+
+<section class="band alt" id="termos"><div class="in">
+<span class="part">Termos e contratos</span>
+<h2>Os números decidimos juntos.</h2>
+<div class="terms" id="terms"></div>
+<h3 style="font-size:22px;margin:34px 0 0">9 contratos, do aperto de mão ao roaming</h3>
+<p class="mute">Começa leve e só fica sério depois do piloto. Os modelos serão redigidos com advogado.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>#</th><th>Contrato</th><th>Entre</th><th>O que define</th><th>Quando</th></tr></thead><tbody id="ct"></tbody></table></div>
+</div></section>
+
+<section class="band" id="reuniao"><div class="in">
+<span class="part" style="background:var(--hot)">Plano da reunião</span>
+<h2>45 minutos para sair com 4 decisões e o piloto marcado.</h2>
+<div class="agenda" id="agenda"></div>
+<h3 style="font-size:22px;margin:34px 0 0">As 4 decisões</h3>
+<div class="dec">
+<div class="dc"><b>Marca</b><span>Blev, Pluggo ou outra</span></div>
+<div class="dc"><b>Divisão</b><span>percentual de cada um</span></div>
+<div class="dc"><b>Quem financia</b><span>LigaVolt, coinvestimento ou aluguel</span></div>
+<div class="dc"><b>Piloto</b><span>quais 3 a 5 postos</span></div>
+</div>
+<h3 style="font-size:22px;margin:34px 0 0">Saímos da reunião com</h3>
+<div class="out">
+<div class="ot"><b>NDA e carta de intenções</b><p>Enviados em até 2 dias, para assinatura na mesma semana.</p></div>
+<div class="ot"><b>Lista do piloto</b><p>3 a 5 mentorados com carregador OCPP e quem fala com cada um.</p></div>
+<div class="ot"><b>Data de início</b><p>Contagem do mês 1 começa na assinatura da carta.</p></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="in">LigaVolt · Felipe · dezembro de 2026. Material confidencial preparado para a Blev. Oferta aos mentorados: proposta a confirmar. Demais valores, percentuais e prazos comerciais: a negociar. Dados de mercado (EZVolt, YellotMob, Tupi) de fontes públicas.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SV=[['Condomínios','Projeto de recarga para prédios: carga, quadro, medição individual e aprovação na assembleia.','#2ad4ff'],
+['Viabilidade e papelada','Laudo de viabilidade do local e o processo na concessionária (Celesc) com ART.','#ffcf3a'],
+['Instalação e manutenção','Braço técnico em SC: instala, faz preventiva e corretiva.','#36e08f'],
+['Prospecção de locais','Acha e qualifica anfitriões como hotéis, pousadas, estacionamentos e mercados.','#ff6b72'],
+['Casa e pequenos negócios','Wallbox residencial e para hotel, Airbnb e frotas.','#7c8cff'],
+['Operação pós-lançamento','Monitoramento, suporte ao motorista e cobrança depois que o posto abre.','#b8f0ff']];
+$('svc').innerHTML=SV.map(s=>`<div class="sv" style="--c:${s[2]}"><h3>${esc(s[0])}</h3><p>${esc(s[1])}</p></div>`).join('');
+const W=[['Blev ganha','Receita todo mês','Parte da taxa de cada posto e uma relação contínua com cada mentorado.'],['Mentorado ganha','Paga menos','Carência de entrada e taxa menor que a de hoje.'],['BYD ganha','Mais postos no app','Centenas de pontos com protocolo aberto, sem investir.'],['LigaVolt ganha','Escala técnica','Constrói, hospeda e opera a plataforma.']];
+$('who4').innerHTML=W.map(w=>`<div class="w"><small>${esc(w[0])}</small><h3>${esc(w[1])}</h3><p>${esc(w[2])}</p></div>`).join('');
+const FL=[['Passo 1','Carregador do mentorado','Qualquer marca com protocolo aberto (OCPP) aponta para a plataforma.'],['Passo 2','Plataforma Blev','Liga, desliga, mede kWh, define preço e avisa quando algo para.'],['Passo 3','App Blev e app BYD','O motorista acha o posto no app Blev e, com roaming, no BYD Recharge.'],['Passo 4','Dinheiro dividido na hora','Pix ou cartão com split: dono, anfitrião e plataforma, com nota fiscal.']];
+$('flow').innerHTML=FL.map(f=>`<div class="fs"><span class="k">${f[0]}</span><b>${esc(f[1])}</b><p>${esc(f[2])}</p></div>`).join('');
+const A=[['Roaming no BYD Recharge','Postos da rede Blev aparecem no app da BYD por OCPI.'],['Carregador BYD já configurado','Carregadores vendidos a mentorados saem apontando para a plataforma Blev.'],['Indicação das concessionárias','Quem compra BYD e mora em prédio, ou tem frota, é indicado para a rede.'],['Selo de parceiro','Uso de "rede parceira BYD" no app e no material, quando aprovado.']];
+$('ask').innerHTML=A.map(a=>`<div class="ak"><h3>${esc(a[0])}</h3><p>${esc(a[1])}</p></div>`).join('');
+const TL=[['Semana 1','Conversa, NDA e carta',0,9,1],['Semanas 1–4','Base OCPP e app',4,33,0],['Fim do mês 1','Piloto cobrando',26,45,1],['Mês 2','Painel do dono e marca Blev',33,66,0],['Meses 2–3','Roaming OCPI pronto',50,100,0],['Mês 3','Escala e migração dos postos',72,100,0]];
+$('tl').innerHTML=TL.map(t=>`<div class="tr"><div class="lab">${t[0]}</div><div class="trk"><div class="seg${t[4]?' p':''}" style="left:${t[2]}%;width:${t[3]-t[2]}%" title="${esc(t[1])}">${t[3]-t[2]>14?esc(t[1]):''}</div></div></div>`).join('');
+for(const r of document.querySelectorAll('#tl .tr')){const s=r.querySelector('.seg');if(!s.textContent){r.querySelector('.lab').textContent+=' · '+s.title;}}
+const T=[['Taxa ao mentorado','Percentual sobre o faturamento de cada posto.','Proposta: 8%'],['Carência de entrada','Período inicial com taxa reduzida para facilitar a troca.','Proposta: 0% por 6 meses'],['Divisão Blev / LigaVolt','Como o resultado da plataforma é dividido.'],['Quem financia a construção','LigaVolt investe, Blev coinveste, ou começamos alugando.'],['Roaming com a BYD','Custos e repasses do roaming, quando entrar.'],['Prazo e saída','Duração do contrato, SLA e plano de saída.']];
+$('terms').innerHTML=T.map(t=>`<div class="tm"><b>${esc(t[0])}</b><span>${esc(t[2]||'A negociar')}</span><p>${esc(t[1])}</p></div>`).join('');
+const CT=[['Carta de intenções','Blev × LigaVolt','Objetivo, exclusividade, prazo do piloto, confidencialidade','Semana 1',1],['Licença white-label + SLA','Blev × LigaVolt','Uso da marca Blev; tecnologia e marca LigaVolt seguem da LigaVolt; divisão; disponibilidade; saída','Semana 1–2',1],['Tratamento de dados (LGPD)','Blev × LigaVolt','Quem é controlador e operador dos dados de motoristas e donos','Semana 1–2',1],['Adesão do dono do posto','Dono × plataforma','Taxa e carência, split, suporte, saída sem multa','Mês 1',2],['Termo de anfitrião','Dono do local × dono do posto','Repasse por recarga, vaga, energia, prazo','Por posto',2],['Termos de uso do app','Motorista × plataforma','Cobrança, cancelamento, estorno, dados','Mês 1',2],['Conta de pagamentos','Plataforma e donos × gateway','Subcontas, split, prazos de recebimento, chargeback','Mês 1',2],['Roaming OCPI','Plataforma × BYD Recharge (Tupi)','Tarifa entre redes, acerto mensal, SLA, marca no app','Quando a BYD aprovar',3],['Manutenção (opcional)','Dono × LigaVolt','Preventiva, corretiva, tempo de atendimento','Por posto',2]];
+$('ct').innerHTML=CT.map((c,i)=>`<tr><td>${i+1}</td><td><b>${esc(c[0])}</b></td><td>${esc(c[1])}</td><td>${esc(c[2])}</td><td><span class="ph${c[4]>1?' p'+c[4]:''}">${esc(c[3])}</span></td></tr>`).join('');
+const AG=[['0–5 min','Abertura','O que a LigaVolt já tem no ar e o teste de prospecção.'],['5–15 min','A proposta','Plataforma com a marca Blev, como funciona do carregador ao dinheiro, quem ganha o quê.'],['15–25 min','Pluggo e BYD','Como a Pluggo entra, se entrar. Quem fala com a BYD e o que pedir.'],['25–40 min','As 4 decisões','Marca, divisão, quem financia e os postos do piloto.'],['40–45 min','Próximos passos','NDA e carta de intenções, data de início, quem faz o quê.']];
+$('agenda').innerHTML=AG.map(a=>`<div class="ag"><div class="tm2">${a[0]}</div><div><h3>${esc(a[1])}</h3><p>${esc(a[2])}</p></div></div>`).join('');
+}
+</script>
+</body>
+</html>
