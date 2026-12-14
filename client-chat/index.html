@@ -1,0 +1,26 @@
+<!doctype html><html lang="en-US"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>WATW client chat</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#070b18;color:#e8ecf5;font:16px/1.55 Inter,system-ui,sans-serif}
+main{max-width:520px;padding:32px 24px;text-align:center}
+.pill{display:inline-block;padding:6px 14px;border:1px solid #24305c;border-radius:99px;font-size:13px;color:#8fb4ff}
+h1{font:800 30px/1.15 "Bricolage Grotesque",Inter,sans-serif;margin:18px 0 10px}
+p{color:#b8c1dc}.btn{display:inline-block;margin-top:14px;padding:14px 26px;border-radius:12px;background:#2b59ff;color:#fff;font-weight:600;text-decoration:none}
+small{display:block;margin-top:22px;color:#7d88ad}
+</style></head><body><main>
+<span class="pill">We Automate The World · client chat</span>
+<h1>Tell your assistant what to change.</h1>
+<p>Private chat for WATW clients. Ask for text, hours or announcements and they update right away. Prices and contact details go to Felipe for approval.</p>
+<div id="ok" hidden><a class="btn" id="go" href="#">Open my private chat</a></div>
+<div id="no" hidden><p><b>This chat is private.</b> Please use the personal link Felipe sent you, or write to we@weautomatetheworld.com.</p></div>
+<small>Pt-BR: chat privado para clientes WATW. Use o link pessoal que o Felipe enviou.</small>
+<script>
+// Portal Worker address: set after deploy (see client-portal/README.md).
+var PORTAL="https://portal.weautomatetheworld.com";
+var k=new URLSearchParams(location.search).get("k")||"";
+if(/^[A-Za-z0-9_-]{24,64}$/.test(k)){document.getElementById("go").href=PORTAL+"/c/"+k;document.getElementById("ok").hidden=false;history.replaceState(null,"",location.pathname)}
+else document.getElementById("no").hidden=false;
+</script></main></body></html>
