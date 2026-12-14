@@ -10,7 +10,7 @@ run_worker_first = ["/", "/c/*", "/api/*", "/demo/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "watw-client-portal"
-database_id = "REPLACE_AFTER_d1_create"
+database_id = "051c1778-c199-480e-a6a2-1fce165b7686"
 
 [vars]
 MODEL = "claude-haiku-5-5"
