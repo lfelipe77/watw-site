@@ -1,0 +1,3 @@
+{ "name": "watw-client-portal", "private": true, "type": "module",
+  "scripts": { "dev": "wrangler dev --local --persist-to .state", "db:init": "wrangler d1 execute watw-client-portal --local --persist-to .state --file=schema.sql", "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4" } }

@@ -1,0 +1,19 @@
+name = "watw-client-portal"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/", "/c/*", "/api/*", "/demo/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "watw-client-portal"
+database_id = "REPLACE_AFTER_d1_create"
+
+[vars]
+MODEL = "claude-haiku-5-5"
+MONTHLY_MESSAGE_CAP = "150"
+MONTHLY_COST_CAP_USD = "5"
+# Secrets (set with `wrangler secret put`): ANTHROPIC_API_KEY, ADMIN_TOKEN, NOTIFY_WEBHOOK (optional)

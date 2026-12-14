@@ -17,4 +17,5 @@
 /mare-volt  /ligavolt/  301
 /eletroposto  /ligavolt/  302
 /ai  /talk-to-our-ai/  302
+/client-portal/*  /404  404
 /sales  /sales-team-automation/  302
