@@ -11,3 +11,8 @@
 
 /fabrica-de-robos-da-ana/*
   X-Robots-Tag: noindex, nofollow
+
+/v/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
