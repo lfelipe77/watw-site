@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.6.3
+// @version      1.6.4
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -323,8 +323,13 @@
 
   // ---------- READER: new messages + phone numbers, straight from WhatsApp Web's memory ----------
   // Reads the in-page data store, so it never opens a chat and never marks anything as read.
-  const READ_MS = 30000; // safety net; normally each new message triggers a read within ~3 s (see liveRead)
-  let reading = false, lastRead = 0;
+  // v1.6.4: the local check is free (WhatsApp's own memory, no network), so it runs every 5 s. The server is called ONLY for chats
+  // whose last-message time changed (new lead message, Ana's own send, rename). Safety net: every FULL_MS (and at start) all chats
+  // active in the last ACTIVE_S are sent once, so nothing is lost if an event was missed. Server-side no-op ingests write nothing.
+  const READ_MS = 4000;
+  const FULL_MS = 10 * 60 * 1000, ACTIVE_S = 6 * 3600, FULL_MAX = 60;
+  let reading = false, lastRead = 0, lastFull = 0, lastActive = Date.now();
+  const touch = () => { lastActive = Date.now(); }; // "hot" conversation: the send queue is polled faster for a while
   const SKIP_TYPES = new Set(['e2e_notification', 'notification_template', 'gp2', 'protocol', 'ciphertext', 'call_log', 'notification', 'broadcast_notification']);
   const mmss = (s) => { s = Math.round(Number(s) || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   function store() {
@@ -368,12 +373,19 @@
       let start = GM_getValue('start', 0);
       if (!start) { start = Math.floor(Date.now() / 1000) - 6 * 3600; GM_setValue('start', start); }
       const chats = C.Chat.getModelsArray().filter((c) => c.id && !['g.us', 'broadcast', 'newsletter'].includes(c.id.server) && !(c.id.user === 'status'));
-      const changed = chats.filter((c) => (c.t || 0) > (seen[c.id._serialized] || 0));
-      console.log('[CreditSales] reader: chats', chats.length, 'changed', changed.length);
-      if (!changed.length) return;
+      const full = Date.now() - lastFull > FULL_MS;
+      const cut = Math.floor(Date.now() / 1000) - ACTIVE_S;
+      let changed = chats.filter((c) => (c.t || 0) > (seen[c.id._serialized] || 0));
+      if (full) {
+        const have = new Set(changed.map((c) => c.id._serialized));
+        const extra = chats.filter((c) => (c.t || 0) > cut && !have.has(c.id._serialized)).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, FULL_MAX);
+        changed = changed.concat(extra);
+      }
+      if (!changed.length) { if (full) lastFull = Date.now(); return; }
+      console.log('[CreditSales] reader: chats', chats.length, 'changed', changed.length, full ? '(full pass)' : '');
       const probe = changed.map((c) => ({ ...chatInfo(C, c), is_new: (c.unreadCount || 0) > 0 || (c.t || 0) > start }));
       const sel = await api({ action: 'reader_select', chats: probe });
-      if (sel.status !== 200) { console.warn('[CreditSales] reader_select', sel.status, sel.error, sel.detail); return show('leitura: sem conexão (' + sel.status + ')'); }
+      if (sel.status !== 200) { lastRead = Date.now() + 26000; console.warn('[CreditSales] reader_select', sel.status, sel.error, sel.detail); return show('leitura: sem conexão (' + sel.status + ')'); }
       console.log('[CreditSales] reader: selected', (sel.keys || []).length);
       const want = new Set(sel.keys || []);
       const toSend = probe.filter((p) => want.has(p.key)).map((p) => {
@@ -384,7 +396,7 @@
       let ok = true, drafting = 0, newIn = 0;
       for (let i = 0; i < toSend.length; i += 20) {
         const r = await api({ action: 'reader_ingest', chats: toSend.slice(i, i + 20) });
-        if (r.status !== 200) { console.warn('[CreditSales] reader_ingest', r.status, r.error, r.detail); ok = false; break; }
+        if (r.status !== 200) { lastRead = Date.now() + 26000; console.warn('[CreditSales] reader_ingest', r.status, r.error, r.detail); ok = false; break; }
         drafting += r.drafting || 0;
         (r.results || []).forEach((x) => { newIn += (x && x.new_in) || 0; });
       }
@@ -394,9 +406,11 @@
         toSend.forEach((x) => { sentMax[x.lid] = Math.max(0, ...x.msgs.map((m) => m.t || 0)); });
         changed.forEach((c) => { const k = c.id._serialized; seen[k] = (k in sentMax) ? Math.min(c.t || 0, sentMax[k]) : (c.t || 0); });
         GM_setValue('seen3', seen);
-        if (newIn) show('📥 ' + newIn + ' mensagem(ns) nova(s) de lead');
+        if (full) lastFull = Date.now();
+        if (newIn) { touch(); show('📥 ' + newIn + ' mensagem(ns) nova(s) de lead'); }
       }
     } catch (e) {
+      lastRead = Date.now() + 26000;
       show('leitura: ' + (e && e.message || e));
     } finally { reading = false; }
   }
@@ -465,6 +479,7 @@
     if (r.send_mode === 'off') return show('envio desligado no servidor');
     if (!r.job) return show(autoDue ? '🎤 áudio automático aguardando a hora' : 'fila vazia');
 
+    touch();
     const isAudio = r.job.kind === 'audio', isVideo = r.job.kind === 'video';
     busy = true; show((isAudio ? '🎤 mandando áudio para ' : isVideo ? '🎬 mandando vídeo para ' : 'enviando para ') + r.job.chat_title);
     let err = null;
@@ -504,6 +519,7 @@
       if (!m || !m.id || !m.isNewMsg || SKIP_TYPES.has(m.type)) return;
       const r = m.id.remote && (m.id.remote.server || String(m.id.remote._serialized || m.id.remote).split('@')[1]);
       if (['g.us', 'broadcast', 'newsletter'].includes(r)) return;
+      touch();
       liveRead(3000);
     } catch (_) {}
   }
@@ -530,7 +546,7 @@
       console.log('[CreditSales] auto greeting', info.title, r.result);
       if (!r.result || r.result.r !== 'queued') return;
       const wait = Math.max(0, Number(r.result.wait_ms) || 0);
-      autoUntil = Date.now() + wait + 90000;
+      autoUntil = Date.now() + wait + 90000; touch();
       show('🎤 áudio automático para ' + info.title + ' em ' + Math.round(wait / 1000) + ' s');
       setTimeout(tick, wait + 300);
     } catch (e) { console.warn('[CreditSales] auto greeting', e); }
@@ -547,6 +563,8 @@
   console.log('[CreditSales] enviador iniciado', typeof GM_info !== 'undefined' ? GM_info.script.version : '');
   show('iniciando');
   setTimeout(() => { mountBadge(); tick(); hookAuto(); }, 8000);
-  setInterval(tick, POLL_MS);
-  setInterval(() => { if (GM_getValue('pw', '')) readTick().then(audioTick); }, 15000);
+  // send-queue polling follows the conversation: 3 s while hot (activity in the last 2 min), 8 s up to 10 min, then 15 s
+  const pollDelay = () => { const idle = Date.now() - lastActive; return idle < 120000 ? POLL_MS : idle < 600000 ? 8000 : 15000; };
+  (function pollLoop() { setTimeout(async () => { try { await tick(); } catch (_) {} pollLoop(); }, pollDelay()); })();
+  setInterval(() => { if (GM_getValue('pw', '')) readTick().then(audioTick); }, 5000);
 })();
