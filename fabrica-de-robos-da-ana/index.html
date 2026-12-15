@@ -287,7 +287,7 @@ D.forEach(function(d,i){var x=20+i*(bw+gap),H=Math.max(6,h*d[1]/mx),hr=H*d[2]/d[
  grp.addEventListener('mousemove',function(ev){tip.style.opacity=1;tip.style.left=ev.clientX+14+'px';tip.style.top=ev.clientY+14+'px';tip.innerHTML='<b>'+d[0]+'</b>: '+d[1].toLocaleString('pt-BR')+' mensagens<br>≈ '+d[2].toLocaleString('pt-BR')+' recebidas · ≈ '+(d[1]-d[2]).toLocaleString('pt-BR')+' enviadas'});
  grp.addEventListener('mouseleave',function(){tip.style.opacity=0})})})();
 
-var WA='';document.querySelectorAll('[data-plan]').forEach(function(a){a.addEventListener('click',function(e){if(!WA){document.getElementById('wamsg').style.display='block'}else{e.preventDefault();window.open(WA+'?text='+encodeURIComponent('Oi Ana, '+a.dataset.plan),'_blank')}})});
+var WA='https://wa.me/554799346147';document.querySelectorAll('[data-plan]').forEach(function(a){a.addEventListener('click',function(e){if(!WA){document.getElementById('wamsg').style.display='block'}else{e.preventDefault();window.open(WA+'?text='+encodeURIComponent('Oi Ana, vi a página da Fábrica de Robôs. '+a.dataset.plan),'_blank')}})});
 </script>
 </body>
 </html>
