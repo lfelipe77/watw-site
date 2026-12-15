@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.6.4
+// @version      1.6.5
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -325,10 +325,12 @@
   // Reads the in-page data store, so it never opens a chat and never marks anything as read.
   // v1.6.4: the local check is free (WhatsApp's own memory, no network), so it runs every 5 s. The server is called ONLY for chats
   // whose last-message time changed (new lead message, Ana's own send, rename). Safety net: every FULL_MS (and at start) all chats
-  // active in the last ACTIVE_S are sent once, so nothing is lost if an event was missed. Server-side no-op ingests write nothing.
+  // are checked once (ALL of them, no time window): only {key, title, t} goes up and the server answers which ones differ from what it
+  // stored (check:1), so a night offline or a missed event is fully recovered and an in-sync chat costs nothing. A renamed chat counts as changed.
   const READ_MS = 4000;
-  const FULL_MS = 10 * 60 * 1000, ACTIVE_S = 6 * 3600, FULL_MAX = 60;
+  const FULL_MS = 10 * 60 * 1000, FULL_MAX = 2000, PROBE_BATCH = 500;
   let reading = false, lastRead = 0, lastFull = 0, lastActive = Date.now();
+  const miss = {}, titles = {}; // per-chat: tries while a message is not loaded yet / last seen title (rename detection)
   const touch = () => { lastActive = Date.now(); }; // "hot" conversation: the send queue is polled faster for a while
   const SKIP_TYPES = new Set(['e2e_notification', 'notification_template', 'gp2', 'protocol', 'ciphertext', 'call_log', 'notification', 'broadcast_notification']);
   const mmss = (s) => { s = Math.round(Number(s) || 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -374,20 +376,26 @@
       if (!start) { start = Math.floor(Date.now() / 1000) - 6 * 3600; GM_setValue('start', start); }
       const chats = C.Chat.getModelsArray().filter((c) => c.id && !['g.us', 'broadcast', 'newsletter'].includes(c.id.server) && !(c.id.user === 'status'));
       const full = Date.now() - lastFull > FULL_MS;
-      const cut = Math.floor(Date.now() / 1000) - ACTIVE_S;
-      let changed = chats.filter((c) => (c.t || 0) > (seen[c.id._serialized] || 0));
+      const renamed = (c) => { const k = c.id._serialized; const t = norm(c.formattedTitle || ''); const prev = titles[k]; titles[k] = t; return prev !== undefined && prev !== t && t !== ''; };
+      let changed = chats.filter((c) => (c.t || 0) > (seen[c.id._serialized] || 0) || renamed(c));
+      const have = new Set(changed.map((c) => c.id._serialized));
       if (full) {
-        const have = new Set(changed.map((c) => c.id._serialized));
-        const extra = chats.filter((c) => (c.t || 0) > cut && !have.has(c.id._serialized)).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, FULL_MAX);
+        // every other chat, newest first, goes up as a light check against the server's stored last message (no cap by age)
+        chats.forEach((c) => { if (!(c.id._serialized in titles)) titles[c.id._serialized] = norm(c.formattedTitle || ''); });
+        const extra = chats.filter((c) => (c.t || 0) > 0 && !have.has(c.id._serialized)).sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, FULL_MAX);
         changed = changed.concat(extra);
       }
       if (!changed.length) { if (full) lastFull = Date.now(); return; }
       console.log('[CreditSales] reader: chats', chats.length, 'changed', changed.length, full ? '(full pass)' : '');
-      const probe = changed.map((c) => ({ ...chatInfo(C, c), is_new: (c.unreadCount || 0) > 0 || (c.t || 0) > start }));
-      const sel = await api({ action: 'reader_select', chats: probe });
-      if (sel.status !== 200) { lastRead = Date.now() + 26000; console.warn('[CreditSales] reader_select', sel.status, sel.error, sel.detail); return show('leitura: sem conexão (' + sel.status + ')'); }
-      console.log('[CreditSales] reader: selected', (sel.keys || []).length);
-      const want = new Set(sel.keys || []);
+      const probe = changed.map((c) => ({ ...chatInfo(C, c), is_new: (c.unreadCount || 0) > 0 || (c.t || 0) > start, check: full ? 1 : 0 }));
+      const keys = [];
+      for (let i = 0; i < probe.length; i += PROBE_BATCH) {
+        const sel = await api({ action: 'reader_select', chats: probe.slice(i, i + PROBE_BATCH) });
+        if (sel.status !== 200) { lastRead = Date.now() + 26000; console.warn('[CreditSales] reader_select', sel.status, sel.error, sel.detail); return show('leitura: sem conexão (' + sel.status + ')'); }
+        (sel.keys || []).forEach((k) => keys.push(k));
+      }
+      console.log('[CreditSales] reader: selected', keys.length);
+      const want = new Set(keys);
       const toSend = probe.filter((p) => want.has(p.key)).map((p) => {
         const c = C.Chat.get(p.key);
         const msgs = c ? c.msgs.getModelsArray().filter((m) => !SKIP_TYPES.has(m.type)).slice(-80).map(msgOut) : [];
@@ -404,7 +412,14 @@
         // remember only up to the newest message actually sent: WhatsApp can bump chat.t a moment before the message lands in chat.msgs
         const sentMax = {};
         toSend.forEach((x) => { sentMax[x.lid] = Math.max(0, ...x.msgs.map((m) => m.t || 0)); });
-        changed.forEach((c) => { const k = c.id._serialized; seen[k] = (k in sentMax) ? Math.min(c.t || 0, sentMax[k]) : (c.t || 0); });
+        changed.forEach((c) => {
+          const k = c.id._serialized, ct = c.t || 0;
+          if (!(k in sentMax) || sentMax[k] >= ct) { seen[k] = ct; delete miss[k]; return; }
+          // the newest message is not in WhatsApp's memory yet: retry a few times, then wait for the next 10 min pass instead of hammering
+          miss[k] = (miss[k] || 0) + 1;
+          seen[k] = miss[k] >= 3 ? ct : Math.min(ct, sentMax[k]);
+          if (miss[k] >= 3) delete miss[k];
+        });
         GM_setValue('seen3', seen);
         if (full) lastFull = Date.now();
         if (newIn) { touch(); show('📥 ' + newIn + ' mensagem(ns) nova(s) de lead'); }
