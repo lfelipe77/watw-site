@@ -18,7 +18,7 @@ const tidyFormat = (s: string) => {
   let t = s.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").replace(/\*{2,}/g, "*").trim();
   let n = 0;
   t = t.replace(/\*([^*\n]+)\*/g, (m, x) => (++n <= 2 ? m : x)); // 3rd bold onwards loses the asterisks
-  return t.replace(/\*/g, (m, i, all) => (/\*([^*\n]+)\*/.test(all) ? m : "")); // lone asterisk is dropped
+  return (t.match(/\*/g) || []).length % 2 ? t.replace(/\*/g, "") : t; // odd count of asterisks: drop them all
 };
 ```
 
