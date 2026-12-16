@@ -844,5 +844,12 @@ function autoOf(id){return autoItems().some(r=>r.lead_id===id&&(r.status==='queu
  window.addEventListener('cs-data',()=>setTimeout(draw,400));
 }
 </script>
+<script>
+// Painel de proposta (so interface, dados de exemplo): so carrega com a flag proposta_ui ligada ou ?proposta=1 (?proposta=0 desliga).
+(function(){var on=false;try{if(/[?&]proposta=1/.test(location.search))localStorage.setItem('cs-dev-proposta','1');if(/[?&]proposta=0/.test(location.search))localStorage.removeItem('cs-dev-proposta');on=localStorage.getItem('cs-dev-proposta')==='1'}catch(e){}
+function go(){if(window.__csPropostaLoad)return;window.__csPropostaLoad=1;var s=document.createElement('script');s.src='/credit-sales/conversas/proposta-ui.js';document.body.appendChild(s)}
+function chk(){try{if(window.CS&&window.CS.on&&window.CS.on('proposta_ui'))go()}catch(e){}}
+if(on)go();else{chk();document.addEventListener('cs:config',chk)}})();
+</script>
 </body>
 </html>
