@@ -99,7 +99,7 @@ function link(l){return "https://wa.me/"+l.w+"?text="+encodeURIComponent(l.m)}
 function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"")}
 function toast(t){var e=document.getElementById("toast");e.textContent=t;e.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove("on")},1800)}
 function counts(){var c={"A enviar":0,"Enviado":0,"Respondeu":0,"Não quer":0,"Já falei":0};LEADS.forEach(function(l){c[get(l.id).s]++});return c}
-function head(){var c=counts(),n=LEADS.length-c[SKIP],d=n-c["A enviar"];
+function head(){var c=counts(),n=LEADS.length,d=n-c["A enviar"];
  document.getElementById("pdone").textContent=d;document.getElementById("ptotal").textContent=n;
  document.getElementById("pbar").style.width=(d/n*100)+"%";
  document.getElementById("c-A").textContent=c["A enviar"];document.getElementById("c-E").textContent=c["Enviado"];
@@ -111,8 +111,9 @@ function chips(){
 function render(){
  head();chips();
  var q=norm(qq),out=[];
- LEADS.forEach(function(l){var s=get(l.id).s;
-  if(fSeg!=="Todos"&&l.s!==fSeg)return;if(fSt==="Todos"&&s===SKIP)return;if(fSt!=="Todos"&&s!==fSt)return;
+ var rank={"A enviar":0,"Respondeu":0,"Enviado":1,"Não quer":1,"Já falei":1};
+ LEADS.slice().sort(function(a,b){return rank[get(a.id).s]-rank[get(b.id).s]||a.id-b.id}).forEach(function(l){var s=get(l.id).s;
+  if(fSeg!=="Todos"&&l.s!==fSeg)return;if(fSt!=="Todos"&&s!==fSt)return;
   if(q&&norm(l.n+" "+l.c+" "+l.s).indexOf(q)<0)return;
   var cls=s==="Não quer"?"s-Nao":"s-"+s.replace(" ","");
   var done=s!=="A enviar"&&s!=="Respondeu"?" done":"";if(s===SKIP)cls="s-Nao";
@@ -121,16 +122,16 @@ function render(){
   '<a class="go" href="'+link(l)+'" target="_blank" rel="noopener" data-open="'+l.id+'">'+WA+'Abrir WhatsApp</a>'+
   '<div class="row2"><button class="b pri" data-set="Enviado" data-id="'+l.id+'">'+(s==="Enviado"?"✓ Enviado":"Marcar como enviado")+'</button><button class="b" data-msg="'+l.id+'">Ver mensagem</button></div>'+
   '<div class="more">'+ST.map(function(x){return '<button class="b'+(x===s?' on':'')+'" data-set="'+x+'" data-id="'+l.id+'">'+x+'</button>'}).join("")+'</div>'+
-  '<button class="link" data-set="'+(s===SKIP?"A enviar":SKIP)+'" data-id="'+l.id+'">'+(s===SKIP?"Voltar para A enviar":"Já falei com esta empresa (tirar da lista)")+'</button>'+
+  '<button class="link" data-set="'+(s===SKIP?"A enviar":SKIP)+'" data-id="'+l.id+'">'+(s===SKIP?"Voltar para A enviar":"Já falei com esta empresa (marcar)")+'</button>'+
   '<div class="msg" id="m'+l.id+'">'+esc(l.m)+'</div></article>')});
  document.getElementById("list").innerHTML=out.length?out.join(""):'<div class="empty">Nenhuma empresa nesse filtro.</div>'}
 document.addEventListener("click",function(e){
  var t=e.target.closest("[data-set]");
- if(t){var id=t.getAttribute("data-id"),v=t.getAttribute("data-set");store[id]={s:v,at:new Date().toISOString()};save();render();toast(v==="A enviar"?"Voltou para A enviar":v==="Enviado"?"Marcado como enviado ✓":v===SKIP?"Tirada da lista (filtro Já falei)":v);return}
+ if(t){var id=t.getAttribute("data-id"),v=t.getAttribute("data-set");store[id]={s:v,at:new Date().toISOString()};save();render();toast(v==="A enviar"?"Voltou para A enviar":v==="Enviado"?"Marcado como enviado ✓":v===SKIP?"Marcada: já falei":v);return}
  t=e.target.closest("[data-msg]");if(t){var m=document.getElementById("m"+t.getAttribute("data-msg"));m.classList.toggle("open");t.textContent=m.classList.contains("open")?"Esconder mensagem":"Ver mensagem";return}
  t=e.target.closest("[data-seg]");if(t){fSeg=t.getAttribute("data-seg");render();return}
  t=e.target.closest("[data-st]");if(t){fSt=t.getAttribute("data-st");render();return}
- if(e.target.id==="copy"){var c=counts(),lines=["Vitória — resumo "+new Date().toLocaleString("pt-BR"),"Contatados: "+(LEADS.length-c["A enviar"]-c[SKIP])+" de "+(LEADS.length-c[SKIP])+" (Já falei "+c[SKIP]+", Enviado "+c["Enviado"]+", Respondeu "+c["Respondeu"]+", Não quer "+c["Não quer"]+")",""];
+ if(e.target.id==="copy"){var c=counts(),lines=["Vitória — resumo "+new Date().toLocaleString("pt-BR"),"Contatados: "+(LEADS.length-c["A enviar"])+" de "+LEADS.length+" (Já falei "+c[SKIP]+", Enviado "+c["Enviado"]+", Respondeu "+c["Respondeu"]+", Não quer "+c["Não quer"]+")",""];
   LEADS.forEach(function(l){var s=get(l.id).s;if(s!=="A enviar")lines.push(l.n+" — "+s)});
   var txt=lines.join("\n");(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(function(){toast("Resumo copiado. Cole no WhatsApp do Felipe")},function(){window.prompt("Copie o resumo:",txt)})}
 });
