@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.6.5
+// @version      1.6.6
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -27,6 +27,8 @@
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const norm = (s) => String(s || '').normalize('NFC').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/g, '')).join('\n').trim();
   const flat = (s) => norm(s).replace(/\s+/g, ' ');
+  // WhatsApp formatting marks (*bold*, _italic_, ~strike~): the composer or the sent row may show the text with the marks consumed or kept, so compare without them
+  const noMarks = (s) => flat(s).replace(/[*_~]/g, '').replace(/\s+/g, ' ').trim();
 
   let paused = GM_getValue('paused', false);
   let busy = false;
@@ -190,7 +192,7 @@
     const dt = new DataTransfer(); dt.setData('text/plain', text);
     c.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
     await sleep(700);
-    if (flat(composerText()) !== flat(text)) { await clearComposer(); return 'O texto digitado não ficou igual ao aprovado: não enviei.'; }
+    if (noMarks(composerText()) !== noMarks(text)) { await clearComposer(); return 'O texto digitado não ficou igual ao aprovado: não enviei.'; }
     if (headerTitle() !== title) { await clearComposer(); return 'A conversa mudou antes do envio: não enviei.'; }
 
     const btn = document.querySelector('#main footer button[aria-label="Enviar"], #main footer button[aria-label="Send"]') ||
@@ -201,7 +203,7 @@
     const gone = await waitFor(() => !composerText(), 6000);
     if (!gone) { await clearComposer(); return 'O WhatsApp não aceitou o envio (o texto ficou no campo).'; }
     // composer emptied: the message left. Look for it at the bottom for the log.
-    const seen = await waitFor(() => { const r = lastRow(); return r && rowKey(r) !== before && flat(rowText(r)) === flat(text); }, 8000);
+    const seen = await waitFor(() => { const r = lastRow(); return r && rowKey(r) !== before && noMarks(rowText(r)) === noMarks(text); }, 8000);
     return seen ? null : null; // sent either way once the composer emptied; never resend
   }
 
