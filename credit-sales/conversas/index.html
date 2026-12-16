@@ -275,10 +275,12 @@ const dkey=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||''):d.toLocal
 const dlabel=iso=>{const d=new Date(iso);if(isNaN(d))return String(iso||'').split('-').reverse().join('/');const t=new Date().toLocaleDateString('pt-BR'),y=new Date(Date.now()-864e5).toLocaleDateString('pt-BR'),k=d.toLocaleDateString('pt-BR');return k===t?'Hoje':k===y?'Ontem':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})};
 const lt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso).split('-').reverse().slice(0,2).join('/');return d.toLocaleDateString('pt-BR')===new Date().toLocaleDateString('pt-BR')?hm(iso):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
 const ERR={audio_unavailable:'Esse áudio não está disponível (já foi mandado ou ainda não está no servidor).',generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.'};
+// WhatsApp-style marks in the preview: *bold*, _italic_ (display only; the text sent is unchanged)
+const wa=s=>esc(s).replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s.,!?;:)])/g,'$1<b>$2</b>').replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s.,!?;:)])/g,'$1<i>$2</i>');
 const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'')+(m.transcript?': “'+m.transcript+'”':'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
 let S={items:[],sel:null,q:'',f:'all',txt:{},dirty:{},busy:{},hint:{},cf:null,panel:!matchMedia('(max-width:1100px)').matches,pins:new Set(),videos:[],vx:{},ans:{list:[],used:{}},ax:{},g:{mode:'off',seconds:null,elig:new Set(),ob:new Map()},gx:{}};
 // o bloco { } deste script esconde S, esc e pwd; o script da resposta automática (mais abaixo) precisa deles
-window.S=S;window.esc=esc;window.pwd=pwd;window.select=select;window.ingest=ingest;window.toast=toast;window.renderList=renderList;
+window.S=S;window.esc=esc;window.wa=wa;window.pwd=pwd;window.select=select;window.ingest=ingest;window.toast=toast;window.renderList=renderList;
 let last=null;
 function toast(t,undo){$('toastTxt').textContent=t;$('undo').hidden=!undo;$('toast').hidden=false;last=undo;clearTimeout(toast.h);toast.h=setTimeout(()=>{$('toast').hidden=true;last=null},6000)}
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').hidden=true});
@@ -362,8 +364,8 @@ function renderChat(){
  const box=$('ms');const near=box.scrollHeight-box.scrollTop-box.clientHeight<80||box.dataset.id!==x.id;
  let h='',dk='';
  x.hist.forEach(m=>{const k=dkey(m.at);if(k!==dk){dk=k;h+=`<div class="dy">${esc(dlabel(m.at))}</div>`}
-  h+=`<div class="b ${m.dir}">${esc(msgText(m))}<span class="t">${esc(hm(m.at))}${m.dir==='out'?' <span class="tk">✓✓</span>':''}</span></div>`});
- if(x.ob&&(x.ob.status==='queued'||x.ob.status==='sending'))h+=`<div class="b out pend">${esc(x.ob.text)}<span class="t">na fila ⏱</span></div>`;
+  h+=`<div class="b ${m.dir}">${wa(msgText(m))}<span class="t">${esc(hm(m.at))}${m.dir==='out'?' <span class="tk">✓✓</span>':''}</span></div>`});
+ if(x.ob&&(x.ob.status==='queued'||x.ob.status==='sending'))h+=`<div class="b out pend">${wa(x.ob.text)}<span class="t">na fila ⏱</span></div>`;
  if(x.ob&&x.ob.status==='failed')h+=`<div class="b out pend" style="border-color:var(--red)">${esc(x.ob.text)}<span class="t" style="color:var(--red)">falhou: ${esc(x.ob.send_error||'erro')}</span></div>`;
  if(!x.hist.length)h+='<div class="em">Conversa ainda não capturada.</div>';
  box.innerHTML=h;box.dataset.id=x.id;if(near)box.scrollTop=box.scrollHeight;
