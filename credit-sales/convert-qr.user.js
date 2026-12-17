@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.2, MODO TESTE)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.2.0
+// @version      0.2.1
 // @description  Percorre o Convert+ da simulacao ate o Pix (campos achados pelo rotulo) e le o Pix pela imagem do QR. Modo teste: nao envia nada ao cliente e nunca confirma a venda sozinho. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -29,9 +29,12 @@
   const vis = (e) => e && (e.offsetParent || e.getClientRects().length);
 
   // Ficha de exemplo SEM dados reais. A ficha real vem do menu "Colar ficha" (JSON) e depois, na etapa 2, do Supabase.
-  // Campos: bem, credito, plano, prazo, cpf, sexo (M/F), profissao (texto da lista), estadoCivil, docTipo, docNumero, docEmissao,
+  // Campos que SEMPRE vem do chat: credito, nome, cpf, sexo, docTipo, docNumero, docEmissao, celular, email, cep, numero, complemento, seguro (perguntar ao lead), foto da CNH. Lista: bem, credito, plano, prazo, cpf, sexo (M/F), profissao (texto da lista), estadoCivil, docTipo, docNumero, docEmissao,
   //   renda, celular (COM mascara), email, cep, numero, complemento, seguro (true/false), aceitaRegulamento (true so com o sim do cliente), pagamento ('boleto'|'debito'), nome (para a trava)
-  const ficha = GM_getValue('ficha', null);
+  // Padroes decididos pela Ana/Felipe (17 dez): valem quando a ficha nao traz o campo. O resto vem da conversa do WhatsApp.
+  const PADRAO = { plano: 'essencial 50%', prazo: '100', profissao: 'autonomo', estadoCivil: 'solteiro', patrimonio: 'nao', renda: '5000,00', aceitaRegulamento: true, pagamento: 'boleto', devolucao: false };
+  const f0 = GM_getValue('ficha', null);
+  const ficha = f0 ? Object.assign({}, PADRAO, f0) : null;
 
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:99999;width:340px;max-height:55vh;overflow:auto;font:12px/1.4 system-ui;background:#111d;color:#fff;padding:8px 10px;border-radius:8px';
