@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.4
+// @version      0.3.5
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js
-// @updateURL    https://convert-qr.watw-site.pages.dev/credit-sales/convert-qr.user.js
-// @downloadURL  https://convert-qr.watw-site.pages.dev/credit-sales/convert-qr.user.js
+// @updateURL    https://raw.githubusercontent.com/lfelipe77/watw-site/site-v4/credit-sales/convert-qr.user.js
+// @downloadURL  https://raw.githubusercontent.com/lfelipe77/watw-site/site-v4/credit-sales/convert-qr.user.js
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_deleteValue
