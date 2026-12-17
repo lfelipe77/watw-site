@@ -276,7 +276,7 @@ const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString('pt
 const dkey=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||''):d.toLocaleDateString('pt-BR')};
 const dlabel=iso=>{const d=new Date(iso);if(isNaN(d))return String(iso||'').split('-').reverse().join('/');const t=new Date().toLocaleDateString('pt-BR'),y=new Date(Date.now()-864e5).toLocaleDateString('pt-BR'),k=d.toLocaleDateString('pt-BR');return k===t?'Hoje':k===y?'Ontem':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})};
 const lt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso).split('-').reverse().slice(0,2).join('/');return d.toLocaleDateString('pt-BR')===new Date().toLocaleDateString('pt-BR')?hm(iso):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
-const ERR={audio_unavailable:'Esse áudio não está disponível (já foi mandado ou ainda não está no servidor).',generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.'};
+const ERR={video_unavailable:'Esse vídeo não está disponível no servidor.',audio_unavailable:'Esse áudio não está disponível (já foi mandado ou ainda não está no servidor).',generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.'};
 // WhatsApp-style marks in the preview: *bold*, _italic_ (display only; the text sent is unchanged)
 const wa=s=>esc(s).replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s.,!?;:)])/g,'$1<b>$2</b>').replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s.,!?;:)])/g,'$1<i>$2</i>');
 const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'')+(m.transcript?': “'+m.transcript+'”':'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
@@ -485,15 +485,15 @@ function send(){
  const x=S.items.find(i=>i.id===S.sel);if(!x||S.busy[x.id])return;
  const txt=($('ta').value||'').trim();S.txt[x.id]=txt;
  const hint=m=>{S.hint[x.id]=m;const h=$('ht');if(h)h.textContent=m};
- const withA=audOf(x);
- if(!txt&&!withA){hint('Escreva uma mensagem antes de enviar.');return}
+ const withA=audOf(x),withV=vidOf(x);
+ if(!txt&&!withA&&!withV){hint('Escreva uma mensagem ou escolha um vídeo/áudio antes de enviar.');return}
  if(!x.suggestion&&txt===`Oi ${String(x.name).split(/\s+/)[0]}, tudo bem? Aqui é a Ana 😊 Como posso te ajudar?`){hint(ERR.generic_needs_edit);return}
- const quick=x.safe&&!withA&&!S.dirty[x.id]&&txt===x.suggestion;
+ const quick=x.safe&&!withA&&txt&&!S.dirty[x.id]&&txt===x.suggestion;
  if(!quick&&S.cf!==x.id){S.cf=x.id;hint('Toque de novo em Confirmar envio para mandar agora para '+x.name+'.');updSend(x);clearTimeout(send.t);send.t=setTimeout(()=>{if(S.cf===x.id){S.cf=null;hint('');updSend(x)}},5000);return}
  S.cf=null;S.busy[x.id]=1;hint('');updSend(x);
  const nxt=nextNeeding(x.id);
  const key=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
- const withG=wantG(x),withV=vidOf(x);
+ const withG=wantG(x);
  call({action:'approve',lead_id:x.id,text:txt,idem_key:key,greeting:withG,video:withV||undefined,audio:withA||undefined}).then(r=>{delete S.busy[x.id];delete S.vx[x.id];delete S.ax[x.id];S.dirty[x.id]=false;edSave(x.id,'');delete S.txt[x.id];S.hint[x.id]='';ingest(r);
    toast('Na fila para enviar: '+x.name+(withA&&r.batch&&r.batch.audio?' (áudio de resposta primeiro)':'')+(withG&&r.batch&&r.batch.greeting?' (com áudio de saudação)':'')+(withV&&r.batch&&r.batch.video?' + vídeo '+withV.toUpperCase():''),()=>call({action:'cancel',lead_id:x.id}).then(ingest).catch(()=>{}));
    if(nxt&&S.sel===x.id)select(nxt.id)})
