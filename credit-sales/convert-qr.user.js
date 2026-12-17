@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.14
+// @version      0.3.15
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -186,7 +186,23 @@
         r = typeof jsQR === 'function' ? jsQR(d.data, d.width, d.height) : null;
       } catch (e) { log('! nao deu para ler a imagem do QR: ' + e.message); }
     }
-    if (!r || !r.data) return falhar('Pix nao lido: nem copia-e-cola nem QR encontrados na tela /pix');
+    if (!r || !r.data) {
+      // 3o caminho: clica em "Copiar codigo do QR Code" e captura o texto que a pagina manda para a area de transferencia
+      let cap = null;
+      try {
+        const cb = W.navigator.clipboard; const orig = cb && cb.writeText && cb.writeText.bind(cb);
+        if (orig) cb.writeText = (t) => { cap = String(t); return orig(t); };
+        const onCopy = () => { try { const sel = String(W.getSelection() || ''); if (sel) cap = cap || sel; } catch (e) {} };
+        document.addEventListener('copy', onCopy, true);
+        const oec = document.execCommand.bind(document);
+        document.execCommand = (c, ...a) => { if (c === 'copy') { const f = document.activeElement; if (f && f.value) cap = cap || f.value; } return oec(c, ...a); };
+        const bt = [...document.querySelectorAll('button,a,[role=button]')].filter(vis).find((e) => /copiar codigo/.test(semAcento(e.textContent)));
+        if (bt) { log('→ copiando codigo do QR Code'); bt.click(); for (let t = 0; t < 4 && !cap; t++) await sleep(500); }
+        if (!cap && W.navigator.clipboard && W.navigator.clipboard.readText) { try { cap = await W.navigator.clipboard.readText(); } catch (e) {} }
+      } catch (e) { log('! copia do codigo falhou: ' + e.message); }
+      if (cap && /000201/.test(cap)) r = { data: cap.replace(/\s+/g, '') };
+    }
+    if (!r || !r.data) return falhar('Pix nao lido: copia-e-cola, QR e botao copiar falharam na tela /pix');
     const m = document.body.innerText.match(/Validade[^0-9]*(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/i);
     const iso = m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00-03:00` : new Date(Date.now() + 55 * 60000).toISOString();
     const prop = (document.body.innerText.match(/Proposta N°\s*(\d+)/i) || [])[1] || null;
