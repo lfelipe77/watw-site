@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.0
+// @version      0.3.1
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -176,6 +176,10 @@
       await digitar('data de emiss', ficha.docEmissao);
       await digitar('nº do documento', ficha.docNumero);
       await digitar('renda', ficha.renda);
+      // data de nascimento vem pronta do portal (pelo CPF); sexo nao e perguntado ao cliente: vem da ficha ou do primeiro nome
+      const fem = ficha.sexo ? /^f/i.test(ficha.sexo) : /a$/i.test(String(ficha.nome || '').trim().split(/\s+/)[0]);
+      const rot = porTexto(fem ? 'feminino' : 'masculino', 'label');
+      if (rot) await clicar('sexo ' + (fem ? 'feminino' : 'masculino') + (ficha.sexo ? '' : ' (deduzido do nome)'), rot);
       await digitar('celular', ficha.celular);
       await digitar('e-mail', ficha.email);
       return clicar('CONTINUAR', porTexto('continuar'));
