@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.5
+// @version      0.3.6
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -98,8 +98,18 @@
     const el = campo('nome');
     const portal = el ? (el.value || '').trim().toLowerCase() : '';
     if (!portal || !ficha || !ficha.nome) return null;
-    const f = ficha.nome.toLowerCase().split(/\s+/), p = portal.split(/\s+/);
-    return p.every((x, i) => { const v = x.replace(/\*+.*$/, ''); return !v || (f[i] || '').startsWith(v); });
+    // ignora particulas (de, da, do, dos, das, e); cada trecho visivel do portal tem de aparecer, em ordem, no nome da ficha
+    const lim = (t) => t.toLowerCase().split(/\s+/).filter((x) => x && !/^(de|da|do|dos|das|e)$/.test(x));
+    const f = lim(ficha.nome), p = lim(portal);
+    let i = 0;
+    for (const x of p) {
+      const v = x.replace(/\*+.*$/, '');
+      if (!v) continue;
+      while (i < f.length && !f[i].startsWith(v)) i++;
+      if (i >= f.length) return false;
+      i++;
+    }
+    return lim(portal)[0].replace(/\*+.*$/, '') ? f[0].startsWith(p[0].replace(/\*+.*$/, '')) : true;
   }
 
   // foto do documento: baixa do Supabase (URL assinada curta), anexa no input do portal e apaga a copia
@@ -166,7 +176,7 @@
     }
     if (/\/clientes\/cadastro_cliente_pf/.test(p)) {
       const b = nomeBate();
-      if (b === false) { GM_setValue('name_ok', false); return falhar('NOME DO PORTAL NAO BATE com o lead. Nada foi enviado.'); }
+      if (b === false) { GM_setValue('name_ok', false); return falhar('NOME DO PORTAL NAO BATE com o lead (portal: ' + ((campo('nome') || {}).value || '').trim() + '). Nada foi enviado.'); }
       GM_setValue('name_ok', b === true);
       if (b !== true) return falhar('nome do portal nao pode ser conferido; parei por seguranca');
       log('✓ nome do portal bate com o lead');
