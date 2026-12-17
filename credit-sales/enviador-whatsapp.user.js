@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.6.6
+// @version      1.7.0
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -480,6 +480,36 @@
     } finally { transcribing = false; }
   }
 
+  // ---------- DOCUMENTO: foto do documento (CNH/RG) para a proposta ----------
+  // So quando existe um job de proposta aberto para o lead (credit_jobs, status coletando/ficha, sem documento): baixa a imagem mais recente
+  // pelo mesmo download do WhatsApp Web (sem abrir a conversa) e sobe para um bucket PRIVADO temporario no Supabase (apagado 10 min apos o Pix).
+  // Nada fica em log; so o caminho no job.
+  const CJ = 'https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-jobs';
+  function cj(body, timeout) {
+    return new Promise((resolve) => GM_xmlhttpRequest({
+      method: 'POST', url: CJ, headers: { 'Content-Type': 'application/json' },
+      data: JSON.stringify({ ...body, password: GM_getValue('pw', '') }), timeout: timeout || 30000,
+      onload: (r) => { let j = {}; try { j = JSON.parse(r.responseText); } catch (_) {} resolve({ status: r.status, ...j }); },
+      onerror: () => resolve({ status: 0 }), ontimeout: () => resolve({ status: 0 }),
+    }));
+  }
+  let docBusy = false, lastDoc = 0;
+  async function docTick() {
+    if (docBusy || transcribing || reading || busy || paused) return;
+    if (Date.now() - lastDoc < 20000) return;
+    lastDoc = Date.now(); docBusy = true;
+    try {
+      const todo = await cj({ action: 'doc_todo' });
+      for (const it of (todo.items || [])) {
+        const a = await audioBlob(it.wa_message_id);
+        if (a.err || !a.blob || a.blob.size > 6 * 1024 * 1024) { await cj({ action: 'doc_fail', lead_id: it.lead_id }); continue; }
+        const mime = String(a.blob.type || (a.mime || '')).startsWith('image/') ? (a.blob.type || a.mime) : 'image/jpeg';
+        const r = await cj({ action: 'doc_put', lead_id: it.lead_id, mime, b64: await toB64(a.blob) }, 90000);
+        if (r.status === 200 && r.ok) show('documento recebido'); else await cj({ action: 'doc_fail', lead_id: it.lead_id });
+      }
+    } catch (e) { console.warn('[CreditSales] docTick', e); } finally { docBusy = false; }
+  }
+
   async function tick() {
     const autoDue = Date.now() < autoUntil;
     if (paused || busy || (transcribing && !autoDue)) return show();
@@ -528,7 +558,7 @@
       if (!GM_getValue('pw', '') || paused) return;
       if (reading || busy) { if (++liveTries < 20) liveRead(3000); return; }
       liveTries = 0; lastRead = 0;
-      try { await readTick(); await audioTick(); } catch (e) { console.warn('[CreditSales] live read', e); }
+      try { await readTick(); await audioTick(); await docTick(); } catch (e) { console.warn('[CreditSales] live read', e); }
     }, delay);
   }
   function onAnyMsg(m) {
@@ -583,5 +613,5 @@
   // send-queue polling follows the conversation: 3 s while hot (activity in the last 2 min), 8 s up to 10 min, then 15 s
   const pollDelay = () => { const idle = Date.now() - lastActive; return idle < 120000 ? POLL_MS : idle < 600000 ? 8000 : 15000; };
   (function pollLoop() { setTimeout(async () => { try { await tick(); } catch (_) {} pollLoop(); }, pollDelay()); })();
-  setInterval(() => { if (GM_getValue('pw', '')) readTick().then(audioTick); }, 5000);
+  setInterval(() => { if (GM_getValue('pw', '')) readTick().then(audioTick).then(docTick); }, 5000);
 })();
