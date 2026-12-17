@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.10
+// @version      0.3.11
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -94,6 +94,26 @@
   async function clicar(desc, el) {
     if (!el) { log('✗ nao achei: ' + desc); return false; }
     log('→ ' + desc); el.click(); await sleep(1200); return true;
+  }
+
+  // CONTINUAR do cadastro: prefere botao real, rola ate ele, clica e confere se a pagina avancou; se nao, mostra o erro visivel do portal
+  async function continuarForm() {
+    const url0 = location.href;
+    const btn = [...document.querySelectorAll('button,input[type=submit],input[type=button],a.btn,[role=button]')].filter(vis)
+      .filter((e) => /continuar/.test(semAcento(e.value || e.textContent)))
+      .sort((a, b) => (a.textContent || '').length - (b.textContent || '').length)[0] || porTexto('continuar');
+    if (!btn) return falhar('botao CONTINUAR nao encontrado no formulario do cliente');
+    btn.scrollIntoView({ block: 'center' }); await sleep(600);
+    if (btn.disabled || btn.getAttribute('disabled') !== null) log('! CONTINUAR parece desabilitado');
+    log('→ CONTINUAR (botao ' + (btn.tagName || '').toLowerCase() + ')');
+    btn.click();
+    for (let t = 0; t < 8; t++) { await sleep(1000); if (location.href !== url0) return true; }
+    const erros = [...document.querySelectorAll('.has-error,.is-invalid,.error,.invalid-feedback,.help-block,.text-danger,[class*=erro],[class*=error],.alert-danger,.toast,.swal2-popup')]
+      .filter(vis).map((e) => (e.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 4).join(' | ');
+    const nt = (GM_getValue('cont_tries', 0) || 0) + 1; GM_setValue('cont_tries', nt);
+    if (nt < 2) { log('! pagina nao avancou; erro visivel: ' + (erros || 'nenhum') + ' - tentando de novo'); return false; }
+    GM_setValue('cont_tries', 0);
+    return falhar('CONTINUAR nao avancou. Erro visivel no portal: ' + (erros || 'nenhum mostrado'));
   }
 
   // trava de nome: o portal devolve o nome mascarado (FEL*** DA S***); compara as letras visiveis com o nome da ficha
@@ -204,7 +224,7 @@
         return !el || !String(el.value || '').trim() || /^selecione/i.test(el.tagName === 'SELECT' ? txt(el.options[el.selectedIndex]) : '');
       });
       if (vazios.length) return falhar('formulario do cliente: campo obrigatorio nao preenchido (' + vazios.join(', ') + ')');
-      return clicar('CONTINUAR', porTexto('continuar'));
+      return continuarForm();
     }
     if (/\/clientes/.test(p)) {
       // modal "Insira o CPF/CNPJ": a caixa nao tem nome/id com "cpf", entao acha pelo texto do modal
