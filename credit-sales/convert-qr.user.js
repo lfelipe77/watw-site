@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.8
+// @version      0.3.9
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -198,10 +198,34 @@
       return clicar('CONTINUAR', porTexto('continuar'));
     }
     if (/\/clientes/.test(p)) {
-      const inp = [...document.querySelectorAll('input[type=text],input:not([type])')].filter(vis).find((i) => /cpf|cnpj/i.test((i.placeholder || '') + (i.name || '') + (i.id || '')));
-      if (!inp) return log('✗ caixa do CPF nao achada (modal "Insira o CPF/CNPJ")');
-      inp.focus(); setVal(inp, String(ficha.cpf).replace(/\D/g, '')); await sleep(600);
-      return clicar('confirmar CPF', porTexto('confirmar') || porTexto('continuar'));
+      // modal "Insira o CPF/CNPJ": a caixa nao tem nome/id com "cpf", entao acha pelo texto do modal
+      const acharCaixa = () => {
+        const alvo = [...document.querySelectorAll('div,section,form,label,p,h1,h2,h3,span')].filter(vis).filter((e) => /insira o cpf/i.test(e.textContent || '')).sort((x, y) => (x.textContent || '').length - (y.textContent || '').length);
+        for (const e of alvo) {
+          let c = e;
+          for (let k = 0; k < 6 && c; k++, c = c.parentElement) {
+            const i = [...c.querySelectorAll('input')].filter(vis).find((x) => !['hidden', 'radio', 'checkbox', 'button', 'submit'].includes(x.type));
+            if (i) return { inp: i, modal: c };
+          }
+        }
+        const i = [...document.querySelectorAll('input[type=text],input:not([type])')].filter(vis).find((x) => /cpf|cnpj/i.test((x.placeholder || '') + (x.name || '') + (x.id || '')));
+        return i ? { inp: i, modal: document } : null;
+      };
+      let r = acharCaixa();
+      for (let t = 0; !r && t < 5; t++) { await sleep(1000); r = acharCaixa(); }
+      if (!r) return falhar('caixa do CPF nao achada (modal "Insira o CPF/CNPJ")');
+      const d = String(ficha.cpf).replace(/\D/g, '');
+      const mask = d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : d;
+      r.inp.focus(); r.inp.click();
+      setVal(r.inp, mask);
+      r.inp.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: '0' }));
+      const $ = W.jQuery; if ($) { try { $(r.inp).trigger('input').trigger('keyup').trigger('change'); } catch (e) {} }
+      await sleep(800);
+      if ((r.inp.value || '').replace(/\D/g, '') !== d) { r.inp.focus(); setVal(r.inp, d); await sleep(500); }
+      log('• CPF digitado na caixa do modal');
+      const bts = [...r.modal.querySelectorAll('button,a,[role=button]')].filter(vis);
+      const bt = bts.find((b) => /^continuar$/i.test((b.textContent || '').trim())) || bts.find((b) => /confirmar|continuar/i.test(b.textContent || ''));
+      return clicar('continuar CPF', bt || porTexto('continuar'));
     }
     if (/\/enderecos/.test(p)) {
       // se o portal ja trouxe o endereco pelo CPF, segue com o que veio; so preenche o que estiver vazio
