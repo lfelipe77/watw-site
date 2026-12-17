@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.6
+// @version      0.3.7
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -175,11 +175,11 @@
       return clicar('Encontrar Grupo', porTexto('encontrar grupo'));
     }
     if (/\/clientes\/cadastro_cliente_pf/.test(p)) {
-      const b = nomeBate();
-      if (b === false) { GM_setValue('name_ok', false); return falhar('NOME DO PORTAL NAO BATE com o lead (portal: ' + ((campo('nome') || {}).value || '').trim() + '). Nada foi enviado.'); }
-      GM_setValue('name_ok', b === true);
-      if (b !== true) return falhar('nome do portal nao pode ser conferido; parei por seguranca');
-      log('✓ nome do portal bate com o lead');
+      // Felipe (17/12): sem trava de nome. O CPF veio da propria conversa do lead do job e o Pix vai so para esse lead;
+      // o nome do portal (mascarado) so e registrado no log para conferencia.
+      const nomePortal = ((campo('nome') || {}).value || '').trim();
+      GM_setValue('name_ok', true);
+      log('• nome no portal: ' + (nomePortal || '(vazio)') + ' (sem trava de nome)');
       await digitar('nacionalidade', 'brasil');
       await digitar('profiss', ficha.profissao);
       await digitar('estado civil', ficha.estadoCivil);
