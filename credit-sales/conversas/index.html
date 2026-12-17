@@ -37,7 +37,7 @@ body{margin:0;background:radial-gradient(900px 420px at 8% -8%,rgba(76,102,255,.
 .locked .wa{display:none}
 html,body{height:100%}
 body{overflow:hidden;background:var(--bg)}
-.wa{display:grid;grid-template-columns:minmax(280px,340px) minmax(360px,560px) minmax(320px,1fr);height:calc(100dvh - var(--topo-h,0px))}
+.wa{display:grid;grid-template-columns:minmax(260px,320px) minmax(360px,1fr) minmax(230px,290px);height:calc(100dvh - var(--topo-h,0px))}
 .qd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:rgba(124,240,197,.08);border-top:1px solid var(--rule);color:var(--mint);font-size:14px}.qd button{background:transparent;border:1px solid var(--rule);color:var(--mute);border-radius:14px;padding:6px 12px;cursor:pointer}
 .col{display:flex;flex-direction:column;min-height:0;min-width:0}
 .sd{border-right:1px solid var(--rule);background:var(--panel)}
@@ -89,12 +89,13 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .sn.cf{width:auto;padding:0 16px;border-radius:23px;font-size:14px}
 .sn[disabled]{opacity:.4}
 .hint{font-size:12.5px;color:#ffb3c2;margin:4px 6px 0;min-height:1em}
-.kb{font-size:11.5px;color:var(--mute);margin:2px 6px 0}
+.kb{display:none}
 .pn{width:auto;border-left:1px solid var(--rule);background:var(--panel);overflow-y:auto;padding:14px}
 .pn[hidden]{display:none}
 .pn h4{margin:14px 0 6px;font:700 12px var(--fm);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .pn h4:first-child{margin-top:0}
-.fv{margin:14px 0 4px}.fvb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-height:64px;border:0;border-radius:16px;background:linear-gradient(135deg,#4c66ff,#7a4cff);color:#fff;font:800 20px var(--fb);box-shadow:0 6px 20px rgba(76,102,255,.5);cursor:not-allowed;opacity:.92}.fvb small{font:600 13px var(--fb);opacity:.85}.fvs{margin:6px 0 0;text-align:center;color:var(--mute);font:600 12px var(--fm);letter-spacing:.06em;text-transform:uppercase}
+.fv{margin:10px 0 4px}.fvb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#4c66ff,#7a4cff);color:#fff;font:700 15px var(--fb);box-shadow:0 4px 12px rgba(76,102,255,.4);cursor:not-allowed;opacity:.92}.fvb small{display:none}.fvs{margin:4px 0 0;text-align:center;color:var(--mute);font:600 11px var(--fm);letter-spacing:.06em;text-transform:uppercase}
+.mo{margin-top:12px;border-top:1px solid var(--rule);padding-top:8px}.mo>summary{cursor:pointer;color:var(--blue);font:600 14px var(--fb);min-height:36px;display:flex;align-items:center}.mo[open]>summary{margin-bottom:6px}
 .kv{display:flex;flex-wrap:wrap;gap:6px}.kv span{background:var(--surface);border-radius:10px;padding:3px 10px;font-size:14px}.kv b{color:var(--mute);font-weight:500}
 .ms2{color:#ffd37a;font-size:14px;margin:8px 0 0}
 .pn textarea{width:100%;border-radius:10px;min-height:80px;font-size:14px}
@@ -426,12 +427,14 @@ function renderPanel(){
  pn.innerHTML=`<h4>Contato</h4><div><b>${esc(x.name)}</b></div><div style="color:var(--blue);font:600 14px var(--fm)">${esc(x.phone||'número não capturado')}</div>
  <div class="fv"><button type="button" class="fvb" disabled aria-disabled="true">💰 Fechar venda<small>Gerar proposta e enviar Pix</small></button><p class="fvs">Em breve</p></div>
  <h4>Qualificação</h4><div class="tp">${[['hot','Quente'],['warm','Morno'],['cold','Frio']].map(([k,l])=>`<button data-st="${k}" aria-pressed="${x.l.status===k}">${l}</button>`).join('')}</div>
+ <details class="mo" id="mo"${S.moreOpen?' open':''}><summary>Mais detalhes</summary>
  ${known.length?`<h4>O que sabemos</h4><div class="kv">${known.map(([k,v])=>`<span><b>${esc(k)}:</b> ${esc(v)}</span>`).join('')}</div>`:''}
  ${miss.length?`<p class="ms2">Falta saber: ${miss.map(esc).join(', ')}</p>`:''}
  ${!q?`<p class="ms2" style="color:var(--mute)">Ainda sem qualificação da IA. ${esc(x.l.summary||'')}</p>`:''}
  ${x.l.next_step?`<h4>Próximo passo</h4><div>${esc(x.l.next_step)}</div>`:''}
  <h4>Notas</h4><textarea id="nt" placeholder="Anotações sobre este cliente">${esc(x.l.notes||'')}</textarea><div class="pb"><button data-a="note">Salvar nota</button></div>
- <h4>Ações</h4><div class="pb"><button data-a="skip">Pular (sem responder)</button><button data-a="pause">${x.paused?'Retomar IA':'Pausar IA (24 h)'}</button><button data-a="pin">${S.pins.has(x.id)?'Desafixar':'Fixar no topo'}</button><button class="dn" data-a="notlead">${x.notLead?'É lead (voltar)':'Não é lead'}</button></div>`;
+ <h4>Ações</h4><div class="pb"><button data-a="skip">Pular (sem responder)</button><button data-a="pause">${x.paused?'Retomar IA':'Pausar IA (24 h)'}</button><button data-a="pin">${S.pins.has(x.id)?'Desafixar':'Fixar no topo'}</button><button class="dn" data-a="notlead">${x.notLead?'É lead (voltar)':'Não é lead'}</button></div></details>`;
+ const mo=pn.querySelector('#mo');if(mo)mo.addEventListener('toggle',()=>{S.moreOpen=mo.open});
 }
 
 const STL=x=>!x.hist.length?['Sem abrir','w']:x.st==='new'?['Não atendida','new']:x.st==='failed'?['Falhou','new']:x.st==='sending'?['Na fila','ok']:x.st==='retomar'?['Retomar '+x.fu+'/3','new']:x.st==='waiting'?['Atendida','ok']:['Pulada','w'];
