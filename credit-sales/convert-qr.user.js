@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.13
+// @version      0.3.15
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -167,13 +167,42 @@
 
   // Pix lido pela imagem do QR (o botao "copiar" nao usa o clipboard normal)
   async function lerPix() {
-    const img = [...document.querySelectorAll('img')].filter(vis).find((i) => /^data:image/.test(i.src) && i.naturalWidth >= 150);
-    if (!img) return falhar('imagem do QR nao achada');
-    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-    const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-    const d = g.getImageData(0, 0, c.width, c.height);
-    const r = typeof jsQR === 'function' ? jsQR(d.data, d.width, d.height) : null;
-    if (!r || !r.data) return falhar('nao consegui decodificar o QR');
+    // espera a tela do Pix carregar (ate 25 s); le o copia-e-cola do texto/campos da pagina e, se nao achar, decodifica a imagem do QR
+    const copiaCola = () => {
+      const fontes = [...document.querySelectorAll('input,textarea')].map((e) => e.value || '').concat([document.body.innerText || '']);
+      for (const f of fontes) { const m = String(f).replace(/\s+/g, '').match(/000201[0-9A-Za-z\/.\-:@*+_ ]{60,}?6304[0-9A-Fa-f]{4}/); if (m) return m[0]; }
+      return null;
+    };
+    const imgQR = () => [...document.querySelectorAll('img,canvas')].filter(vis).find((i) => (i.naturalWidth || i.width) >= 120 && (i.tagName === 'CANVAS' || /^(data:|blob:|https?:)/.test(i.src)));
+    let codigo = null, el = null;
+    for (let t = 0; t < 25 && !codigo && !el; t++) { codigo = copiaCola(); el = imgQR(); if (!codigo && !el) await sleep(1000); }
+    let r = codigo ? { data: codigo } : null;
+    if (!r && el) {
+      try {
+        const w = el.naturalWidth || el.width, h = el.naturalHeight || el.height;
+        const c = document.createElement('canvas'); c.width = w; c.height = h;
+        const g = c.getContext('2d'); g.drawImage(el, 0, 0);
+        const d = g.getImageData(0, 0, w, h);
+        r = typeof jsQR === 'function' ? jsQR(d.data, d.width, d.height) : null;
+      } catch (e) { log('! nao deu para ler a imagem do QR: ' + e.message); }
+    }
+    if (!r || !r.data) {
+      // 3o caminho: clica em "Copiar codigo do QR Code" e captura o texto que a pagina manda para a area de transferencia
+      let cap = null;
+      try {
+        const cb = W.navigator.clipboard; const orig = cb && cb.writeText && cb.writeText.bind(cb);
+        if (orig) cb.writeText = (t) => { cap = String(t); return orig(t); };
+        const onCopy = () => { try { const sel = String(W.getSelection() || ''); if (sel) cap = cap || sel; } catch (e) {} };
+        document.addEventListener('copy', onCopy, true);
+        const oec = document.execCommand.bind(document);
+        document.execCommand = (c, ...a) => { if (c === 'copy') { const f = document.activeElement; if (f && f.value) cap = cap || f.value; } return oec(c, ...a); };
+        const bt = [...document.querySelectorAll('button,a,[role=button]')].filter(vis).find((e) => /copiar codigo/.test(semAcento(e.textContent)));
+        if (bt) { log('→ copiando codigo do QR Code'); bt.click(); for (let t = 0; t < 4 && !cap; t++) await sleep(500); }
+        if (!cap && W.navigator.clipboard && W.navigator.clipboard.readText) { try { cap = await W.navigator.clipboard.readText(); } catch (e) {} }
+      } catch (e) { log('! copia do codigo falhou: ' + e.message); }
+      if (cap && /000201/.test(cap)) r = { data: cap.replace(/\s+/g, '') };
+    }
+    if (!r || !r.data) return falhar('Pix nao lido: copia-e-cola, QR e botao copiar falharam na tela /pix');
     const m = document.body.innerText.match(/Validade[^0-9]*(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/i);
     const iso = m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00-03:00` : new Date(Date.now() + 55 * 60000).toISOString();
     const prop = (document.body.innerText.match(/Proposta N°\s*(\d+)/i) || [])[1] || null;
@@ -313,7 +342,15 @@
       const bt = [...modal.querySelectorAll('button,a,[role=button],input[type=button]')].filter(vis).find((e) => semAcento(e.value || e.textContent).trim() === 'confirmar');
       if (!bt) return falhar('botao CONFIRMAR do modal nao achado');
       bt.scrollIntoView({ block: 'center' });
-      return clicar('Confirmar a venda por Pix (modal)', bt);
+      log('→ Confirmar a venda por Pix (modal)');
+      const url0 = location.href;
+      for (let k = 0; k < 3; k++) {
+        ['mousedown', 'mouseup', 'click'].forEach((ev) => bt.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: window })));
+        if (k === 0) bt.click();
+        for (let t = 0; t < 6; t++) { await sleep(1000); if (location.href !== url0 || !vis(bt)) return true; }
+        log('! modal ainda aberto, clicando de novo (' + (k + 1) + ')');
+      }
+      return falhar('modal CONFIRMAR nao fechou apos 3 cliques');
     }
     if (/\/pix/.test(p)) return lerPix();
     log('tela nao prevista: ' + p);
@@ -328,7 +365,12 @@
       if (GM_getValue('job', null)) return;
       const r = await api({ action: 'claim' });
       const j = r.json && r.json.result;
-      if (j && j.id) { GM_setValue('job', { id: j.id, lead_id: j.lead_id, ficha: j.ficha, started: Date.now() }); location.href = '/AdminConvertMais/ConvertMaisWeb/home'; return; }
+      if (j && j.id) {
+        GM_setValue('job', { id: j.id, lead_id: j.lead_id, ficha: j.ficha, started: Date.now() });
+        // ja na tela do Pix (venda confirmada): so le o Pix, nunca recomeca a venda
+        if (/\/pix/.test(location.pathname)) { location.reload(); return; }
+        location.href = '/AdminConvertMais/ConvertMaisWeb/home'; return;
+      }
       setTimeout(tick, 20000);
     };
     tick();
