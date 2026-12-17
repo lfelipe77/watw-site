@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.9
+// @version      0.3.10
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -69,9 +69,12 @@
     const todos = [...document.querySelectorAll(sel)].filter(vis);
     return todos.find((e) => txt(e) === t) || todos.filter((e) => txt(e).includes(t)).sort((a, b) => txt(a).length - txt(b).length)[0];
   };
+  const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   const campo = (rotulo) => {
-    rotulo = rotulo.toLowerCase();
-    const lab = [...document.querySelectorAll('label')].filter(vis).find((l) => txt(l).replace(/[*:]/g, '').trim().startsWith(rotulo));
+    rotulo = semAcento(rotulo);
+    const rot = (l) => semAcento(txt(l)).replace(/[*:?]/g, '').trim();
+    const labs = [...document.querySelectorAll('label')].filter(vis);
+    const lab = labs.find((l) => rot(l).startsWith(rotulo)) || labs.find((l) => rot(l).includes(rotulo));
     if (!lab) return null;
     if (lab.htmlFor && document.getElementById(lab.htmlFor)) return document.getElementById(lab.htmlFor);
     const g = lab.closest('.form-group,.col,[class*=col-],div');
@@ -82,7 +85,7 @@
     if (!el) { log('✗ campo nao achado: ' + rotulo); return false; }
     el.focus();
     if (el.tagName === 'SELECT') {
-      const op = [...el.options].find((o) => txt(o) === String(valor).toLowerCase()) || [...el.options].find((o) => txt(o).includes(String(valor).toLowerCase()));
+      const v = semAcento(valor); const op = [...el.options].find((o) => semAcento(txt(o)) === v) || [...el.options].find((o) => semAcento(txt(o)).includes(v));
       if (!op) { log('✗ opcao nao achada: ' + rotulo); return false; }
       const $ = W.jQuery; $ ? $(el).val(op.value).trigger('change') : setVal(el, op.value);
     } else setVal(el, String(valor));
@@ -185,7 +188,7 @@
       await digitar('estado civil', ficha.estadoCivil);
       await digitar('nome da empresa', 'AUTONOMO');
       await digitar('tipo de documento', 'carteira nacional');
-      await digitar('patrim', 'não');
+      await digitar('possui patrim', 'nao');
       await digitar('data de emiss', ficha.docEmissao);
       await digitar('nº do documento', ficha.docNumero);
       await digitar('renda', ficha.renda);
@@ -195,6 +198,12 @@
       if (rot) await clicar('sexo ' + (fem ? 'feminino' : 'masculino') + (ficha.sexo ? '' : ' (deduzido do nome)'), rot);
       await digitar('celular', ficha.celular);
       await digitar('e-mail', ficha.email);
+      // campos obrigatorios (*) do formulario: se algum nao foi achado ou ficou vazio, para com erro claro em vez de travar no CONTINUAR
+      const vazios = ['profiss', 'estado civil', 'possui patrim', 'renda', 'celular', 'e-mail'].filter((rot) => {
+        const el = campo(rot);
+        return !el || !String(el.value || '').trim() || /^selecione/i.test(el.tagName === 'SELECT' ? txt(el.options[el.selectedIndex]) : '');
+      });
+      if (vazios.length) return falhar('formulario do cliente: campo obrigatorio nao preenchido (' + vazios.join(', ') + ')');
       return clicar('CONTINUAR', porTexto('continuar'));
     }
     if (/\/clientes/.test(p)) {
