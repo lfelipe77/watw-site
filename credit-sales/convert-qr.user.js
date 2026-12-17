@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.12
+// @version      0.3.13
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -302,9 +302,18 @@
     if (/forma_pagamento/.test(p)) {
       await clicar('Pix', document.querySelector('input[name=pix-pagamento]'));
       if (ficha.confirmarOk !== true) return falhar('job sem autorizacao para confirmar a venda');
-      await clicar('Continuar', porTexto('continuar'));
-      await sleep(1500);
-      return clicar('Confirmar a venda por Pix', porTexto('confirmar'));
+      const achaModal = () => [...document.querySelectorAll('.swal2-popup,.modal,[role=dialog],div')].filter(vis)
+        .filter((e) => /confirma o pagamento por pix/.test(semAcento(e.textContent)))
+        .sort((a, b) => (a.textContent || '').length - (b.textContent || '').length)[0];
+      let modal = achaModal();
+      if (!modal) { await clicar('Continuar', porTexto('continuar')); for (let t = 0; !modal && t < 10; t++) { await sleep(1000); modal = achaModal(); } }
+      if (!modal) { log('! modal "Confirma o pagamento por pix" nao apareceu'); return false; }
+      // so confirma a venda no portal se o job esta autorizado e o pagamento e Pix (checado acima e aqui)
+      if (ficha.confirmarOk !== true || /^cart/i.test(String(ficha.pagamento || ''))) return falhar('job sem autorizacao ou pagamento nao e Pix: venda NAO confirmada');
+      const bt = [...modal.querySelectorAll('button,a,[role=button],input[type=button]')].filter(vis).find((e) => semAcento(e.value || e.textContent).trim() === 'confirmar');
+      if (!bt) return falhar('botao CONFIRMAR do modal nao achado');
+      bt.scrollIntoView({ block: 'center' });
+      return clicar('Confirmar a venda por Pix (modal)', bt);
     }
     if (/\/pix/.test(p)) return lerPix();
     log('tela nao prevista: ' + p);
