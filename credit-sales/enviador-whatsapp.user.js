@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.7.1
+// @version      1.7.2
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -471,7 +471,7 @@
         const a = await audioBlob(it.wa_message_id);
         if (a.err) { console.warn('[CreditSales] audio', it.wa_message_id, a.err); await api({ action: 'audio_fail', wid: it.wa_message_id, reason: a.err }); continue; }
         if (a.blob.size > 5 * 1024 * 1024) { await api({ action: 'audio_fail', wid: it.wa_message_id, reason: 'áudio grande demais' }); continue; }
-        const r = await api({ action: 'audio_transcribe', wid: it.wa_message_id, mime: a.mime, b64: await toB64(a.blob) }, 90000);
+        const r = await api({ action: 'audio_transcribe', wid: it.wa_message_id, mime: a.mime, b64: await toB64(a.blob), fraca: q.ok ? '' : q.motivo }, 90000);
         if (r.status === 200 && r.ok) { audioDone++; show('🎤 ' + audioDone + ' áudio(s) transcrito(s)'); }
         else console.warn('[CreditSales] transcribe', it.wa_message_id, r.status, r.error, r.detail);
       }
@@ -499,7 +499,7 @@
     try {
       const bmp = await createImageBitmap(blob);
       const lado = Math.min(bmp.width, bmp.height);
-      if (lado < 700) return { ok: false, motivo: 'pequena' };
+      if (lado < 300) return { ok: false, motivo: 'pequena' };
       const k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
       const w = Math.max(8, Math.round(bmp.width * k)), h = Math.max(8, Math.round(bmp.height * k));
       const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -513,7 +513,7 @@
         n++; sum += l; sq += l * l;
       }
       const v = sq / n - (sum / n) * (sum / n);
-      return { ok: v >= 60, motivo: v >= 60 ? '' : 'borrada', v: Math.round(v) };
+      return { ok: v >= 8, motivo: v >= 8 ? '' : 'borrada', v: Math.round(v) };
     } catch (_) { return { ok: true, motivo: '' }; }
   }
   async function docTick() {
@@ -526,7 +526,7 @@
         const a = await audioBlob(it.wa_message_id);
         if (a.err || !a.blob || a.blob.size > 6 * 1024 * 1024) { await cj({ action: 'doc_fail', lead_id: it.lead_id }); continue; }
         const q = await fotoNitida(a.blob);
-        if (!q.ok) { await cj({ action: 'doc_fail', lead_id: it.lead_id, reason: q.motivo, wa_message_id: it.wa_message_id }); show('foto do documento ' + q.motivo); continue; }
+        // never blocks the job: a weak photo still goes up, only flagged for Ana
         const mime = String(a.blob.type || (a.mime || '')).startsWith('image/') ? (a.blob.type || a.mime) : 'image/jpeg';
         const r = await cj({ action: 'doc_put', lead_id: it.lead_id, mime, b64: await toB64(a.blob) }, 90000);
         if (r.status === 200 && r.ok) show('documento recebido'); else await cj({ action: 'doc_fail', lead_id: it.lead_id });
