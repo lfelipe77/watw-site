@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.3
+// @version      0.3.4
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -173,6 +173,9 @@
       await digitar('nacionalidade', 'brasil');
       await digitar('profiss', ficha.profissao);
       await digitar('estado civil', ficha.estadoCivil);
+      await digitar('nome da empresa', 'AUTONOMO');
+      await digitar('tipo de documento', 'carteira nacional');
+      await digitar('patrim', 'não');
       await digitar('data de emiss', ficha.docEmissao);
       await digitar('nº do documento', ficha.docNumero);
       await digitar('renda', ficha.renda);
