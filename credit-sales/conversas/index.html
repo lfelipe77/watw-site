@@ -94,7 +94,7 @@ textarea{flex:1;font:16px/1.4 var(--fb);color:var(--ink);background:var(--panel)
 .pn[hidden]{display:none}
 .pn h4{margin:14px 0 6px;font:700 12px var(--fm);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .pn h4:first-child{margin-top:0}
-.fv{margin:10px 0 4px}.fvb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#4c66ff,#7a4cff);color:#fff;font:700 15px var(--fb);box-shadow:0 4px 12px rgba(76,102,255,.4);cursor:not-allowed;opacity:.92}.fvb small{display:none}.fvs{margin:4px 0 0;text-align:center;color:var(--mute);font:600 11px var(--fm);letter-spacing:.06em;text-transform:uppercase}
+.fv{margin:10px 0 4px}.fvb{display:flex;text-align:center;flex-direction:column;align-items:center;justify-content:center;gap:0;width:100%;min-height:44px;border:0;border-radius:12px;background:linear-gradient(135deg,#4c66ff,#7a4cff);color:#fff;font:700 15px var(--fb);box-shadow:0 4px 12px rgba(76,102,255,.4);opacity:.92}.fvb small{display:block}.fvs{margin:4px 0 0;text-align:center;color:var(--mute);font:600 11px var(--fm);letter-spacing:.06em;text-transform:uppercase}
 .mo{margin-top:12px;border-top:1px solid var(--rule);padding-top:8px}.mo>summary{cursor:pointer;color:var(--blue);font:600 14px var(--fb);min-height:36px;display:flex;align-items:center}.mo[open]>summary{margin-bottom:6px}
 .kv{display:flex;flex-wrap:wrap;gap:6px}.kv span{background:var(--surface);border-radius:10px;padding:3px 10px;font-size:14px}.kv b{color:var(--mute);font-weight:500}
 .ms2{color:#ffd37a;font-size:14px;margin:8px 0 0}
@@ -419,13 +419,18 @@ function renderComposer(force){
 }
 function autoh(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px'}
 function updSend(x){const sn=$('sn');if(!sn)return;const c=S.cf===x.id;sn.className='sn'+(c?' cf':'');sn.textContent=c?'Confirmar envio':'➤';sn.disabled=!!S.busy[x.id]}
+
+const FVTXT={none:['Sem proposta em andamento','Fecha sozinha quando o cliente confirmar'],incompleto:['Coletando dados do cliente','Falta ficha ou documento'],pode_fechar:['Aguardando o sim do cliente','Fecha sozinha quando ele confirmar'],cartao:['Pagamento no cartão','A Ana envia o link'],pronto:['Fechando a venda','Conferindo e gerando o Pix'],rodando:['Fechando a venda','Gerando o Pix'],pix_gerado:['Venda fechada','Enviando o Pix'],enviado:['Venda fechada, aguardando o cliente pagar','Pix enviado'],pago:['Venda paga','Pix confirmado'],erro:['Erro ao fechar a venda','A Ana precisa ver'],cancelado:['Venda cancelada','']};
+const FV={};setInterval(()=>{if(S&&S.sel&&S.panel)fvLoad(S.sel)},10000);
+async function fvLoad(id){const x=FV[id]||(FV[id]={t:0});if(Date.now()-x.t<8000)return;x.t=Date.now();try{const r=await fetch('https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-jobs',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:(window.csTok&&csTok.get())||'',action:'lead_state',lead_id:id})});if(!r.ok)return;x.s=(await r.json()).state||'none'}catch(e){return}
+ if(S.sel===id){const t=FVTXT[x.s]||FVTXT.none,a=document.getElementById('fvt'),b=document.getElementById('fvs');if(a)a.textContent=t[0];if(b)b.textContent=t[1]}}
 function renderPanel(){
  const x=S.items.find(i=>i.id===S.sel);const pn=$('pn');
  if(!x||!S.panel){pn.hidden=true;return}
  if(pn.dataset.id===x.id&&pn.contains(document.activeElement))return;
- pn.hidden=false;pn.dataset.id=x.id;const q=x.qual,known=q&&q.known?Object.entries(q.known):[],miss=q&&Array.isArray(q.missing)?q.missing:[];
+ pn.hidden=false;pn.dataset.id=x.id;setTimeout(()=>{const c=FV[x.id];if(c&&c.s){const t=FVTXT[c.s]||FVTXT.none,a=document.getElementById('fvt'),b=document.getElementById('fvs');if(a)a.textContent=t[0];if(b)b.textContent=t[1]}fvLoad(x.id)},0);const q=x.qual,known=q&&q.known?Object.entries(q.known):[],miss=q&&Array.isArray(q.missing)?q.missing:[];
  pn.innerHTML=`<h4>Contato</h4><div><b>${esc(x.name)}</b></div><div style="color:var(--blue);font:600 14px var(--fm)">${esc(x.phone||'número não capturado')}</div>
- <div class="fv"><button type="button" class="fvb" disabled aria-disabled="true">💰 Fechar venda<small>Gerar proposta e enviar Pix</small></button><p class="fvs">Em breve</p></div>
+ <div class="fv"><div class="fvb" id="fvb" aria-live="polite">💰 Venda<small id="fvt" style="display:block;font:600 12px var(--fb)">Sem proposta em andamento</small></div><p class="fvs" id="fvs">Fecha sozinha quando o cliente confirmar</p></div>
  <h4>Qualificação</h4><div class="tp">${[['hot','Quente'],['warm','Morno'],['cold','Frio']].map(([k,l])=>`<button data-st="${k}" aria-pressed="${x.l.status===k}">${l}</button>`).join('')}</div>
  <details class="mo" id="mo"${S.moreOpen?' open':''}><summary>Mais detalhes</summary>
  ${known.length?`<h4>O que sabemos</h4><div class="kv">${known.map(([k,v])=>`<span><b>${esc(k)}:</b> ${esc(v)}</span>`).join('')}</div>`:''}
