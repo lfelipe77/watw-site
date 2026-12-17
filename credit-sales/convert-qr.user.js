@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.19
+// @version      0.3.20
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -14,6 +14,8 @@
 // @grant        GM_xmlhttpRequest
 // @grant        GM_registerMenuCommand
 // @connect      olxwhjfcyfljqqjhpiaa.supabase.co
+// @connect      raw.githubusercontent.com
+// @connect      cdnjs.cloudflare.com
 // @run-at       document-idle
 // @noframes
 // ==/UserScript==
@@ -166,6 +168,20 @@
   }
 
   // Pix lido pela imagem do QR (o botao "copiar" nao usa o clipboard normal)
+  // jsQR: o @require nao chegou no escopo do script (typeof undefined); baixa por GM_xmlhttpRequest e avalia
+  async function carregarJsQR() {
+    if (typeof jsQR === 'function') return jsQR;
+    for (const url of ['https://raw.githubusercontent.com/lfelipe77/watw-site/site-v4/credit-sales/vendor/jsQR.js', 'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js']) {
+      const code = await new Promise((res) => GM_xmlhttpRequest({ method: 'GET', url, timeout: 30000, onload: (r) => res(r.status === 200 ? r.responseText : null), onerror: () => res(null), ontimeout: () => res(null) }));
+      if (!code) continue;
+      try {
+        const f = new Function('var define=undefined;var module={exports:{}};var exports=module.exports;' + code + '\n;return (typeof module.exports==="function")?module.exports:(module.exports&&module.exports.default)||module.exports.jsQR||(typeof self!=="undefined"&&self.jsQR)||null;');
+        const fn = f(); if (typeof fn === 'function') return fn;
+      } catch (e) { log('! jsQR nao avaliou: ' + e.message); }
+    }
+    return null;
+  }
+
   async function lerPix() {
     // espera a tela do Pix carregar (ate 25 s); le o copia-e-cola do texto/campos da pagina e, se nao achar, decodifica a imagem do QR
     const PIXRE = /000201[0-9A-Za-z\/.\-:@*+_ ]{60,}?6304[0-9A-Fa-f]{4}/;
@@ -186,11 +202,13 @@
     if (!r && el) {
       try {
         const w = el.naturalWidth || el.width, h = el.naturalHeight || el.height;
-        const k = w < 300 ? Math.ceil(300 / w) : 1;
-        const c = document.createElement('canvas'); c.width = w * k; c.height = h * k;
-        const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(el, 0, 0, w * k, h * k);
-        const d = g.getImageData(0, 0, w * k, h * k);
-        r = typeof jsQR === 'function' ? jsQR(d.data, d.width, d.height) : null;
+        const k = w < 300 ? Math.ceil(300 / w) : 1, mg = 4 * k;
+        const c = document.createElement('canvas'); c.width = w * k + 2 * mg; c.height = h * k + 2 * mg;
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false; g.drawImage(el, mg, mg, w * k, h * k);
+        const d = g.getImageData(0, 0, c.width, c.height);
+        const J = await carregarJsQR();
+        r = J ? J(d.data, d.width, d.height) : null;
+        if (!r) r = J ? J(d.data, d.width, d.height, { inversionAttempts: 'attemptBoth' }) : null;
       } catch (e) {
         log('! canvas bloqueado (' + e.message + '); baixando a imagem do QR');
         try {
@@ -200,7 +218,7 @@
             const c2 = document.createElement('canvas'); c2.width = bmp.width; c2.height = bmp.height;
             const g2 = c2.getContext('2d'); g2.drawImage(bmp, 0, 0);
             const d2 = g2.getImageData(0, 0, c2.width, c2.height);
-            r = typeof jsQR === 'function' ? jsQR(d2.data, d2.width, d2.height) : null;
+            const J2 = await carregarJsQR(); r = J2 ? J2(d2.data, d2.width, d2.height) : null;
           } else log('! imagem do QR nao baixou (src ' + String(src).slice(0, 30) + ')');
         } catch (e2) { log('! QR por download falhou: ' + e2.message); }
       }
