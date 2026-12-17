@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.1
+// @version      0.3.2
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -29,7 +29,7 @@
   const txt = (el) => (el && (el.innerText || el.textContent) || '').replace(/\s+/g, ' ').trim().toLowerCase();
   const vis = (e) => e && (e.offsetParent || e.getClientRects().length);
 
-  const PADRAO = { plano: 'essencial 50%', prazo: '100', profissao: 'autonomo', estadoCivil: 'solteiro', patrimonio: 'nao', renda: '5000,00', aceitaRegulamento: true, pagamento: 'boleto', devolucao: false };
+  const PADRAO = { plano: 'essencial 50%', prazo: '100', profissao: 'autonomo', estadoCivil: 'solteiro', patrimonio: 'nao', renda: '5000,00', docEmissao: '02/02/2022', aceitaRegulamento: true, pagamento: 'boleto', devolucao: false };
   const job = GM_getValue('job', null);                     // {id, lead_id, ficha, started}
   const ficha = job ? Object.assign({}, PADRAO, job.ficha) : null;
 
@@ -174,6 +174,7 @@
       await digitar('profiss', ficha.profissao);
       await digitar('estado civil', ficha.estadoCivil);
       await digitar('data de emiss', ficha.docEmissao);
+      if (!ficha.docNumero) return falhar('falta o numero padrao do documento (confirmar com a Ana).');
       await digitar('nº do documento', ficha.docNumero);
       await digitar('renda', ficha.renda);
       // data de nascimento vem pronta do portal (pelo CPF); sexo nao e perguntado ao cliente: vem da ficha ou do primeiro nome
