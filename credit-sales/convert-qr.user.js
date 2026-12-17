@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.11
+// @version      0.3.12
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -107,7 +107,19 @@
     if (btn.disabled || btn.getAttribute('disabled') !== null) log('! CONTINUAR parece desabilitado');
     log('→ CONTINUAR (botao ' + (btn.tagName || '').toLowerCase() + ')');
     btn.click();
-    for (let t = 0; t < 8; t++) { await sleep(1000); if (location.href !== url0) return true; }
+    let aviso = false;
+    for (let t = 0; t < 12; t++) {
+      await sleep(1000);
+      if (location.href !== url0) return true;
+      // modal "Atencao! Aviso Legal ... um SMS sera enviado ao cliente": o portal avisa o cliente por SMS; basta clicar OK
+      const modal = [...document.querySelectorAll('.swal2-popup,.modal,[role=dialog],div')].filter(vis).filter((e) => /aviso legal/.test(semAcento(e.textContent)))
+        .sort((a, b) => (a.textContent || '').length - (b.textContent || '').length)[0];
+      if (modal && !aviso) {
+        const ok = [...modal.querySelectorAll('button,a,[role=button],input[type=button]')].filter(vis).find((e) => semAcento(e.value || e.textContent).trim() === 'ok')
+          || [...document.querySelectorAll('button')].filter(vis).find((e) => semAcento(e.textContent).trim() === 'ok');
+        if (ok) { log('→ Aviso Legal (SMS de ciencia ao cliente): OK'); ok.click(); aviso = true; GM_setValue('cont_tries', 0); await sleep(1500); }
+      }
+    }
     const erros = [...document.querySelectorAll('.has-error,.is-invalid,.error,.invalid-feedback,.help-block,.text-danger,[class*=erro],[class*=error],.alert-danger,.toast,.swal2-popup')]
       .filter(vis).map((e) => (e.textContent || '').replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 4).join(' | ');
     const nt = (GM_getValue('cont_tries', 0) || 0) + 1; GM_setValue('cont_tries', nt);
