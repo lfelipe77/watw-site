@@ -1,8 +1,8 @@
 // ==UserScript==
-// @name         Credit Sales - Convert+ proposta e Pix (v0.2, MODO TESTE)
+// @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.2.1
-// @description  Percorre o Convert+ da simulacao ate o Pix (campos achados pelo rotulo) e le o Pix pela imagem do QR. Modo teste: nao envia nada ao cliente e nunca confirma a venda sozinho. Nunca faz login.
+// @version      0.3.0
+// @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
 // @require      https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js
@@ -11,36 +11,51 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_deleteValue
+// @grant        GM_xmlhttpRequest
 // @grant        GM_registerMenuCommand
+// @connect      olxwhjfcyfljqqjhpiaa.supabase.co
 // @run-at       document-idle
 // @noframes
 // ==/UserScript==
-// v0.2 (16 dez). Seletores lidos no portal real no teste de 16 dez. Esta versao NAO envia o Pix ao WhatsApp (isso e a etapa 4 do plano).
-// A ficha (dados do cliente) fica so no armazenamento local do Tampermonkey e e apagada ao fim do fluxo. Nada de dados pessoais neste arquivo.
+// v0.3 (17 dez). Fluxo real: job vem do Supabase (botao "Fechar venda"). A ficha so existe no Tampermonkey durante o job e e apagada ao fim.
+// A venda so e confirmada no portal se o job veio autorizado (confirmarOk). Kill switch: sellers.qr_auto_mode='off' => nenhum job e entregue.
+// Nenhum dado pessoal neste arquivo. A senha da pagina e digitada uma vez pelo menu e fica so no Tampermonkey.
 
 (function () {
   'use strict';
   const W = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
-  const DRY = GM_getValue('dry', true);                 // true = so observa: nao clica nem digita
-  const RUN = GM_getValue('run', false);                // true = segue sozinho de tela em tela
-  const CONFIRMAR_VENDA = GM_getValue('confirmar', false); // false = para antes de confirmar a venda (modal "Confirma o pagamento por pix?")
+  const API = 'https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-jobs';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms + Math.random() * 300));
   const txt = (el) => (el && (el.innerText || el.textContent) || '').replace(/\s+/g, ' ').trim().toLowerCase();
   const vis = (e) => e && (e.offsetParent || e.getClientRects().length);
 
-  // Ficha de exemplo SEM dados reais. A ficha real vem do menu "Colar ficha" (JSON) e depois, na etapa 2, do Supabase.
-  // Campos que SEMPRE vem do chat: credito, nome, cpf, sexo, docTipo, docNumero, docEmissao, celular, email, cep, numero, complemento, seguro (perguntar ao lead), foto da CNH. Lista: bem, credito, plano, prazo, cpf, sexo (M/F), profissao (texto da lista), estadoCivil, docTipo, docNumero, docEmissao,
-  //   renda, celular (COM mascara), email, cep, numero, complemento, seguro (true/false), aceitaRegulamento (true so com o sim do cliente), pagamento ('boleto'|'debito'), nome (para a trava)
-  // Padroes decididos pela Ana/Felipe (17 dez): valem quando a ficha nao traz o campo. O resto vem da conversa do WhatsApp.
   const PADRAO = { plano: 'essencial 50%', prazo: '100', profissao: 'autonomo', estadoCivil: 'solteiro', patrimonio: 'nao', renda: '5000,00', aceitaRegulamento: true, pagamento: 'boleto', devolucao: false };
-  const f0 = GM_getValue('ficha', null);
-  const ficha = f0 ? Object.assign({}, PADRAO, f0) : null;
+  const job = GM_getValue('job', null);                     // {id, lead_id, ficha, started}
+  const ficha = job ? Object.assign({}, PADRAO, job.ficha) : null;
 
   const box = document.createElement('div');
-  box.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:99999;width:340px;max-height:55vh;overflow:auto;font:12px/1.4 system-ui;background:#111d;color:#fff;padding:8px 10px;border-radius:8px';
+  box.style.cssText = 'position:fixed;right:8px;bottom:8px;z-index:99999;width:340px;max-height:45vh;overflow:auto;font:12px/1.4 system-ui;background:#111d;color:#fff;padding:8px 10px;border-radius:8px';
   document.documentElement.appendChild(box);
   const log = (m) => { const d = document.createElement('div'); d.textContent = m; box.appendChild(d); box.scrollTop = 1e9; };
-  log('Convert+ v0.2 · ' + (DRY ? 'TESTE (nao clica nem digita)' : 'REAL') + ' · ' + (RUN ? 'automatico' : 'manual') + ' · ficha: ' + (ficha ? 'sim' : 'nao'));
+
+  // ---------- API (Supabase) ----------
+  function api(body) {
+    const password = GM_getValue('pw', '');
+    return new Promise((res) => GM_xmlhttpRequest({
+      method: 'POST', url: API, headers: { 'content-type': 'application/json' },
+      data: JSON.stringify(Object.assign({ password }, body)), timeout: 30000,
+      onload: (r) => { let j = null; try { j = JSON.parse(r.responseText); } catch (e) {} res({ status: r.status, json: j }); },
+      onerror: () => res({ status: 0, json: null }), ontimeout: () => res({ status: 0, json: null }),
+    }));
+  }
+  function baixar(url) {
+    return new Promise((res) => GM_xmlhttpRequest({ method: 'GET', url, responseType: 'blob', timeout: 60000, onload: (r) => res(r.status === 200 ? r.response : null), onerror: () => res(null), ontimeout: () => res(null) }));
+  }
+  async function falhar(msg) {
+    log('■ ERRO: ' + msg);
+    if (job) await api({ action: 'fail', job: job.id, error: msg });
+    GM_deleteValue('job'); // apaga a ficha local
+  }
 
   // ---------- helpers ----------
   const setVal = (el, v) => {
@@ -54,7 +69,6 @@
     const todos = [...document.querySelectorAll(sel)].filter(vis);
     return todos.find((e) => txt(e) === t) || todos.filter((e) => txt(e).includes(t)).sort((a, b) => txt(a).length - txt(b).length)[0];
   };
-  // campo achado pelo texto do rotulo (os nomes dos campos mudam a cada carga)
   const campo = (rotulo) => {
     rotulo = rotulo.toLowerCase();
     const lab = [...document.querySelectorAll('label')].filter(vis).find((l) => txt(l).replace(/[*:]/g, '').trim().startsWith(rotulo));
@@ -63,87 +77,99 @@
     const g = lab.closest('.form-group,.col,[class*=col-],div');
     return g && g.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]),select,textarea');
   };
-  async function agir(desc, fn) { // em teste so descreve
-    if (DRY) { log('✓ faria: ' + desc); return true; }
-    log('→ ' + desc);
-    try { await fn(); } catch (e) { log('✗ erro: ' + e.message); return false; }
-    await sleep(900); return true;
-  }
   async function digitar(rotulo, valor) {
     const el = campo(rotulo);
     if (!el) { log('✗ campo nao achado: ' + rotulo); return false; }
-    return agir('preencher ' + rotulo, async () => {
-      el.focus();
-      if (el.tagName === 'SELECT') {
-        const op = [...el.options].find((o) => txt(o) === String(valor).toLowerCase()) || [...el.options].find((o) => txt(o).includes(String(valor).toLowerCase()));
-        if (!op) throw new Error('opcao nao achada: ' + rotulo);
-        const $ = W.jQuery; $ ? $(el).val(op.value).trigger('change') : setVal(el, op.value);
-      } else setVal(el, String(valor));
-      el.blur();
-    });
+    el.focus();
+    if (el.tagName === 'SELECT') {
+      const op = [...el.options].find((o) => txt(o) === String(valor).toLowerCase()) || [...el.options].find((o) => txt(o).includes(String(valor).toLowerCase()));
+      if (!op) { log('✗ opcao nao achada: ' + rotulo); return false; }
+      const $ = W.jQuery; $ ? $(el).val(op.value).trigger('change') : setVal(el, op.value);
+    } else setVal(el, String(valor));
+    el.blur(); await sleep(500); return true;
   }
   async function clicar(desc, el) {
     if (!el) { log('✗ nao achei: ' + desc); return false; }
-    return agir('clicar ' + desc, async () => el.click());
+    log('→ ' + desc); el.click(); await sleep(1200); return true;
   }
-  const parar = (m) => { GM_setValue('run', false); log('■ PAROU: ' + m); };
 
-  // ---------- trava de nome (cliente errado) ----------
-  // O portal devolve o nome mascarado (ex.: "FEL*** DA S***"). Compara as letras visiveis com o nome da ficha.
+  // trava de nome: o portal devolve o nome mascarado (FEL*** DA S***); compara as letras visiveis com o nome da ficha
   function nomeBate() {
     const el = campo('nome');
     const portal = el ? (el.value || '').trim().toLowerCase() : '';
     if (!portal || !ficha || !ficha.nome) return null;
-    const partesF = ficha.nome.toLowerCase().split(/\s+/);
-    const partesP = portal.split(/\s+/);
-    return partesP.every((p, i) => { const vis = p.replace(/\*+.*$/, ''); return !vis || (partesF[i] || '').startsWith(vis); });
+    const f = ficha.nome.toLowerCase().split(/\s+/), p = portal.split(/\s+/);
+    return p.every((x, i) => { const v = x.replace(/\*+.*$/, ''); return !v || (f[i] || '').startsWith(v); });
   }
 
-  // ---------- Pix pela imagem do QR (o botao "copiar" nao usa o clipboard normal) ----------
+  // foto do documento: baixa do Supabase (URL assinada curta), anexa no input do portal e apaga a copia
+  async function anexarDocumento() {
+    const r = await api({ action: 'doc_url', job: job.id });
+    const d = r.json && r.json.result;
+    if (!d || !d.url) return log('• sem foto do documento no job');
+    const blob = await baixar(d.url);
+    if (!blob) return falhar('nao consegui baixar a foto do documento');
+    const input = document.getElementById('add-documento') || document.querySelector('input[type=file]');
+    if (!input) return falhar('campo de anexo do documento nao achado');
+    const file = new File([blob], d.name || 'documento.jpg', { type: blob.type || 'image/jpeg' });
+    const dt = new DataTransfer(); dt.items.add(file);
+    input.files = dt.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    log('✓ documento anexado');
+    await sleep(2500);
+    await api({ action: 'doc_done', job: job.id }); // apaga a copia no Supabase
+  }
+
+  // Pix lido pela imagem do QR (o botao "copiar" nao usa o clipboard normal)
   async function lerPix() {
     const img = [...document.querySelectorAll('img')].filter(vis).find((i) => /^data:image/.test(i.src) && i.naturalWidth >= 150);
-    if (!img) return log('✗ imagem do QR nao achada');
+    if (!img) return falhar('imagem do QR nao achada');
     const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
     const g = c.getContext('2d'); g.drawImage(img, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height);
     const r = typeof jsQR === 'function' ? jsQR(d.data, d.width, d.height) : null;
-    if (!r || !r.data) return log('✗ nao consegui decodificar o QR');
-    const m = document.body.innerText.match(/Validade[^0-9]*([\d\/]+\s+[\d:]+)/i);
-    const pix = r.data;
-    GM_setValue('pix_len', pix.length);
-    log('✓ Pix lido (' + pix.length + ' caracteres, comeca com ' + pix.slice(0, 6) + ') · validade: ' + (m ? m[1] : '?'));
-    log('Versao 0.2 NAO envia ao WhatsApp. Ficha apagada.');
-    W.__pixCopiaECola = pix; // so em memoria da pagina, para a etapa 4
-    GM_deleteValue('ficha'); GM_setValue('run', false);
-    return pix;
+    if (!r || !r.data) return falhar('nao consegui decodificar o QR');
+    const m = document.body.innerText.match(/Validade[^0-9]*(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/i);
+    const iso = m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00-03:00` : new Date(Date.now() + 55 * 60000).toISOString();
+    const prop = (document.body.innerText.match(/Proposta N°\s*(\d+)/i) || [])[1] || null;
+    const resp = await api({ action: 'pix', job: job.id, pix: r.data, valid_until: iso, proposta: prop, name_ok: GM_getValue('name_ok', false) === true });
+    const res = resp.json && resp.json.result;
+    log(res && res.ok ? (res.sent ? '✓ Pix enviado ao lead pelo WhatsApp' : '✓ Pix guardado (envio desligado: ' + (res.motivo || '') + ')') : '✗ servidor recusou: ' + JSON.stringify(res || resp.status));
+    GM_deleteValue('job'); GM_deleteValue('name_ok');
   }
 
   // ---------- passos por tela ----------
   async function passo() {
     const p = location.pathname;
-    if (!ficha) return log('Sem ficha: use o menu "Colar ficha (JSON)".');
-    if (/\/home/.test(p)) return log('/home: escolha a unidade "Consorcio Nacional Volkswagen" e "Simular / Vender" (ainda manual).');
+    if (Date.now() - job.started > 2 * 3600 * 1000) return falhar('job com mais de 2 horas');
+    if (/\/home/.test(p)) {
+      const un = porTexto('consórcio nacional volkswagen') || porTexto('consorcio nacional volkswagen');
+      if (un) { await clicar('unidade Volkswagen', un); await sleep(1500); }
+      return clicar('Simular / Vender', porTexto('simular / vender') || porTexto('simular'));
+    }
     if (/\/simulacao\/condicoes/.test(p)) {
-      const card = [...document.querySelectorAll('.card.sales-plan')].find((c) => txt(c).includes(ficha.plano || 'essencial 50%') && txt(c).includes('100 m'));
-      return clicar('plano ' + (ficha.plano || 'essencial 50%'), card);
+      const card = [...document.querySelectorAll('.card.sales-plan')].find((c) => txt(c).includes(ficha.plano) && txt(c).includes('100 m'));
+      return clicar('plano ' + ficha.plano, card);
     }
     if (/\/grupos/.test(p)) return clicar('Selecionar grupo', document.querySelector('.btn-selecionar-grupo'));
     if (/\/simulacao/.test(p)) {
-      const $ = W.jQuery; if (!$) return log('✗ jQuery da pagina nao achado');
+      const $ = W.jQuery; if (!$) return falhar('jQuery da pagina nao achado');
       const radios = [...document.querySelectorAll('input.a_produto')];
-      await agir('produto Automoveis, tabela 1394, lista 43, ESSENCIAL, credito ' + ficha.credito, async () => {
-        radios[0] && radios[0].click(); await sleep(1500);
-        $('#tipo_venda').val('1394').trigger('change'); await sleep(2500);
-        $('#tipo_agrupamento').val('43').trigger('change'); await sleep(2500);
-        const ess = [...document.querySelectorAll('label')].find((l) => txt(l) === 'essencial'); ess && ess.click(); await sleep(800);
-        document.getElementById('rangeCredito').noUiSlider.set([ficha.credito, ficha.credito]); await sleep(800);
-      });
+      radios[0] && radios[0].click(); await sleep(1500);
+      $('#tipo_venda').val('1394').trigger('change'); await sleep(2500);
+      $('#tipo_agrupamento').val('43').trigger('change'); await sleep(2500);
+      const ess = [...document.querySelectorAll('label')].find((l) => txt(l) === 'essencial'); ess && ess.click(); await sleep(800);
+      const sl = document.getElementById('rangeCredito');
+      if (!sl || !sl.noUiSlider) return falhar('slider de credito nao achado');
+      sl.noUiSlider.set([Number(ficha.credito), Number(ficha.credito)]); await sleep(800);
       return clicar('Encontrar Grupo', porTexto('encontrar grupo'));
     }
     if (/\/clientes\/cadastro_cliente_pf/.test(p)) {
       const b = nomeBate();
-      if (b === false) return parar('NOME DO PORTAL NAO BATE com a ficha. Cliente errado? Nada foi enviado.');
-      log(b ? '✓ nome do portal bate com a ficha' : '• nome nao conferido (campo vazio)');
+      if (b === false) { GM_setValue('name_ok', false); return falhar('NOME DO PORTAL NAO BATE com o lead. Nada foi enviado.'); }
+      GM_setValue('name_ok', b === true);
+      if (b !== true) return falhar('nome do portal nao pode ser conferido; parei por seguranca');
+      log('✓ nome do portal bate com o lead');
       await digitar('nacionalidade', 'brasil');
       await digitar('profiss', ficha.profissao);
       await digitar('estado civil', ficha.estadoCivil);
@@ -157,64 +183,62 @@
     if (/\/clientes/.test(p)) {
       const inp = [...document.querySelectorAll('input[type=text],input:not([type])')].filter(vis).find((i) => /cpf|cnpj/i.test((i.placeholder || '') + (i.name || '') + (i.id || '')));
       if (!inp) return log('✗ caixa do CPF nao achada (modal "Insira o CPF/CNPJ")');
-      await agir('digitar CPF da ficha', async () => { inp.focus(); setVal(inp, ficha.cpf); });
+      inp.focus(); setVal(inp, String(ficha.cpf).replace(/\D/g, '')); await sleep(600);
       return clicar('confirmar CPF', porTexto('confirmar') || porTexto('continuar'));
     }
     if (/\/enderecos/.test(p)) {
       const cep = document.getElementById('form-address-cep');
-      await agir('CEP', async () => { cep.focus(); setVal(cep, ficha.cep); cep.blur(); await sleep(2500); });
-      await agir('numero e complemento', async () => { setVal(document.getElementById('form-address-number'), ficha.numero); setVal(document.getElementById('form-address-complement'), ficha.complemento || ''); });
+      cep.focus(); setVal(cep, ficha.cep); cep.blur(); await sleep(2500);
+      setVal(document.getElementById('form-address-number'), ficha.numero);
+      setVal(document.getElementById('form-address-complement'), ficha.complemento || '');
       await clicar('Analise previa do rating', document.getElementById('analise-previa'));
-      if (!DRY) { await sleep(3000); const ok = document.querySelector('.btn_confirm'); ok && ok.click(); await sleep(1000); }
+      await sleep(3000); const ok = document.querySelector('.btn_confirm'); ok && ok.click(); await sleep(1000);
       return clicar('Continuar', document.getElementById('a_continuar'));
     }
     if (/simulador_confirmacao/.test(p)) {
-      if (ficha.aceitaRegulamento !== true) return parar('regulamento: falta o "sim" do cliente na ficha.');
+      if (ficha.aceitaRegulamento !== true) return falhar('regulamento: falta o "sim" do cliente.');
       const sim = [...document.querySelectorAll('input[name=terms]')].find((r) => /sim|1|true/i.test(r.value + txt(r.closest('label'))));
-      await clicar('regulamento: Sim (confirmado pelo cliente)', sim);
+      await clicar('regulamento: Sim', sim);
       return clicar('Continuar', document.getElementById('a_continuar'));
     }
     if (/\/seguro/.test(p)) {
       const cb = document.getElementById('aderir-seguro');
-      if (cb && !!cb.checked !== !!ficha.seguro) await clicar('seguro ' + (ficha.seguro ? 'sim' : 'nao'), cb);
-      log('• foto do documento: ainda NAO automatizada (etapa 6).');
-      return parar('anexar documento (etapa 6 do plano).');
+      const quer = String(ficha.seguro).toLowerCase() === 'true' || ficha.seguro === true || String(ficha.seguro).toLowerCase() === 'sim';
+      if (cb && !!cb.checked !== quer) await clicar('seguro ' + (quer ? 'sim' : 'nao'), cb);
+      await anexarDocumento();
+      return clicar('Continuar', document.getElementById('a_continuar'));
     }
     if (/dados_bancarios/.test(p)) {
-      const tipo = ficha.pagamento === 'debito' ? 'debito' : 'boleto';
-      await clicar('pagamento ' + tipo, document.querySelector('input[name=tipo_pagamento][value=' + tipo + ']'));
+      await clicar('pagamento boleto', document.querySelector('input[name=tipo_pagamento][value=boleto]'));
       return clicar('Continuar', document.getElementById('a_continuar'));
     }
     if (/forma_pagamento/.test(p)) {
       await clicar('Pix', document.querySelector('input[name=pix-pagamento]'));
-      if (!CONFIRMAR_VENDA) return parar('antes de confirmar a venda ("Confirma o pagamento por pix?"). Ligue "confirmar" no menu para seguir.');
+      if (ficha.confirmarOk !== true) return falhar('job sem autorizacao para confirmar a venda');
       await clicar('Continuar', porTexto('continuar'));
-      if (!DRY) { await sleep(1500); const c = porTexto('confirmar'); c && c.click(); }
-      return;
+      await sleep(1500);
+      return clicar('Confirmar a venda por Pix', porTexto('confirmar'));
     }
     if (/\/pix/.test(p)) return lerPix();
     log('tela nao prevista: ' + p);
   }
 
-  // ---------- mapa da tela (sem valores digitados) ----------
-  function mapa() {
-    const out = { url: location.pathname, campos: [], botoes: [] };
-    document.querySelectorAll('input,select,textarea').forEach((e) => {
-      if ((!vis(e) && e.type !== 'radio') || e.type === 'password' || e.type === 'hidden') return;
-      const lab = (e.id && document.querySelector('label[for="' + e.id + '"]')) || e.closest('div')?.querySelector('label');
-      out.campos.push({ tag: e.tagName.toLowerCase(), tipo: e.type || '', id: e.id || '', rotulo: lab ? txt(lab).slice(0, 60) : '' });
-    });
-    document.querySelectorAll('button,a.btn,[role=button]').forEach((b) => vis(b) && out.botoes.push(txt(b).slice(0, 50) || b.id));
-    try { navigator.clipboard.writeText(JSON.stringify(out)); log('mapa copiado (' + out.campos.length + ' campos).'); } catch (e) { console.log(out); }
+  // ---------- ciclo ----------
+  async function ciclo() {
+    if (job) { log('Convert+ v0.3 · job em andamento'); return setTimeout(passo, 1500); }
+    if (!GM_getValue('pw', '')) return log('Convert+ v0.3 · falta a senha da pagina (menu do Tampermonkey).');
+    log('Convert+ v0.3 · aguardando "Fechar venda"');
+    const tick = async () => {
+      if (GM_getValue('job', null)) return;
+      const r = await api({ action: 'claim' });
+      const j = r.json && r.json.result;
+      if (j && j.id) { GM_setValue('job', { id: j.id, lead_id: j.lead_id, ficha: j.ficha, started: Date.now() }); location.href = '/AdminConvertMais/ConvertMaisWeb/home'; return; }
+      setTimeout(tick, 20000);
+    };
+    tick();
   }
 
-  GM_registerMenuCommand('Colar ficha (JSON)', () => { const s = prompt('Cole a ficha em JSON'); if (s) { try { GM_setValue('ficha', JSON.parse(s)); location.reload(); } catch (e) { alert('JSON invalido'); } } });
-  GM_registerMenuCommand('Apagar ficha', () => { GM_deleteValue('ficha'); GM_setValue('run', false); location.reload(); });
-  GM_registerMenuCommand('Rodar esta tela', passo);
-  GM_registerMenuCommand('Automatico: ligar/desligar', () => { GM_setValue('run', !RUN); location.reload(); });
-  GM_registerMenuCommand('Teste/real: alternar', () => { GM_setValue('dry', !DRY); location.reload(); });
-  GM_registerMenuCommand('Confirmar venda: alternar (cuidado)', () => { GM_setValue('confirmar', !CONFIRMAR_VENDA); location.reload(); });
-  GM_registerMenuCommand('Mapear tela (copia JSON)', mapa);
-
-  if (RUN) setTimeout(passo, 1500); // so segue sozinho se o modo automatico foi ligado de proposito
+  GM_registerMenuCommand('Definir senha da pagina', () => { const s = prompt('Senha da pagina Credit Sales'); if (s) { GM_setValue('pw', s.trim()); location.reload(); } });
+  GM_registerMenuCommand('Cancelar job atual (apaga ficha)', () => { GM_deleteValue('job'); GM_deleteValue('name_ok'); location.reload(); });
+  ciclo();
 })();
