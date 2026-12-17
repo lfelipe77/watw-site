@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.7.0
+// @version      1.7.1
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -494,6 +494,28 @@
     }));
   }
   let docBusy = false, lastDoc = 0;
+  // Checks that the document photo is readable: size in pixels and sharpness (variance of the Laplacian on a gray copy at most 800 px wide).
+  async function fotoNitida(blob) {
+    try {
+      const bmp = await createImageBitmap(blob);
+      const lado = Math.min(bmp.width, bmp.height);
+      if (lado < 700) return { ok: false, motivo: 'pequena' };
+      const k = Math.min(1, 800 / Math.max(bmp.width, bmp.height));
+      const w = Math.max(8, Math.round(bmp.width * k)), h = Math.max(8, Math.round(bmp.height * k));
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0, w, h);
+      const d = x.getImageData(0, 0, w, h).data;
+      const g = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+      let n = 0, sum = 0, sq = 0;
+      for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++) {
+        const i = yy * w + xx, l = 4 * g[i] - g[i - 1] - g[i + 1] - g[i - w] - g[i + w];
+        n++; sum += l; sq += l * l;
+      }
+      const v = sq / n - (sum / n) * (sum / n);
+      return { ok: v >= 60, motivo: v >= 60 ? '' : 'borrada', v: Math.round(v) };
+    } catch (_) { return { ok: true, motivo: '' }; }
+  }
   async function docTick() {
     if (docBusy || transcribing || reading || busy || paused) return;
     if (Date.now() - lastDoc < 20000) return;
@@ -503,6 +525,8 @@
       for (const it of (todo.items || [])) {
         const a = await audioBlob(it.wa_message_id);
         if (a.err || !a.blob || a.blob.size > 6 * 1024 * 1024) { await cj({ action: 'doc_fail', lead_id: it.lead_id }); continue; }
+        const q = await fotoNitida(a.blob);
+        if (!q.ok) { await cj({ action: 'doc_fail', lead_id: it.lead_id, reason: q.motivo, wa_message_id: it.wa_message_id }); show('foto do documento ' + q.motivo); continue; }
         const mime = String(a.blob.type || (a.mime || '')).startsWith('image/') ? (a.blob.type || a.mime) : 'image/jpeg';
         const r = await cj({ action: 'doc_put', lead_id: it.lead_id, mime, b64: await toB64(a.blob) }, 90000);
         if (r.status === 200 && r.ok) show('documento recebido'); else await cj({ action: 'doc_fail', lead_id: it.lead_id });
