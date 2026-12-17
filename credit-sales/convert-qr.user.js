@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.18
+// @version      0.3.19
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -223,9 +223,10 @@
     }
     if (!r || !r.data) {
       const ims = [...document.querySelectorAll('img,canvas,svg')].filter(vis).map((i) => i.tagName + ':' + (i.naturalWidth || i.width || (i.getBoundingClientRect && Math.round(i.getBoundingClientRect().width))) + ':' + String(i.src || '').slice(0, 20)).slice(0, 6).join(' ');
-      log('! diag: jsQR=' + typeof jsQR + ' codigo=' + (codigo ? 'sim' : 'nao') + ' el=' + (el ? el.tagName : 'nao') + ' midia=[' + ims + ']');
+      const diag = 'jsQR=' + typeof jsQR + ' codigo=' + (codigo ? 'sim' : 'nao') + ' el=' + (el ? el.tagName : 'nao') + ' midia=[' + ims + ']';
+      log('! diag: ' + diag);
+      return falhar('Pix nao lido na tela /pix. diag: ' + diag);
     }
-    if (!r || !r.data) return falhar('Pix nao lido: copia-e-cola, QR e botao copiar falharam na tela /pix');
     const m = document.body.innerText.match(/Validade[^0-9]*(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/i);
     const iso = m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00-03:00` : new Date(Date.now() + 55 * 60000).toISOString();
     const prop = (document.body.innerText.match(/Proposta N°\s*(\d+)/i) || [])[1] || null;
