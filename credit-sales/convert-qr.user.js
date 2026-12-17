@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.17
+// @version      0.3.18
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -394,8 +394,8 @@
       const j = r.json && r.json.result;
       if (j && j.id) {
         GM_setValue('job', { id: j.id, lead_id: j.lead_id, ficha: j.ficha, started: Date.now() });
-        // ja na tela do Pix (venda confirmada): so le o Pix, nunca recomeca a venda
-        if (/\/pix/.test(location.pathname)) { location.reload(); return; }
+        // ja dentro do fluxo da venda: continua nesta tela (nunca volta ao inicio e recomeca a venda)
+        if (/\/(pix|forma_pagamento|dados_bancarios|seguro|simulador_confirmacao|enderecos|clientes\/cadastro_cliente_pf)/.test(location.pathname)) { location.reload(); return; }
         location.href = '/AdminConvertMais/ConvertMaisWeb/home'; return;
       }
       setTimeout(tick, 20000);
