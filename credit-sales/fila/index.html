@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>window.csTok={get(){let t='';try{t=localStorage.getItem('cs-tok')||''}catch(e){}if(!t){const m=document.cookie.match(/(?:^|; )cs-tok=([^;]+)/);t=m?m[1]:''}return t},set(t){try{localStorage.setItem('cs-tok',t)}catch(e){}const d=location.hostname.replace(/^www\./,''),a='; max-age=31536000; path=/; SameSite=Lax; Secure';document.cookie='cs-tok='+t+a+'; domain='+d;if(!/(?:^|; )cs-tok=/.test(document.cookie))document.cookie='cs-tok='+t+a},clear(){try{localStorage.removeItem('cs-tok')}catch(e){}const d=location.hostname.replace(/^www\./,''),x='cs-tok=; max-age=0; path=/';document.cookie=x+'; domain='+d;document.cookie=x}}</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fila da Ana | Credit Sales</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b1526">
+<style>
+:root{color-scheme:dark;--bg:#0b1526;--surface:#122039;--panel:#0e1a30;--ink:#eaf0ff;--mute:#a9b8d6;--rule:#223454;--blue:#8ea0ff;--accent:#4c66ff;--mint:#7cf0c5;--red:#ff6b8b;--hot:#ff7a59;--warm:#ffc857;--fb:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--fb);overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}a{color:var(--blue)}
+.btn{font:600 14px var(--fb);min-height:38px;padding:0 12px;border-radius:12px;border:1px solid var(--rule);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--blue)}.btn.pri{background:var(--mint);border-color:var(--mint);color:#06210f}
+#gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+#gate form{width:min(380px,100%);border:1px solid var(--rule);border-radius:20px;padding:26px;background:var(--surface)}
+#gate h2{margin:0 0 6px}#gate input{width:100%;min-height:46px;border-radius:10px;border:1px solid var(--rule);padding:0 12px;background:var(--panel);margin:10px 0;font-size:16px}
+#gate .btn{width:100%;justify-content:center;min-height:46px}.err{color:var(--red);min-height:1.2em}
+body.locked .app{display:none}body.unlocked #gate{display:none}
+.app{max-width:1100px;margin:0 auto;padding:14px clamp(10px,2vw,24px) 60px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 8px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+.box{border:1px solid var(--rule);background:var(--surface);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.top5 ol{margin:0;padding-left:20px}.top5 li{margin:6px 0}
+.tb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.chip{border:1px solid var(--rule);background:var(--panel);border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;border:1px solid var(--rule);background:var(--surface);border-radius:12px;padding:10px 12px;margin:6px 0}
+.row .nm{font-weight:700}.row .tx{color:var(--mute);font-size:14px;grid-column:1/2;word-break:break-word}
+.row .rt{grid-row:1/3;grid-column:2;text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--panel);border:1px solid var(--rule);color:var(--mute)}
+.tag.hot{color:var(--hot);border-color:var(--hot)}.tag.warm{color:var(--warm);border-color:var(--warm)}
+.call{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule)}.call b{font-variant-numeric:tabular-nums;min-width:52px}
+.sm{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body class="locked">
+<script src="/credit-sales/topo.js"></script>
+<div id="gate"><form id="gf" autocomplete="off"><h2>Fila da Ana</h2><p class="sm" style="margin:0">Mesma senha do painel de conversas.</p><label for="gp" class="sm" style="display:block;margin-top:10px">Senha</label><input id="gp" type="password" autocomplete="current-password"><button class="btn pri" type="submit">Entrar</button><p class="err" id="ge" role="alert"></p></form></div>
+<div class="app">
+ <h1>Fila da Ana</h1>
+ <p class="sub" id="upd">Só quem espera resposta. Quentes primeiro. Leitura apenas: esta página não envia nada.</p>
+ <div class="box top5" id="top5"></div>
+ <div class="tb" id="tb" aria-label="Filtrar por tipo"></div>
+ <div id="main"></div>
+ <h2 id="callh">Ligações</h2>
+ <div class="box" id="calls"></div>
+</div>
+<script>
+{
+const FN='https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-sales-feed';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=3600e3,TZ='America/Sao_Paulo';
+async function feed(pw,x){const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw,...(x||{})})});if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()}
+const tok=()=>{try{return csTok.get()||''}catch(e){return ''}};
+const phoneFmt=p=>{const d=String(p||'').replace(/\D/g,'');if(d.length===13&&d.startsWith('55'))return `(${d.slice(2,4)}) ${d.slice(4,9)}-${d.slice(9)}`;if(d.length===12&&d.startsWith('55'))return `(${d.slice(2,4)}) ${d.slice(4,8)}-${d.slice(8)}`;return p||''};
+const ago=t=>{const m=Math.round((Date.now()-t)/60e3);return m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
+
+// Tipos, do mais urgente ao menos. "ruido" fica escondido por padrão.
+const TYPES=[
+ {k:'docs',t:'Mandou documento ou dados',base:100},
+ {k:'ligacao',t:'Pediu ligação ou horário',base:95},
+ {k:'valor',t:'Pediu valor, parcela ou simulação',base:85},
+ {k:'audio',t:'Áudio sem transcrição',base:75},
+ {k:'confianca',t:'Desconfiança (golpe, taxa, CNPJ)',base:72},
+ {k:'duvida',t:'Dúvida (como funciona, prazo)',base:60},
+ {k:'imovel',t:'Imóvel ou outro produto',base:40},
+ {k:'outro',t:'Outros',base:30},
+ {k:'ruido',t:'Só "ok / obrigado" (escondido)',base:0}];
+const TM=Object.fromEntries(TYPES.map(t=>[t.k,t]));
+const RX={
+ ruido:/^(ok+|okay|obrigad[oa]s?|obg|valeu|vlw|blz|beleza|t[aá] bom|pode deixar|deixa|agrade[cç]o|combinado|certo|show|top|pela|aten[cç][aã]o|ana|voc[eê]|a|boa|bom|dia|tarde|noite|kk+|haha+|amém|abs|abra[cç]o|[\s.!,]|[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D])+$/iu,
+ ligacao:/\b(liga(r|[cç][aã]o)?|me liga|chamada|telefone|falar por voz|[aà]s? \d{1,2}(h|:\d\d|\s?horas?)|\d{1,2}\s?h\b|amanh[aã]|depois do almo[cç]o|estou no trabalho)\b/i,
+ valor:/\b(quanto|valor|parcela|simul|mil\b|por m[eê]s|quais s[aã]o as possibilidades|entrada|lance)\b|R\$\s?\d/i,
+ confianca:/\b(golpe|confi[aá]vel|confian[cç]a|cnpj|fraude|verdade|taxa|spc|serasa|empresa existe|√|isso [eé] (real|s[eé]rio))\b/i,
+ imovel:/\b(im[oó]vel|casa|terreno|apartamento|lote|carro|caminh[aã]o|sítio|s[ií]tio)\b/i,
+ dados:/\b\d{3}\.\d{3}\.\d{3}-?\d{2}\b|[\w.+-]+@[\w-]+\.[a-z]{2,}|\b\d{5}-\d{3}\b/i};
+
+function classify(l,ms){
+ // tudo o que o cliente mandou depois da última mensagem nossa
+ let i=ms.length;while(i>0&&ms[i-1].direction==='in')i--;
+ const ins=ms.slice(i).filter(m=>m.direction==='in');
+ if(!ins.length)return null;
+ const txt=ins.map(m=>(m.transcript||m.body||'')).join(' \n ').trim();
+ const types=ins.map(m=>m.msg_type);
+ const semTr=ins.some(m=>(m.msg_type==='ptt'||m.msg_type==='audio')&&!m.transcript);
+ const midia=ins.some(m=>m.msg_type==='image'||m.msg_type==='document'||m.msg_type==='video'||m.msg_type==='ptv');
+ let k;
+ if(midia||RX.dados.test(txt))k='docs';
+ else if(RX.ligacao.test(txt)&&!/^\d+[\s.,]*$/.test(txt))k='ligacao';
+ else if(semTr&&txt.replace(/\[[^\]]*\]/g,'').trim().length<4)k='audio';
+ else if(RX.confianca.test(txt))k='confianca';
+ else if(RX.valor.test(txt))k='valor';
+ else if(RX.imovel.test(txt))k='imovel';
+ else if(txt.length<=40&&RX.ruido.test(txt.replace(/\[[^\]]*\]/g,'').trim())&&!txt.includes('?'))k='ruido';
+ else if(txt.includes('?')||/\b(como|quando|quanto tempo|funciona|explicar|entender)\b/i.test(txt))k='duvida';
+ else k='outro';
+ if(semTr&&k!=='audio'&&k!=='docs'&&k!=='ligacao')k=k==='ruido'?'audio':k;
+ const at=Date.parse(ins[ins.length-1].sent_at);
+ const q=l.qual&&typeof l.qual==='object'?l.qual:{};
+ let sc=TM[k].base+(l.status==='hot'||q.temp==='hot'?20:l.status==='warm'?8:0);
+ const hrs=(Date.now()-at)/H;
+ sc+=hrs<24?Math.max(0,10-hrs/2.4):Math.max(-10,-(hrs-24)/12);
+ return {k,sc,at,txt:txt.replace(/\s+/g,' ').slice(0,200),semTr,human:!!(q.human_hold||q.ana_atendendo&&Date.now()-Date.parse(q.ana_atendendo)<H)};
+}
+
+let ITEMS=[],FILT='',SHOWRUIDO=false;
+function build(d){
+ const MS=new Map();(d.messages||[]).forEach(m=>{(MS.get(m.lead_id)||MS.set(m.lead_id,[]).get(m.lead_id)).push(m)});
+ const out=[];
+ (d.leads||[]).forEach(l=>{
+  if(!l.needs_reply||l.opted_out||l.status==='sold'||l.status==='not-lead'||l.crm_stage==='fechado')return;
+  const ms=(MS.get(l.id)||[]).filter(m=>m.msg_type!=='revoked');
+  const c=classify(l,ms);if(!c)return;
+  out.push({l,c,name:/^[\s+()\d-]{8,}$/.test(l.display_name||'')?phoneFmt(l.phone||l.display_name):(l.display_name||phoneFmt(l.phone))});
+ });
+ return out.sort((a,b)=>b.c.sc-a.c.sc);
+}
+const row=it=>`<div class="row"><div><span class="nm">${esc(it.name)}</span> ${it.l.status==='hot'?'<span class="tag hot">quente</span>':it.l.status==='warm'?'<span class="tag warm">morno</span>':''} ${it.c.semTr?'<span class="tag">áudio sem texto</span>':''} ${it.c.human?'<span class="tag">Ana já está falando</span>':''}</div><div class="rt"><span class="sm">espera ${ago(it.c.at)}</span><a class="btn" href="../conversas/#lead=${it.l.id}">Abrir</a></div><div class="tx">${esc(it.c.txt||'(sem texto)')}</div></div>`;
+function nextBizDay(){
+ // próximo dia útil em São Paulo (sáb/dom pulam para segunda)
+ let d=new Date(Date.now()-3*H);d.setUTCHours(0,0,0,0);
+ do{d=new Date(d.getTime()+24*H)}while([0,6].includes(d.getUTCDay()));
+ return d;
+}
+function render(){
+ const act=ITEMS.filter(i=>i.c.k!=='ruido');
+ const ru=ITEMS.filter(i=>i.c.k==='ruido');
+ // 5 maiores oportunidades
+ const t5=act.slice(0,5);
+ $('top5').innerHTML='<b>5 maiores oportunidades agora</b>'+(t5.length?'<ol>'+t5.map(i=>`<li><b>${esc(i.name)}</b>: ${esc(TM[i.c.k].t.toLowerCase())}, espera ${ago(i.c.at)}. <span class="sm">“${esc(i.c.txt.slice(0,80))}”</span> <a href="../conversas/#lead=${i.l.id}">abrir</a></li>`).join('')+'</ol>':'<p class="sm">Nada esperando.</p>');
+ // chips
+ const cnt={};act.forEach(i=>cnt[i.c.k]=(cnt[i.c.k]||0)+1);
+ $('tb').innerHTML=`<button class="chip" data-k="" aria-pressed="${FILT===''}">Todos (${act.length})</button>`+TYPES.filter(t=>t.k!=='ruido'&&cnt[t.k]).map(t=>`<button class="chip" data-k="${t.k}" aria-pressed="${FILT===t.k}">${esc(t.t)} (${cnt[t.k]})</button>`).join('')+(ru.length?`<button class="chip" data-k="__r" aria-pressed="${SHOWRUIDO}">${SHOWRUIDO?'Esconder':'Mostrar'} “ok/obrigado” (${ru.length})</button>`:'');
+ let h='';
+ TYPES.filter(t=>t.k!=='ruido'&&(!FILT||FILT===t.k)).forEach(t=>{const g=act.filter(i=>i.c.k===t.k);if(g.length)h+=`<h2>${esc(t.t)} <span class="sm">${g.length}</span></h2>`+g.map(row).join('')});
+ if(SHOWRUIDO&&ru.length)h+=`<h2>Só "ok / obrigado" <span class="sm">${ru.length}</span></h2>`+ru.map(row).join('');
+ $('main').innerHTML=h||'<p class="sm">Fila vazia.</p>';
+ // ligações do próximo dia útil: quem pediu ligação + quentes sem resposta, 10h às 17h, 15 min cada, sem 12h-13h30
+ const bd=nextBizDay();const dia=bd.toLocaleDateString('pt-BR',{timeZone:'UTC',weekday:'long',day:'2-digit',month:'2-digit'});
+ const cand=act.filter(i=>i.c.k==='ligacao'||(i.l.status==='hot'&&['valor','docs','duvida','confianca'].includes(i.c.k))).slice(0,14);
+ let mins=10*60;const slots=cand.map(i=>{if(mins>=12*60&&mins<13*60+30)mins=13*60+30;const s=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');mins+=15;return s});
+ $('callh').textContent='Ligações de '+dia;
+ $('calls').innerHTML=cand.length?cand.map((i,n)=>`<div class="call"><b>${slots[n]}</b><div><b style="min-width:0">${esc(i.name)}</b> <span class="sm">${esc(phoneFmt(i.l.phone))}</span><br><span class="sm">${esc(TM[i.c.k].t)}: “${esc(i.c.txt.slice(0,90))}”</span></div></div>`).join('')+'<p class="sm">Horários sugeridos dentro do comercial (10h às 17h, pausa no almoço). Confirme com o cliente antes; nada é agendado automaticamente.</p>':'<p class="sm">Ninguém para ligar.</p>';
+ $('upd').textContent=`${ITEMS.length} esperando resposta (${ru.length} só "ok/obrigado"). Atualizado ${new Date().toLocaleTimeString('pt-BR',{timeZone:TZ,hour:'2-digit',minute:'2-digit'})}. Leitura apenas: esta página não envia nada.`;
+}
+$('tb').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;if(k==='__r')SHOWRUIDO=!SHOWRUIDO;else FILT=k;render()});
+async function load(pw){const d=await feed(pw);ITEMS=build(d);document.body.className='unlocked';render()}
+$('gf').addEventListener('submit',async e=>{e.preventDefault();$('ge').textContent='';try{const d=await feed($('gp').value.trim(),{remember:true});if(d.token)csTok.set(d.token);ITEMS=build(d);document.body.className='unlocked';render()}catch(x){$('ge').textContent=x==='bad'?'Senha incorreta.':'Sem conexão com o servidor.'}});
+(async()=>{const t=tok();if(t){try{await load(t)}catch(x){if(x==='bad')csTok.clear()}}})();
+setInterval(async()=>{if(document.body.className==='unlocked'&&!document.hidden){try{await load(tok())}catch(e){}}},60000);
+}
+</script>
+</body>
+</html>
