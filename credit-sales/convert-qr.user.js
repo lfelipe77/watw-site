@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.21
+// @version      0.3.22
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -260,6 +260,9 @@
     const res = resp.json && resp.json.result;
     log(res && res.ok ? (res.sent ? '✓ Pix enviado ao lead pelo WhatsApp' : '✓ Pix guardado (envio desligado: ' + (res.motivo || '') + ')') : '✗ servidor recusou: ' + JSON.stringify(res || resp.status));
     GM_deleteValue('job'); GM_deleteValue('name_ok');
+    // so clica em Continuar depois que o servidor aceitou o Pix (nunca antes de o codigo estar salvo e enviado)
+    if (res && res.ok) { await sleep(2500); const cont = [...document.querySelectorAll('button,a,[role=button]')].filter(vis).find((e) => semAcento(e.textContent).trim() === 'continuar'); if (cont) { cont.scrollIntoView({ block: 'center' }); await clicar('Continuar (Pix ja enviado ao lead)', cont); } else log('! botao Continuar nao encontrado'); }
+    else log('! servidor nao aceitou o Pix: NAO cliquei em Continuar');
   }
 
   // ---------- passos por tela ----------
