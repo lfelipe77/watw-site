@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.15
+// @version      0.3.16
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -168,23 +168,42 @@
   // Pix lido pela imagem do QR (o botao "copiar" nao usa o clipboard normal)
   async function lerPix() {
     // espera a tela do Pix carregar (ate 25 s); le o copia-e-cola do texto/campos da pagina e, se nao achar, decodifica a imagem do QR
+    const PIXRE = /000201[0-9A-Za-z\/.\-:@*+_ ]{60,}?6304[0-9A-Fa-f]{4}/;
+    const noHtml = () => {
+      const h = document.documentElement.outerHTML.replace(/&amp;/g, '&').replace(/\s+/g, '');
+      const m = h.match(PIXRE); return m ? m[0] : null;
+    };
     const copiaCola = () => {
+      const h = noHtml(); if (h) return h;
       const fontes = [...document.querySelectorAll('input,textarea')].map((e) => e.value || '').concat([document.body.innerText || '']);
       for (const f of fontes) { const m = String(f).replace(/\s+/g, '').match(/000201[0-9A-Za-z\/.\-:@*+_ ]{60,}?6304[0-9A-Fa-f]{4}/); if (m) return m[0]; }
       return null;
     };
-    const imgQR = () => [...document.querySelectorAll('img,canvas')].filter(vis).find((i) => (i.naturalWidth || i.width) >= 120 && (i.tagName === 'CANVAS' || /^(data:|blob:|https?:)/.test(i.src)));
+    const imgQR = () => [...document.querySelectorAll('img,canvas')].filter(vis).find((i) => i.getBoundingClientRect().width >= 120 && (i.tagName === 'CANVAS' || /^(data:|blob:|https?:)/.test(i.src)) && !/logo|bradesco|\.svg/i.test(i.src));
     let codigo = null, el = null;
     for (let t = 0; t < 25 && !codigo && !el; t++) { codigo = copiaCola(); el = imgQR(); if (!codigo && !el) await sleep(1000); }
     let r = codigo ? { data: codigo } : null;
     if (!r && el) {
       try {
         const w = el.naturalWidth || el.width, h = el.naturalHeight || el.height;
-        const c = document.createElement('canvas'); c.width = w; c.height = h;
-        const g = c.getContext('2d'); g.drawImage(el, 0, 0);
-        const d = g.getImageData(0, 0, w, h);
+        const k = w < 300 ? Math.ceil(300 / w) : 1;
+        const c = document.createElement('canvas'); c.width = w * k; c.height = h * k;
+        const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(el, 0, 0, w * k, h * k);
+        const d = g.getImageData(0, 0, w * k, h * k);
         r = typeof jsQR === 'function' ? jsQR(d.data, d.width, d.height) : null;
-      } catch (e) { log('! nao deu para ler a imagem do QR: ' + e.message); }
+      } catch (e) {
+        log('! canvas bloqueado (' + e.message + '); baixando a imagem do QR');
+        try {
+          const src = el.src; const blob = src && /^blob:/.test(src) ? await (await fetch(src)).blob() : (src ? await baixar(src) : null);
+          if (blob) {
+            const bmp = await createImageBitmap(blob);
+            const c2 = document.createElement('canvas'); c2.width = bmp.width; c2.height = bmp.height;
+            const g2 = c2.getContext('2d'); g2.drawImage(bmp, 0, 0);
+            const d2 = g2.getImageData(0, 0, c2.width, c2.height);
+            r = typeof jsQR === 'function' ? jsQR(d2.data, d2.width, d2.height) : null;
+          } else log('! imagem do QR nao baixou (src ' + String(src).slice(0, 30) + ')');
+        } catch (e2) { log('! QR por download falhou: ' + e2.message); }
+      }
     }
     if (!r || !r.data) {
       // 3o caminho: clica em "Copiar codigo do QR Code" e captura o texto que a pagina manda para a area de transferencia
@@ -201,6 +220,10 @@
         if (!cap && W.navigator.clipboard && W.navigator.clipboard.readText) { try { cap = await W.navigator.clipboard.readText(); } catch (e) {} }
       } catch (e) { log('! copia do codigo falhou: ' + e.message); }
       if (cap && /000201/.test(cap)) r = { data: cap.replace(/\s+/g, '') };
+    }
+    if (!r || !r.data) {
+      const ims = [...document.querySelectorAll('img,canvas,svg')].filter(vis).map((i) => i.tagName + ':' + (i.naturalWidth || i.width || (i.getBoundingClientRect && Math.round(i.getBoundingClientRect().width))) + ':' + String(i.src || '').slice(0, 20)).slice(0, 6).join(' ');
+      log('! diag: jsQR=' + typeof jsQR + ' codigo=' + (codigo ? 'sim' : 'nao') + ' el=' + (el ? el.tagName : 'nao') + ' midia=[' + ims + ']');
     }
     if (!r || !r.data) return falhar('Pix nao lido: copia-e-cola, QR e botao copiar falharam na tela /pix');
     const m = document.body.innerText.match(/Validade[^0-9]*(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/i);
