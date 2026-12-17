@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.16
+// @version      0.3.17
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -362,7 +362,11 @@
       if (!modal) { log('! modal "Confirma o pagamento por pix" nao apareceu'); return false; }
       // so confirma a venda no portal se o job esta autorizado e o pagamento e Pix (checado acima e aqui)
       if (ficha.confirmarOk !== true || /^cart/i.test(String(ficha.pagamento || ''))) return falhar('job sem autorizacao ou pagamento nao e Pix: venda NAO confirmada');
-      const bt = [...modal.querySelectorAll('button,a,[role=button],input[type=button]')].filter(vis).find((e) => semAcento(e.value || e.textContent).trim() === 'confirmar');
+      // o "modal" achado pelo texto e so o paragrafo: sobe ate o container que tem o botao CONFIRMAR
+      const achaBt = (raiz) => [...raiz.querySelectorAll('button,a,[role=button],input[type=button],input[type=submit]')].filter(vis).find((e) => semAcento(e.value || e.textContent).trim() === 'confirmar');
+      let bt = null;
+      for (let c = modal, k = 0; c && !bt && k < 8; c = c.parentElement, k++) bt = achaBt(c);
+      if (!bt) bt = achaBt(document);
       if (!bt) return falhar('botao CONFIRMAR do modal nao achado');
       bt.scrollIntoView({ block: 'center' });
       log('→ Confirmar a venda por Pix (modal)');
