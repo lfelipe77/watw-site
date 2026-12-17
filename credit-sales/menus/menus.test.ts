@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { MENUS, renderMenu, parseMenuReply, whichMenu, type OfferCtx } from "./menus";
+import { MENUS, renderMenu, parseMenuReply, whichMenu, knownForDrafter, deriveKnown, type OfferCtx } from "./menus";
 
 const pick = (t: string, m: any) => { const r = parseMenuReply(t, m); return r.kind === "pick" ? r.options.map((o) => o.n) : r.kind; };
 
@@ -70,4 +70,20 @@ test("quando NÃO oferecer", () => {
   expect(whichMenu({ ...base, unanswered: 2 })).toBeNull();
   expect(whichMenu({ ...base, known: { bem: "moto", moto: "Z900", parcela: "588" } })).toBeNull();
   expect(whichMenu({ ...base, known: { valor: true } })).toBeNull();
+});
+
+test("ponte com o known do drafter", () => {
+  const r = parseMenuReply("5", "B");
+  if (r.kind !== "pick") throw new Error("esperava pick");
+  const k = knownForDrafter(r.options);
+  expect(k["Produto"]).toBe("Z900");
+  expect(k["Valor da carta"]).toBe("R$ 60.000");
+  expect(k["Parcela"]).toBe("R$ 588");
+  expect(deriveKnown({})).toEqual({});
+  expect(deriveKnown({ Produto: "moto" })).toEqual({ bem: "moto" });
+  expect(deriveKnown({ Produto: "Z900", Parcela: "R$ 588" }).moto).toBeTruthy();
+  expect(deriveKnown({ Produto: "carro", "Valor da carta": "80 mil" })).toMatchObject({ bem: "carro", valor: true });
+  const c = parseMenuReply("7", "C");
+  if (c.kind !== "pick") throw new Error("esperava pick");
+  expect(knownForDrafter(c.options)["Parcela"]).toContain("Ana passa");
 });

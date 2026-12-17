@@ -1,0 +1,117 @@
+--- /tmp/drafter/index.v39.ts	2026-12-17 13:47:46.082395783 +0000
++++ /tmp/drafter/index.ts	2026-12-17 13:47:55.126116951 +0000
+@@ -13,12 +13,14 @@
+ // v36 (14/12, Felipe OK): 6 new Ana audios are never picked by the model (NEVER guard), resp-primeira-parcela needs a keyword, retomada style = Ana's real style. v35 = rollback.
+ // v37/v38 (16/12): paragraphs + moderate *bold*, only when sellers.format_mode='on' (default 'off' = identical to v36). See FORMAT_NOTE / tidyFormat.
+ // v39 (16/12, Felipe OK): code guard guardReply on top of v38: sentences that name Felipe, ask the moto's year or say "crédito aprovado" are removed from the reply; such a draft is never safe and is flagged for Ana (qual.guard). v38 = rollback.
++// v40 (17/12, Felipe OK): numbered menus (menus.ts), only when sellers.menu_mode is draft or live (default off = identical to v39). draft: the menu is a draft Ana approves; live: fixed menus go out through SQL menu_send. v39 = rollback.
+ const MODEL = Deno.env.get("DRAFT_MODEL") || "claude-haiku-5-5";
+ const SMART = Deno.env.get("SMART_MODEL") || "claude-sonnet-5-5";
+ const MAX_SMART = 6; // Sonnet calls per run, at most
+ const WAIT_AUDIO_MIN = 15; // minutes to wait for Whisper before giving up on an audio
+ 
+ import { PLAYBOOK } from "./playbook.ts";
++import { MENUS, renderMenu, parseMenuReply, whichMenu, knownForDrafter, deriveKnown } from "./menus.ts";
+ 
+ // removes every emoji (and joiners/variation selectors) and tidies the spaces left behind
+ const noEmoji = (s: string) => s.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}]/gu, "").replace(/[ \t]+([.,!?;:])/g, "$1").replace(/[ \t]{2,}/g, " ").split("\n").map((l) => l.trim()).join("\n").trim();
+@@ -189,8 +191,14 @@
+   let b: any = {}; try { b = await req.json(); } catch (_) {}
+   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+   // 16/12: formatting flag (default off = same output as v36)
+-  const { data: fsel } = await db.from("sellers").select("format_mode").eq("display_name", "Ana").maybeSingle();
++  const { data: fsel } = await db.from("sellers").select("format_mode,menu_mode").eq("display_name", "Ana").maybeSingle();
+   const FORMAT = fsel?.format_mode === "on";
++  const MENU_MODE = (["draft", "live"].includes(fsel?.menu_mode) ? fsel?.menu_mode : "off") as "off" | "draft" | "live";
++  // "amanhã" or "na segunda" (Friday, Saturday): calls only on the next business day
++  const brt = new Date(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo" }));
++  const hourBRT = brt.getHours();
++  const diaLigacao = [5, 6].includes(brt.getDay()) ? "na segunda" : "amanhã";
++  const menuSent = (conv: any[], id: string) => conv.filter((m) => m.direction === "out" && String(m.body || "").includes(MENUS[id as keyof typeof MENUS].question)).pop();
+   const fmt = (s: string) => (FORMAT ? tidyFormat(s) : s);
+   const openNote = FORMAT ? OPENING_NOTE.split(OPEN_FIXED).join(OPEN_FIXED_FMT) : OPENING_NOTE;
+   // moto videos Felipe uploaded to the private storage bucket "motos" (<file>.mp4)
+@@ -278,7 +286,27 @@
+         await db.from("leads").update({ draft_safe: false }).eq("id", id);
+         return { id, waiting: "transcricao" };
+       }
+-      const prompt = `${c.head}\n\n${c.opening ? openNote + "\n\n" : ""}Escreva o rascunho para a última mensagem do LEAD.`;
++      // v40: reply to a numbered menu we sent ("2", "opção 5"); any inbound after the menu counts as its answer
++      const mq = c.lead.qual && typeof c.lead.qual === "object" ? c.lead.qual : {};
++      let menuNote = "", pickKnown: Record<string, string> = {}, forcedNext: string | null = null, menuQual: Record<string, unknown> = {};
++      if (MENU_MODE !== "off" && mq.menu && !mq.menu.answered && MENUS[mq.menu.id as keyof typeof MENUS]) {
++        const sentMsg = menuSent(c.conv, mq.menu.id);
++        if (sentMsg && new Date(lastIn.sent_at) > new Date(sentMsg.sent_at) && Date.now() - new Date(sentMsg.sent_at).getTime() < 24 * 3600e3) {
++          const isAudio = /^\[áudio/.test(lastIn.body || "");
++          const r = isAudio ? ({ kind: "none" } as const) : parseMenuReply(String(lastIn.body || ""), mq.menu.id);
++          menuQual = { menu: { ...mq.menu, answered: true, picked: r.kind === "pick" ? r.options.map((o) => o.n) : [] }, menu_unanswered: 0 };
++          if (r.kind === "pick") {
++            menuNote = `\n\nO lead escolheu ${r.options.length > 1 ? "as opções" : "a opção"} ${r.options.map((o) => o.n).join(" e ")} do menu "${MENUS[mq.menu.id as keyof typeof MENUS].question}". Fatos (use SÓ estes valores de carta e parcela, nunca fale de teto): ${r.options.map((o) => o.fact).join(" ")} Escreva a ponte curta como a Ana, 1 ou 2 frases, terminando com UMA pergunta.`;
++            pickKnown = knownForDrafter(r.options);
++            forcedNext = r.options.find((o) => o.next)?.next || null;
++          } else if (r.kind === "out_of_range") {
++            const bad = "Não entendi, pode me dizer o número da opção?";
++            await db.from("leads").update({ draft_reply: bad, draft_safe: false, draft_handoff: false, draft_action: "O lead respondeu um número que não existe no menu. ", draft_for_msg: lastIn.wa_message_id, draft_updated_at: new Date().toISOString(), qual: { ...mq, menu: mq.menu } }).eq("id", id);
++            return { id, ok: true, menu: "out_of_range" };
++          }
++        }
++      }
++      const prompt = `${c.head}\n\n${c.opening ? openNote + "\n\n" : ""}Escreva o rascunho para a última mensagem do LEAD.${menuNote}`;
+       const a = await ask(prompt);
+       if ("error" in a) return { id, ...a };
+       let d = a.d, model = "haiku";
+@@ -302,26 +330,49 @@
+       const video = (reply || answer) && !c.opening ? pickVideo(d.video) : null;
+       const safe = check(d, reply) && !audioOnly && !video && !answer && !c.opening && !blocked;
+       const temp = ["hot", "warm", "cold"].includes(d.temp) ? d.temp : null;
++      // v40: offer a numbered menu (menus.ts decides). draft = menu becomes the draft; live = SQL menu_send queues it after the update below
++      let menuOffer: string | null = null;
++      if (MENU_MODE !== "off" && !c.opening && !blocked && !answer && !video && !audioOnly && d.temp !== "stop" && d.temp !== "not_lead") {
++        const known = deriveKnown({ ...(mq.known || {}), ...(d.known || {}), ...pickKnown });
++        const lastOutAt = [...c.conv].reverse().find((m) => m.direction === "out");
++        const anaActive = !!lastOutAt && Date.now() - new Date(lastOutAt.sent_at).getTime() < 10 * 60000;
++        const bodyNew = String(newIn || "");
++        const m: string | null = forcedNext || whichMenu({
++          mode: MENU_MODE, hourBRT, anaActive, objection: /golpe|fraude|confi[aá]ve|desconfi|reclam|procon|n[aã]o quero|para de|\bpare\b|\bsair\b|incomod|chato|spam|denunc/i.test(bodyNew) || d.handoff === true, lastInboundAudio: /^\[áudio/.test(lastIn.body || ""), lastInboundLen: bodyNew.length,
++          pending: false, unanswered: Number(mq.menu_unanswered || 0), known,
++          wantsCall: /\bliga|liga[cç][aã]o|telefon|me chama|falar (com|direto)|chamada/i.test(bodyNew),
++          closeToBuy: /quero (contratar|fechar|comprar|entrar)|como (eu )?(fa[cç]o|contrato)|vamos fechar|pode fechar|bora fechar/i.test(bodyNew),
++          openQuestion: /como funciona|me explica|explica melhor|n[aã]o entend/i.test(bodyNew),
++        });
++        // a lead who asked something specific gets the answer, not a menu (unless it is the generic "how does it work")
++        const specificQ = /\?/.test(bodyNew) && !/como funciona|me explica|explica melhor|n[aã]o entend/i.test(bodyNew) && !forcedNext;
++        if (m && !specificQ && !menuSent(c.conv, m)) menuOffer = m;
++      }
++      const menuText = menuOffer && MENU_MODE === "draft" ? renderMenu(menuOffer as any, { fmt: FORMAT, dia: diaLigacao }) : null;
+       // CRM record written by the feed (qual.pergunta / qual.audio_enviado) must survive a new draft
+       const pq = c.lead.qual && typeof c.lead.qual === "object" ? c.lead.qual : {};
+       const keep: Record<string, unknown> = {};
+       if (pq.pergunta) keep.pergunta = pq.pergunta;
+       if (pq.audio_enviado) keep.audio_enviado = pq.audio_enviado;
++      if (mq.menu) keep.menu = mq.menu; // menu state must survive a new draft
++      if (mq.menu_unanswered) keep.menu_unanswered = mq.menu_unanswered;
+       const upd: Record<string, unknown> = {
+-        draft_reply: reply || null,
+-        draft_action: (blocked ? GUARD_MSG(g.hits) : "") + (answer ? "Ouça e aprove o áudio de resposta (" + (answers.find((x) => x.key === answer)?.title || answer) + "). " : "") + String(d.action || "").slice(0, 300) || null,
++        draft_reply: menuText || reply || null,
++        draft_action: (menuText ? "Menu " + menuOffer + " (opções numeradas) pronto: aprove para mandar. " : "") + (blocked ? GUARD_MSG(g.hits) : "") + (answer ? "Ouça e aprove o áudio de resposta (" + (answers.find((x) => x.key === answer)?.title || answer) + "). " : "") + String(d.action || "").slice(0, 300) || null,
+         draft_handoff: !!d.handoff || audioOnly || blocked,
+-        draft_safe: safe,
++        draft_safe: menuText ? false : safe,
+         draft_for_msg: lastIn.wa_message_id,
+         draft_updated_at: new Date().toISOString(),
+         next_step: String(d.next_question || "").slice(0, 300) || null,
+-        qual: { ...keep, temp: d.temp, known: d.known || {}, missing: Array.isArray(d.missing) ? d.missing : [], next_question: d.next_question || null, video, audio: answer, model, ...(c.opening ? { opening: true } : {}), ...(blocked ? { guard: g.hits } : {}) },
++        qual: { ...keep, ...menuQual, ...(menuText ? { menu: { id: menuOffer, at: new Date().toISOString(), answered: false } } : {}), temp: d.temp, known: { ...(d.known || {}), ...pickKnown }, missing: Array.isArray(d.missing) ? d.missing : [], next_question: d.next_question || null, video, audio: answer, model, ...(c.opening ? { opening: true } : {}), ...(blocked ? { guard: g.hits } : {}) },
+       };
+       if (temp && c.lead.status !== "sold") upd.status = temp;
+       if (d.temp === "not_lead") upd.status = "not-lead";
+       if (d.temp === "stop") { upd.opted_out = true; }
+       await db.from("leads").update(upd).eq("id", id);
+-      return { id, ok: true, safe, temp: d.temp, video, audio: answer, model, opening: c.opening, guard: blocked ? g.hits : undefined };
++      let menuRes: unknown;
++      if (menuOffer && MENU_MODE === "live") { const { data: mr } = await db.rpc("menu_send", { p_lead: id, p_menu: menuOffer, p_dia: diaLigacao }); menuRes = mr; }
++      return { id, ok: true, safe, temp: d.temp, video, audio: answer, model, opening: c.opening, guard: blocked ? g.hits : undefined, ...(menuOffer ? { menu: menuOffer, menu_res: menuRes } : {}) };
+     } catch (e) {
+       return { id, error: String(e).slice(0, 200) };
+     }
