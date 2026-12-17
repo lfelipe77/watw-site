@@ -196,3 +196,37 @@ export function whichMenu(c: OfferCtx): MenuId | null {
   if (!k.carta && !k.parcela) return "C";
   return null;
 }
+
+// ---------- ponte com o lead-drafter (chaves de "known" do drafter são livres: Produto, Valor da carta, Parcela, Ligação) ----------
+
+const KNOWN_KEYS: Record<string, string> = { bem: "Produto", moto: "Produto", carta: "Valor da carta", parcela: "Parcela", ligacao: "Ligação", primeira: "Primeira parcela" };
+
+/** Converte o que a opção escolhida registra para o formato de leads.qual.known do drafter. */
+export function knownForDrafter(options: MenuOption[]): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const o of options) for (const [k, v] of Object.entries(o.known || {})) {
+    const key = KNOWN_KEYS[k];
+    if (!key) continue;
+    if (k === "carta") out[key] = "R$ " + Number(v).toLocaleString("pt-BR");
+    else if (k === "parcela") out[key] = v === "acima" ? "acima da tabela (Ana passa o valor)" : "R$ " + v;
+    else out[key] = v; // moto sobrescreve bem
+  }
+  return out;
+}
+
+/** Lê o known livre do drafter e devolve o que o whichMenu precisa. */
+export function deriveKnown(known: Record<string, string> | undefined | null): OfferCtx["known"] {
+  const k = known || {};
+  const prod = norm(String(k["Produto"] || ""));
+  const out: OfferCtx["known"] = {};
+  if (/moto|cg|lander|z ?\d|kawasaki|honda|yamaha|mt ?\d|cb ?\d|biz|pop|fan|titan|xre|bros/.test(prod)) {
+    out.bem = "moto";
+    if (/cg|lander|z ?\d{3,4}|mt ?\d|cb ?\d|biz|pop|fan|titan|xre|bros|ninja|hornet|twister|fazer|factor/.test(prod)) out.moto = prod;
+  } else if (/carro|auto|veiculo|corolla|civic|onix|hb20|gol|polo|strada|hilux|fiat|chevrolet|volks|toyota/.test(prod)) out.bem = "carro";
+  else if (/casa|terreno|imovel|apartamento/.test(prod)) out.bem = "casa";
+  else if (prod) out.bem = "outro";
+  if (k["Valor da carta"]) out.carta = String(k["Valor da carta"]);
+  if (k["Parcela"]) out.parcela = String(k["Parcela"]);
+  if (out.carta || out.parcela) out.valor = true;
+  return out;
+}
