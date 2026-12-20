@@ -1,0 +1,92 @@
+--- /tmp/drafter_index.ts	2026-12-20 20:31:49.813449101 +0000
++++ /tmp/new/index.ts	2026-12-20 20:34:29.443214546 +0000
+@@ -17,6 +17,7 @@
+ // v55 (17/12): menu C option 7 fact also uses the parcela logic. v54 = rollback.
+ // v54 (17/12, Felipe/Ana audio): parcela of any valor = 0.98% of the credit the lead needs (carta contratada = valor/0.75); no more 'above 75k no parcela'. v53 = rollback.
+ // v53 (17/12, Felipe): lead who does not know the moto / asks to be offered gets the dearest fitting Kawasaki + video, no repeated question. v52 = rollback.
++// v60 (20/12, Felipe + Ana): descoberta antes do fechamento: descoberta.ts, qual.descoberta, travas de parcela e de coleta, DESC_MODE=off desliga. v59 = rollback.
+ // v52 (17/12, Felipe, permanent rule): when the robot does not know something it sends nothing: tool field sem_certeza -> reply empty, lead flagged for Ana (needs_reply + "Robô sem certeza, caso parado"). v51 = rollback.
+ // v36 (14/12, Felipe OK): 6 new Ana audios are never picked by the model (NEVER guard), resp-primeira-parcela needs a keyword, retomada style = Ana's real style. v35 = rollback.
+ // v37/v38 (16/12): paragraphs + moderate *bold*, only when sellers.format_mode='on' (default 'off' = identical to v36). See FORMAT_NOTE / tidyFormat.
+@@ -40,6 +41,7 @@
+ const WAIT_AUDIO_MIN = 15; // minutes to wait for Whisper before giving up on an audio
+ 
+ import { PLAYBOOK } from "./playbook.ts";
++import { discState, discNote, discGuard, question as discQuestion } from "./descoberta.ts";
+ import { MENUS, renderMenu, parseMenuReply, whichMenu, knownForDrafter, deriveKnown } from "./menus.ts";
+ 
+ // removes every emoji (and joiners/variation selectors) and tidies the spaces left behind
+@@ -109,7 +111,7 @@
+     else if (budget !== null) note += "A parcela que ele disse é menor que a menor da tabela (R$ 367): não cite carta nem parcela, pergunte com delicadeza o valor da moto.\n";
+     if (valor === null && budget === null) note += "O lead AINDA NÃO DISSE QUANTO PRECISA: NÃO cite carta nem parcela agora. Pergunte, em uma frase curta no jeito da Ana, quanto ele precisa para realizar o sonho dele (ex.: \"E quanto você precisa pra realizar isso?\"); não repita se ele já respondeu.\n";
+   }
+-  return { any, note, carta, above };
++  return { any, note, carta, above, valor, budget };
+ }
+ 
+ const SYSTEM = `Você escreve rascunhos de resposta de WhatsApp para a Ana, que vende carta de crédito com o lance embutido. A Ana revisa e aprova antes de enviar.
+@@ -121,6 +123,7 @@
+ NÃO REPETIR (Felipe, 17/12): leia TODAS as linhas e mensagens seguidas do lead desde a sua última resposta e responda a tudo de uma vez. Nunca repita pergunta que ele já respondeu, nem pedido de documento se o lead já enviou a foto (a foto só precisa estar visível, nunca peça melhor qualidade), nem repita ou contradiga mensagem que você já mandou. Se não tem nada novo a dizer (ex.: lead cobrando "e agora?" e o caso está parado), não invente: responda curto que a Ana já está vendo ou deixe para a Ana.
+ ROTEIRO DA ANA (17/12): 1) saudação é o áudio da Gabi; 2) identifique modelo e valor médio da moto, mas AINDA não ofereça nada; 3) pergunte se já ouviu falar da oportunidade da carta de crédito com lance embutido; 4) se disse que já ouviu: "então me conta o que acha dessa oportunidade, aqui temos vários pontos que nos diferenciam"; 5) se disse que não: explique, linguagem alinhada mas não muito formal; 6) se demonstrou interesse: puxe para a verificação com empolgação ("então o que você me diz? vamos verificar se é aprovado pra você? o lance eu já consigo aprovar no seu nome, o crédito quem verifica é a administradora" e "já pensou realizar seu sonho à vista, pagando parcelas baixas e sem juros?"), sem nunca prometer aprovação; 7) se disser sim: peça CPF, e-mail e endereço com CEP; 8) só fale de pagamento no fim: pergunte se fica melhor no Pix ou em 3x sem juros no cartão (a primeira parcela é como a adesão do contrato, para eu poder efetuar o lance); 9) depois disso o pós-venda é da Ana. Se a Ana interferir numa pergunta, respeite o que ela disse.
+ PAGAMENTO (Ana, 17/12): quando o lead escolher a forma da primeira parcela, grave ficha.pagamento = "pix" ou "cartao". Se for Pix, siga o fluxo. Se for cartão (3x sem juros), responda só "Anotado, vou te enviar o link" e nada mais: a Ana envia o link ela mesma; nunca envie link nem peça dados de cartão. NUNCA diga "estou conferindo", "validando" nem espere inventada: só avise o cliente quando houver ação real.
++DESCOBERTA ANTES DE FECHAR (Ana e Felipe, 20/12): o código controla duas travas e a nota DESCOBERTA no fim do pedido diz o que falta. Antes de a carta e a parcela serem liberadas o lead precisa ter dito: se já ouviu falar da carta de crédito com lance embutido, quanto precisa (e o modelo do bem) e para quando quer. Só depois você apresenta carta e parcela. A coleta de CPF/e-mail/documento só abre depois de ele dizer que a parcela cabe, dizer quem decide e confirmar o resumo. Faça UMA pergunta por mensagem, responda antes meia frase ao que ele disse, nunca pergunte profissão, renda nem estado civil, nunca repita pergunta que ele já respondeu. Se ele perguntar o preço direto e o código já trouxe a carta e a parcela, responda uma vez e volte à descoberta. Preencha o campo descoberta só com o que o lead acabou de dizer.
+ SEM CERTEZA (Felipe, 17/12, regra permanente): sempre que não souber de alguma coisa, não mande nada. Nada de chutar, nada de texto de enrolação ("vou verificar", "estou conferindo", "já te falo"), nada de prometer prazo ou inventar status. Marque sem_certeza true, reply vazio e em action escreva em uma frase o que travou; a Ana vê o lead marcado e responde.
+ LEAD NÃO SABE A MOTO / PEDE PARA OFERECER (Felipe, 17/12): se o lead diz "não sei qual moto", "quais motos você tem?", "oferece aí" ou cita só a marca (ex.: "Kawasaki"), NÃO volte a perguntar qual moto: OFEREÇA direto, em 2 frases curtas, e mande o vídeo (campo video) da moto da lista de vídeos disponíveis que combina com a faixa de valor dele: Z1000 (arquivo z100) carta R$ 75 mil, Z900 R$ 60 mil, Z800 R$ 52,5 mil, Z500 R$ 45 mil, Lander e CG 160 R$ 37,5 mil. Para valor acima de R$ 75 mil, ofereça as Kawasaki maiores (Z1000, depois Z900), cite a parcela pela LÓGICA DA PARCELA e nunca diga que existe teto. Explique que a carta não amarra a moto: ele escolhe a moto que quiser. Termine com UMA pergunta curta (ex.: "Curtiu essa?"). Se o lead já disse o valor ou quanto cabe, nunca pergunte "quanto você precisa" de novo.
+ LÓGICA DA PARCELA (Ana, áudio de 17/12, Felipe mandou aplicar a qualquer valor): o valor que o lead diz é o CRÉDITO que ele recebe. A carta contratada é maior, porque 25% dela vira o lance embutido (a loja dá, o cliente não paga): carta = valor / 0,75 (ex.: precisa de 180 mil, carta de 240 mil). A parcela é 0,98% do crédito que ele recebe (tabela: 37,5k = 367, 75k = 735; exemplo da Ana: carta 210k, crédito 157,5k, parcela 1.543). Para qualquer valor que o lead disser depois do primeiro áudio, inclusive acima de 75 mil, calcule a parcela assim e diga \"em torno de R$ X por mês\" (arredonde para a dezena). Se o código já trouxe a LÓGICA DA PARCELA com os números, use SÓ esses. Sem valor dito, não cite parcela. Se ele pedir a data de contemplação, o lance ou outro número fora disso, aplique a regra SEM CERTEZA.
+@@ -198,6 +201,7 @@
+       sem_certeza: { type: "boolean", description: "true se você NÃO sabe responder (dado fora da tabela, pergunta sem resposta, status desconhecido, dúvida de contexto): então reply vazio, nada é enviado e o lead fica marcado para a Ana" },
+       video: { type: "string", description: "nome exato do arquivo de vídeo da moto (da lista de vídeos disponíveis) para a Ana mandar junto com a mensagem; vazio se a moto não tem vídeo, se o vídeo já foi mandado nesta conversa, ou se a moto ainda não foi dita" },
+       audio: { type: "string", description: "chave exata do áudio de resposta da Ana (da lista de áudios disponíveis) que responde o tema da última mensagem do lead; prefira o áudio ao texto quando houver um do tema; vazio se nenhum serve ou se já foi mandado nesta conversa" },
++      descoberta: { type: "object", description: "o que o lead acabou de dizer sobre si (só o que ele disse agora, nunca invente): exp 'ouviu' ou 'nunca' (já ouviu falar da carta de crédito com lance embutido), bem (moto/carro/imóvel e modelo), urg (para quando quer, nas palavras dele), decisor (quem decide: sozinho ou com quem)", additionalProperties: { type: "string" } },
+       ficha: { type: "object", description: "dados da proposta que o lead acabou de dar (chaves: credito, nome, cpf, celular, email, cep, numero, complemento, seguro 'true'/'false', pagamento 'pix'/'cartao', consentimento 'true'; sexo 'M' ou 'F' só se você deduziu pelo nome); só o que ele disse agora; celular exatamente como ele mandou", additionalProperties: { type: "string" } },
+     },
+     required: ["reply", "action", "safe", "temp", "known", "missing", "next_question", "handoff"],
+@@ -423,6 +427,16 @@
+       if (cj && Array.isArray(cj.faltando) && cj.faltando.length === 0 && !cj.pronto_para_fechar && !mq.ficha_consent) {
+         fichaNote += `\n\nFICHA COMPLETA, FALTA O "SIM" DO SMS: diga em uma frase que vai chegar um SMS no celular do sistema e que é só confirmar, e peça que ele responda "sim" quando confirmar. NÃO diga que está conferindo nem validando nada.`;
+       }
++      // v60 (20/12, Felipe + Ana): descoberta antes do fechamento (descoberta.ts). Trava 1: parcela so depois de exp+valor+urgencia; trava 2: coleta so depois de parcela+cabe+decisor+resumo. DESC_MODE=off desliga.
++      const dscOn = (Deno.env.get("DESC_MODE") || "on") !== "off";
++      const kv = parseInt(String((mq.known || {})["Valor da carta"] || "").replace(/\D/g, "")) || null;
++      const dscArgs = { stored: mq.descoberta, conv: c.conv, said, facts: { valor: facts.valor ?? (kv && kv >= 5000 ? kv : null), budget: facts.budget, any: facts.any }, hasOpenJob: !!cj, hasFicha: !!(mq.ficha && typeof mq.ficha === "object" && Object.keys(mq.ficha).length), allowPriceAsk: true };
++      const dsc = discState(dscArgs);
++      const cartaFor = (v: number | null) => { if (!v) return null; const r = TABLE.find(([x]) => x >= Math.max(v, MIN_UP)); return r ? { c: r[0], p: `R$ ${r[1]} por mês` } : { c: Math.round(v / 0.75 / 1000) * 1000, p: `em torno de ${brl(Math.round(v * 0.0098 / 10) * 10)} por mês` }; };
++      const dscCarta = cartaFor(dsc.disc.valor ?? null);
++      const f2 = dsc.disc.valor && !facts.carta && !facts.above ? leadFacts(String(dsc.disc.valor / 1000) + " mil") : facts;
++      const dscFactsNote = dscOn && dsc.parcelaOk && !facts.any && dsc.disc.valor ? "\n\n" + f2.note : "";
++      const dscNote = dscOn ? discNote(dsc, dscCarta) : "";
+       // v58: several messages in a row -> read all, synthesize, one answer
+       const nIn = c.conv.slice(lastOutIdx0 + 1).filter((m) => m.direction === "in").length;
+       const multiNote = nIn > 1 ? `\n\nO LEAD MANDOU ${nIn} MENSAGENS SEGUIDAS desde a sua última resposta (Felipe, 17/12): leia as ${nIn} juntas, entenda o contexto completo, sintetize e escreva UMA única resposta que cubra tudo (responda a pergunta, use o dado novo, ignore cobrança repetida como "e ai?"). Nunca responda só a mensagem isolada.` : "";
+@@ -453,7 +467,7 @@
+             : `\n\nPARCELA ALTA (Felipe, 17/12): o lead achou a parcela alta, mas já está na menor carta (${brl(cur)}). Não invente outra carta nem parcela: aplique a regra SEM CERTEZA (sem_certeza true, reply vazio).`;
+         }
+       }
+-      const prompt = `${c.head}\n\n${isOpening ? openNote + "\n\n" : ""}Escreva o rascunho para a última mensagem do LEAD.${menuNote}${factsNote}${fichaNote}${multiNote}${simNote}${altoNote}`;
++      const prompt = `${c.head}\n\n${isOpening ? openNote + "\n\n" : ""}Escreva o rascunho para a última mensagem do LEAD.${menuNote}${dscOn && !dsc.parcelaOk ? "" : factsNote}${dscFactsNote}${dscOn && !dsc.coletaOk ? "" : fichaNote}${multiNote}${dscOn && !dsc.coletaOk ? "" : simNote}${altoNote}${dscNote}`;
+       const a = await ask(prompt);
+       if ("error" in a) return { id, ...a };
+       let d = a.d, model = "haiku";
+@@ -468,6 +482,14 @@
+       // v46: ready to close -> one-time notice (no audio, no video, no menu)
+       const closingNow = !!(cj && cj.pronto_para_fechar && !mq.closing_notice);
+       if (closingNow) { d.reply = CLOSING_NOTICE; d.audio = ""; d.video = ""; d.handoff = false; if (!d.temp || !["hot", "warm", "cold"].includes(d.temp)) d.temp = "hot"; }
++      let dscHits: string[] = [];
++      let dscFlag: string | undefined;
++      if (dscOn && !closingNow) {
++        if (dsc.next === "resumo" && dscCarta) { d.reply = discQuestion("resumo", dsc.disc, dscCarta); d.audio = ""; d.video = ""; }
++        const dg = discGuard(String(d.reply || ""), String(d.audio || "").replace(/\.(ogg|mp3)$/i, ""), dsc);
++        if (dg) { d.reply = dg.reply; d.audio = dg.audio; dscHits = dg.hits; if (!dg.reply && !dg.audio) { d.sem_certeza = true; d.action = "Descoberta incompleta e o rascunho escorregou: " + dg.hits.join(", "); } }
++        if (dsc.parcelaOk && !dsc.shown && (/R\$\s?\d{3}/.test(String(d.reply || "")) || /^resp-parcela-/.test(String(d.audio || "")))) dscFlag = new Date().toISOString();
++      }
+       const g = guardReply(fmt(noEmoji(String(d.reply || ""))).slice(0, 1200));
+       const reply = g.reply;
+       const blocked = g.hits.length > 0;
+@@ -540,6 +562,7 @@
+       if (consent) keep.ficha_consent = lastIn.wa_message_id;
+       if (mq.ficha_consent && !consent) keep.ficha_consent = mq.ficha_consent;
+       if (mq.ready_to_close) keep.ready_to_close = mq.ready_to_close;
++      if (dscOn) { const dsc2 = discState({ ...dscArgs, model: (d as any).descoberta || null }); keep.descoberta = { ...dsc2.disc, ...(dscFlag ? { parcela_flag_at: dscFlag } : {}) }; if (dscHits.length) keep.desc_guard = dscHits; }
+       const upd: Record<string, unknown> = {
+         draft_reply: menuText || reply || null,
+         draft_action: (menuText ? "Menu " + menuOffer + " (opções numeradas) pronto: aprove para mandar. " : "") + (blocked ? GUARD_MSG(g.hits) : "") + (answer ? "Ouça e aprove o áudio de resposta (" + (answers.find((x) => x.key === answer)?.title || answer) + "). " : "") + String(d.action || "").slice(0, 300) || null,
