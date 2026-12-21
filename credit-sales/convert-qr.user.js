@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.46
+// @version      0.3.47
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -568,8 +568,8 @@
       log('→ Confirmar a venda por Pix (modal)');
       const url0 = location.href;
       for (let k = 0; k < 3; k++) {
-        ['mousedown', 'mouseup', 'click'].forEach((ev) => bt.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: window })));
-        if (k === 0) bt.click();
+        try { ['mousedown', 'mouseup'].forEach((ev) => bt.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true }))); } catch (e) { log('! evento de mouse: ' + e.message); }
+        bt.click();
         for (let t = 0; t < 6; t++) { await sleep(1000); if (location.href !== url0 || !vis(bt)) return true; }
         log('! modal ainda aberto, clicando de novo (' + (k + 1) + ')');
       }
@@ -596,7 +596,7 @@
   }
   async function ciclo() {
     if (!job && /\/(validacao_cliente|finalizar_venda)/.test(location.pathname)) { log('Convert+ v0.3 · fechando a venda'); return posPix(); }
-    if (job) { log('Convert+ v0.3 · job em andamento'); return setTimeout(passo, 1500); }
+    if (job) { log('Convert+ v0.3 · job em andamento'); return setTimeout(() => passo().catch((e) => falhar('excecao no script: ' + String(e && e.message || e).slice(0, 150))), 1500); }
     if (!GM_getValue('pw', '')) return log('Convert+ v0.3 · falta a senha da pagina (menu do Tampermonkey).');
     log('Convert+ v0.3 · aguardando "Fechar venda"');
     const tick = async () => {
