@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.31
+// @version      0.3.32
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -413,17 +413,17 @@
       } else {
         log('• endereco do portal incompleto (falta: ' + (f0.join(',') || '?') + '): usando o endereco completo do chat');
         const fcep = dig(ficha.cep), fnum = String(ficha.numero || '').trim();
-        if (fcep.length !== 8) return falhar('endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem CEP valido: perguntar o endereco ao cliente');
-        if (!fnum) return falhar('endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem numero: perguntar o numero ao cliente');
+        if (fcep.length !== 8) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem CEP valido: perguntar o endereco ao cliente');
+        if (!fnum) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem numero: perguntar o numero ao cliente');
         cep.focus(); setVal(cep, fcep); cep.blur();
         for (let t = 0; t < 12; t++) { await sleep(700); if (dig(cep.value) === fcep && faltando().filter((x) => x !== 'number').length === 0) break; }
-        if (dig(cep.value) !== fcep) return falhar('nao consegui colocar o CEP da ficha no portal');
+        if (dig(cep.value) !== fcep) return falhar('ENDERECO: nao consegui colocar o CEP da ficha no portal');
         num.focus(); setVal(num, fnum);
         if (comp) setVal(comp, ficha.complemento || '');
         const rua = obrig().find((e) => /street|logradouro|address$|rua/i.test(e.id));
         if (rua && !String(rua.value || '').trim() && ficha.rua) setVal(rua, ficha.rua);
         const f1 = faltando();
-        if (f1.length) return falhar('endereco da ficha tambem incompleto, falta: ' + f1.join(',') + ' (CEP ' + fcep + '): perguntar ao cliente');
+        if (f1.length) return falhar('ENDERECO: endereco da ficha tambem incompleto, falta: ' + f1.join(',') + ' (CEP ' + fcep + '): perguntar ao cliente');
         if (ficha.cidade || ficha.uf) {
           const campos = semAcento(obrig().map((e) => (e.tagName === 'SELECT' ? (e.selectedOptions[0] || {}).textContent : e.value) || '').join(' | '));
           if (ficha.cidade && !campos.includes(semAcento(ficha.cidade))) return falhar('CEP ' + fcep + ' nao bate com a cidade ' + ficha.cidade + ' no portal');
