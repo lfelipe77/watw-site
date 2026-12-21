@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.27
+// @version      0.3.28
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -306,10 +306,22 @@
       // 0.3.27: a venda da Ana e SEMPRE na unidade Consorcio Nacional Volkswagen (Embracon tem outras tabelas). Confere o cabecalho antes de simular.
       if (!(await garantirVW())) return;
       const esperaOpcao = async (id, valor, ms) => { for (let t = 0; t < ms / 500; t++) { const s = document.getElementById(id); if (s && [...s.options].some((o) => o.value === valor)) return true; await sleep(500); } return false; };
-      const tile = [...document.querySelectorAll('label,div,button,a,span')].filter(vis).filter((e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim() === 'automoveis').sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
-      const radios = [...document.querySelectorAll('input.a_produto')];
-      if (tile) tile.click(); else if (radios[0]) radios[0].click();
-      await sleep(1500);
+      // 0.3.28: espera a pagina carregar e tenta varias formas de selecionar AUTOMOVEIS (radio, label, azulejo, eventos de mouse) ate a lista de Tabelas carregar
+      for (let t = 0; t < 20 && document.readyState !== 'complete'; t++) await sleep(500);
+      await sleep(2000);
+      const temTabelas = () => { const s2 = document.getElementById('tipo_venda'); return !!s2 && [...s2.options].some((o) => o.value); };
+      const acha = () => [...document.querySelectorAll('label,div,button,a,span')].filter(vis).filter((e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim() === 'automoveis').sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+      const mouse = (e) => ['mousedown', 'mouseup', 'click'].forEach((ev) => e.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: W })));
+      for (let tent = 0; tent < 6 && !temTabelas(); tent++) {
+        const radios = [...document.querySelectorAll('input.a_produto')];
+        const tile = acha();
+        const forma = tent % 3;
+        if (forma === 0 && radios[0]) { radios[0].click(); log('• AUTOMOVEIS: radio'); }
+        else if (forma === 1 && tile) { tile.scrollIntoView({ block: 'center' }); mouse(tile); log('• AUTOMOVEIS: azulejo (mouse)'); }
+        else if (tile) { const lab = tile.closest('label') || tile.parentElement; lab.click(); log('• AUTOMOVEIS: label'); }
+        for (let w = 0; w < 8 && !temTabelas(); w++) await sleep(500);
+      }
+      await sleep(800);
       // Tabela ACESSO AUTO (procurada pelo texto, nao so pelo id) e Lista de preco AUTOMOVEL VOLKSWAGEN (43)
       const sv = document.getElementById('tipo_venda');
       for (let t = 0; t < 20 && sv && ![...sv.options].some((o) => /acesso auto/i.test(o.textContent)); t++) await sleep(500);
