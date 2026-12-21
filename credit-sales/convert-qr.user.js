@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.45
+// @version      0.3.46
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -517,7 +517,7 @@
             const rank = doUf.map((e) => ({ e, d: lev(sem(nomeDe(e)), cidN) })).sort((p, q) => p.d - q.d);
             if (rank.length && rank[0].d <= 2 && (rank.length === 1 || rank[1].d > rank[0].d)) { alvoOp = rank[0].e; corrigida = true; }
           }
-          if (!alvoOp) return falhar('ENDERECO: cidade "' + ficha.cidade + '" nao achada em ' + uf + ': confirmar a cidade com o cliente. lista: ' + lista.slice(0, 6).map(nomeDe).join(' | '));
+          if (!alvoOp) return falhar('cidade "' + ficha.cidade + '" nao achada em ' + uf + ' (parei sem perguntar ao cliente; conferir). lista: ' + lista.slice(0, 6).map(nomeDe).join(' | '));
           mouse2(alvoOp); await sleep(1500);
           if (corrigida) log('• cidade corrigida para: ' + nomeDe(alvoOp));
           if (/selecione/.test(mostrada())) return falhar('cidade nao ficou selecionada. selects: ' + dump());
