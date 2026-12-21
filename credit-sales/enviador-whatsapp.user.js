@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.7.4
+// @version      1.7.5
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -44,7 +44,9 @@
   const norm = (s) => String(s || '').normalize('NFC').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/g, '')).join('\n').trim();
   const flat = (s) => norm(s).replace(/\s+/g, ' ');
   // WhatsApp formatting marks (*bold*, _italic_, ~strike~): the composer or the sent row may show the text with the marks consumed or kept, so compare without them
-  const noMarks = (s) => flat(s).replace(/[*_~]/g, '').replace(/\s+/g, ' ').trim();
+  // list markers at line start ("- ", "* ", "• ", "1. ") are consumed by the composer when it builds a list, so ignore them on both sides
+  const noList = (s) => norm(s).replace(/^[ \t]*(?:[-*•–]|\d{1,2}[.)])[ \t]+/gm, '');
+  const noMarks = (s) => flat(noList(s)).replace(/[*_~]/g, '').replace(/\s+/g, ' ').trim();
 
   let paused = GM_getValue('paused', false);
   let busy = false;
@@ -100,7 +102,8 @@
   const composer = () => document.querySelector('#main footer [contenteditable="true"]');
   function readEditable(root) {
     if (!root) return '';
-    const paras = root.querySelectorAll('p');
+    // WhatsApp turns "- item" / "1. item" lines into real lists (<li>, no <p>): read those blocks too, as lines
+    const paras = [...root.querySelectorAll('p, li')].filter((b) => !b.querySelector('p, li'));
     const walk = (n) => {
       let s = '';
       n.childNodes.forEach((c) => {
