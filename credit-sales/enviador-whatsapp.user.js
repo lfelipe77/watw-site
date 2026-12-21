@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.7.3
+// @version      1.7.4
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -492,7 +492,7 @@
         const a = await audioBlob(it.wa_message_id);
         if (a.err) { console.warn('[CreditSales] audio', it.wa_message_id, a.err); await api({ action: 'audio_fail', wid: it.wa_message_id, reason: a.err }); continue; }
         if (a.blob.size > 5 * 1024 * 1024) { await api({ action: 'audio_fail', wid: it.wa_message_id, reason: 'áudio grande demais' }); continue; }
-        const r = await api({ action: 'audio_transcribe', wid: it.wa_message_id, mime: a.mime, b64: await toB64(a.blob), fraca: q.ok ? '' : q.motivo }, 90000);
+        const r = await api({ action: 'audio_transcribe', wid: it.wa_message_id, mime: a.mime, b64: await toB64(a.blob) }, 90000);
         if (r.status === 200 && r.ok) { audioDone++; show('🎤 ' + audioDone + ' áudio(s) transcrito(s)'); }
         else console.warn('[CreditSales] transcribe', it.wa_message_id, r.status, r.error, r.detail);
       }
