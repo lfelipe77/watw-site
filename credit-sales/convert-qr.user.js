@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.28
+// @version      0.3.29
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -399,15 +399,22 @@
       return clicar('continuar CPF', bt || porTexto('continuar'));
     }
     if (/\/enderecos/.test(p)) {
-      // se o portal ja trouxe o endereco pelo CPF, segue com o que veio; so preenche o que estiver vazio
+      // 0.3.29: o CEP que o cliente deu (ficha) manda. Se o portal trouxe outro CEP pelo CPF, troca, espera rua/cidade recarregarem e troca numero e complemento tambem.
+      const dig = (v) => String(v || '').replace(/\D/g, '');
+      const fcep = dig(ficha.cep), fnum = String(ficha.numero || '').trim();
+      if (fcep.length !== 8) return falhar('ficha sem CEP valido: nao usei o endereco antigo do portal.');
+      if (!fnum) return falhar('ficha sem numero do endereco: nao usei "S/N" nem o numero antigo do portal.');
       const cep = document.getElementById('form-address-cep');
       const num = document.getElementById('form-address-number');
-      if ((cep.value || '').replace(/\D/g, '').length < 8) {
-        cep.focus(); setVal(cep, ficha.cep || ''); cep.blur(); await sleep(2500);
-      } else log('• CEP ja veio do portal: ' + cep.value);
-      if (!(num.value || '').trim()) setVal(num, ficha.numero || 'S/N'); else log('• numero ja veio do portal');
       const comp = document.getElementById('form-address-complement');
-      if (comp && !(comp.value || '').trim()) setVal(comp, ficha.complemento || '');
+      if (dig(cep.value) !== fcep) {
+        log('• CEP do portal (' + (cep.value || 'vazio') + ') diferente da ficha: trocando pelo CEP do cliente');
+        cep.focus(); setVal(cep, fcep); cep.blur(); await sleep(3500);
+        if (dig(cep.value) !== fcep) { setVal(cep, fcep); cep.blur(); await sleep(3000); }
+        if (dig(cep.value) !== fcep) return falhar('nao consegui trocar o CEP do portal pelo da ficha');
+      } else log('• CEP do portal ja igual ao da ficha');
+      if ((num.value || '').trim() !== fnum) { num.focus(); setVal(num, fnum); }
+      if (comp) setVal(comp, ficha.complemento || '');
       await clicar('Analise previa do rating', document.getElementById('analise-previa'));
       await sleep(3000); const ok = document.querySelector('.btn_confirm'); ok && ok.click(); await sleep(1000);
       return clicar('Continuar', document.getElementById('a_continuar'));
