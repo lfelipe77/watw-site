@@ -276,7 +276,7 @@ const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':d.toLocaleTimeString('pt
 const dkey=iso=>{const d=new Date(iso);return isNaN(d)?String(iso||''):d.toLocaleDateString('pt-BR')};
 const dlabel=iso=>{const d=new Date(iso);if(isNaN(d))return String(iso||'').split('-').reverse().join('/');const t=new Date().toLocaleDateString('pt-BR'),y=new Date(Date.now()-864e5).toLocaleDateString('pt-BR'),k=d.toLocaleDateString('pt-BR');return k===t?'Hoje':k===y?'Ontem':d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long'})};
 const lt=iso=>{if(!iso)return '';const d=new Date(iso);if(isNaN(d))return String(iso).split('-').reverse().slice(0,2).join('/');return d.toLocaleDateString('pt-BR')===new Date().toLocaleDateString('pt-BR')?hm(iso):d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})};
-const ERR={video_unavailable:'Esse vídeo não está disponível no servidor.',audio_unavailable:'Esse áudio não está disponível (já foi mandado ou ainda não está no servidor).',generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.'};
+const ERR={video_unavailable:'Esse vídeo não está disponível no servidor.',audio_unavailable:'Esse áudio não está disponível (já foi mandado ou ainda não está no servidor).',generic_needs_edit:'Escreva uma resposta (a sugestão é genérica).',opted_out:'Este contato pediu para parar. Não dá para enviar.',not_sendable:'Este contato não recebe resposta.',bad_text:'Mensagem vazia ou longa demais.',already_queued:'Essa mensagem já foi enviada para este lead.',rec_bad:'A gravação não saiu certa. Grave de novo.',rec_too_long:'Gravação longa demais (máximo 2 minutos).',rec_too_big:'Gravação grande demais. Grave de novo.',rec_unavailable:'Não consegui guardar a gravação. Tente de novo.'};
 // WhatsApp-style marks in the preview: *bold*, _italic_ (display only; the text sent is unchanged)
 const wa=s=>esc(s).replace(/(^|[\s(])\*([^*\n]+)\*(?=$|[\s.,!?;:)])/g,'$1<b>$2</b>').replace(/(^|[\s(])_([^_\n]+)_(?=$|[\s.,!?;:)])/g,'$1<i>$2</i>');
 const msgText=m=>{const t=m.msg_type;if(t==='ptt'||t==='audio')return '🎤 Áudio'+(m.audio_seconds?' '+Math.floor(m.audio_seconds/60)+':'+String(m.audio_seconds%60).padStart(2,'0'):'')+(m.transcript?': “'+m.transcript+'”':'');if(t==='image')return '📷 Imagem'+(m.text&&!/^\[/.test(m.text)?'\n'+m.text:'');return m.text||''};
@@ -406,6 +406,59 @@ function playGreeting(btn){
  if(gAudio){go(gAudio);return}
  btn.textContent='…';call({action:'greeting_audio'}).then(r=>go(new Audio('data:'+(r.mime||'audio/ogg')+';base64,'+r.b64))).catch(()=>{btn.textContent='▶ Ouvir';toast('Não consegui carregar o áudio.',null)});
 }
+
+// ---- Gravar áudio na hora (Ana assume a conversa): grava no navegador em OGG/Opus, sobe para o servidor (bucket privado
+// audios-temp, apagado em 48 h) e o enviador do WhatsApp manda como mensagem de voz. Nada fica no navegador depois de enviar.
+const REC={st:'idle',lead:null,rec:null,t0:0,secs:0,blob:null,url:null,tm:null,busy:false,err:''};
+const REC_MAX=120;
+const recOk=()=>window.isSecureContext&&navigator.mediaDevices&&typeof navigator.mediaDevices.getUserMedia==='function'&&typeof Worker==='function';
+function recLoad(){return window.Recorder?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='../vendor/opus/recorder.min.js';s.onload=ok;s.onerror=()=>no(new Error('lib'));document.head.appendChild(s)})}
+function recInner(x){
+ if(!recOk())return '';
+ const mine=REC.lead===x.id;
+ if(mine&&REC.st==='rec')return `<div class="gr"><span style="color:var(--red)">● Gravando <b id="rct">${mmss(REC.secs)||'0:00'}</b></span><button type="button" data-a="recstop">⏹ Parar</button><button type="button" data-a="reccancel">Descartar</button></div>`;
+ if(mine&&REC.st==='review')return `<div class="gr">🎙 Gravação <b>${mmss(REC.secs)}</b><audio controls preload="auto" src="${REC.url}" style="height:32px;max-width:100%"></audio><button type="button" data-a="recsend"${REC.busy?' disabled':''}>${REC.busy?'Enviando…':'➤ Enviar áudio'}</button><button type="button" data-a="recredo"${REC.busy?' disabled':''}>↻ Regravar</button><button type="button" data-a="reccancel"${REC.busy?' disabled':''}>Descartar</button></div>`;
+ return `<div class="gr"><button type="button" data-a="rec">🎙 Gravar áudio</button><span style="color:var(--mute);font-size:12px">${REC.err?esc(REC.err):'Você ouve antes de enviar. Sai como mensagem de voz.'}</span></div>`;
+}
+function recRefresh(){const x=S.items.find(i=>i.id===S.sel),w=$('rcw');if(x&&w)w.innerHTML=recInner(x)}
+function recReset(){clearInterval(REC.tm);try{if(REC.rec&&REC.st==='rec'){REC.rec.onstop=null;REC.rec.ondataavailable=null;REC.rec.stop()}}catch(e){}if(REC.url)URL.revokeObjectURL(REC.url);Object.assign(REC,{st:'idle',lead:null,rec:null,secs:0,blob:null,url:null,tm:null,busy:false,err:''})}
+async function recStart(x){
+ if(REC.st==='rec')return;
+ recReset();REC.err='';
+ try{
+  await recLoad();
+  const r=new window.Recorder({encoderPath:'../vendor/opus/encoderWorker.min.js',numberOfChannels:1,encoderSampleRate:48000,encoderApplication:2048,encoderBitRate:32000,streamPages:false,monitorGain:0,recordingGain:1,mediaTrackConstraints:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  r.ondataavailable=buf=>{
+   const secs=Math.round((Date.now()-REC.t0)/1000);
+   if(!REC.rec||REC.rec!==r)return;
+   if(secs<1||!buf||buf.byteLength<1000){recReset();REC.err='Gravação muito curta. Segure um pouco mais.';recRefresh();return}
+   REC.blob=new Blob([buf],{type:'audio/ogg; codecs=opus'});REC.url=URL.createObjectURL(REC.blob);REC.secs=Math.min(REC_MAX,secs);REC.st='review';recRefresh()};
+  await r.start();
+  REC.rec=r;REC.lead=x.id;REC.st='rec';REC.t0=Date.now();REC.secs=0;
+  REC.tm=setInterval(()=>{REC.secs=Math.round((Date.now()-REC.t0)/1000);const e=$('rct');if(e)e.textContent=mmss(REC.secs)||'0:00';if(REC.secs>=REC_MAX)recStop()},500);
+  recRefresh();
+ }catch(e){recReset();REC.err=e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'O Chrome bloqueou o microfone. Clique no cadeado ao lado do endereço e permita o microfone.':e&&e.name==='NotFoundError'?'Não achei um microfone neste computador.':'Não consegui gravar neste navegador.';recRefresh()}
+}
+function recStop(){if(REC.st!=='rec'||!REC.rec)return;clearInterval(REC.tm);REC.secs=Math.round((Date.now()-REC.t0)/1000);REC.st='stopping';try{REC.rec.stop()}catch(e){recReset();recRefresh()}}
+const recB64=b=>new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]||'');f.onerror=no;f.readAsDataURL(b)});
+async function recSend(x){
+ if(REC.st!=='review'||REC.lead!==x.id||REC.busy||S.busy[x.id])return;
+ REC.busy=true;recRefresh();
+ const secs=REC.secs,blob=REC.blob,key=crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random();
+ const nxt=nextNeeding(x.id);
+ try{
+  const b64=await recB64(blob);
+  const r=await call({action:'approve',lead_id:x.id,text:'',rec:{b64,seconds:secs},idem_key:key});
+  recReset();ingest(r);recRefresh();
+  // avisa o enviador (mesma aba do Chrome): a gravação já está na fila, mande agora
+  try{window.postMessage({csNudge:Date.now()},'*')}catch(e){}
+  toast('Áudio na fila: '+x.name,()=>call({action:'cancel',lead_id:x.id}).then(ingest).catch(()=>{}));
+  if(nxt&&S.sel===x.id)select(nxt.id);
+ }catch(e){
+  REC.busy=false;recRefresh();
+  toast((e&&e.rej&&ERR[e.rej])||'Não consegui enviar o áudio. Tente de novo.',null);
+ }
+}
 function renderComposer(force){
  const x=S.items.find(i=>i.id===S.sel);const cp=$('cp');if(!x)return;
  if(x.st==='sending'){if(cp.dataset.id===x.id&&cp.dataset.key===x.key&&cp.querySelector('.qd'))return;const ga=x.gob&&['queued','sending'].includes(x.gob.status);cp.innerHTML=`<div class="qd"><span>⏳ Na fila para enviar${ga?': primeiro o áudio de saudação, depois a mensagem':''}. Sai no WhatsApp em instantes.</span><button data-a="cancelq">Cancelar envio</button></div>`;cp.dataset.id=x.id;cp.dataset.key=x.key;return}
@@ -414,7 +467,7 @@ function renderComposer(force){
  if(!S.dirty[x.id])S.txt[x.id]=x.suggestion;
  const v=S.txt[x.id]??'';
  const sg=x.suggestion&&!S.dirty[x.id]?`<div class="sg">${x.st==='retomar'?'↻ Retomada '+x.fu+' de 3 sugerida pela IA (o cliente parou de responder)':'✨ Sugestão da IA'}${x.safe?' · <span class="tg sf">🟢 segura: envia com 1 toque</span>':(()=>{const k=riskOf(x);return k.lvl==='o'?' · 🟠 risco moderado: '+esc(k.why.join(', ')):' · 🔴 risco alto: '+esc(k.why.join(', '))})()}</div>`:(x.suggestion?`<div class="sg w">Você editou a mensagem. <button data-a="usesug">Voltar à sugestão da IA</button></div>`:(x.st==='waiting'?'<div class="sg w">Aguardando a resposta do cliente. Se quiser, escreva outra mensagem.</div>':'<div class="sg w">Sem sugestão da IA ainda. Escreva a resposta.</div>'));
- cp.innerHTML=`${sg}${greetHtml(x)}<div class="cr"><textarea id="ta" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem">${esc(v)}</textarea><button class="sn" id="sn" aria-label="Enviar">➤</button></div><div class="hint" id="ht" role="status">${esc(S.hint[x.id]||'')}</div><div class="kb">Enter envia · Shift+Enter nova linha · Alt+↑/↓ troca de conversa</div>`;
+ cp.innerHTML=`${sg}${greetHtml(x)}<div id="rcw">${recInner(x)}</div><div class="cr"><textarea id="ta" rows="1" placeholder="Escreva uma mensagem" aria-label="Mensagem">${esc(v)}</textarea><button class="sn" id="sn" aria-label="Enviar">➤</button></div><div class="hint" id="ht" role="status">${esc(S.hint[x.id]||'')}</div><div class="kb">Enter envia · Shift+Enter nova linha · Alt+↑/↓ troca de conversa</div>`;
  cp.dataset.id=x.id;cp.dataset.key=x.key;autoh($('ta'));updSend(x);
 }
 function autoh(t){t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px'}
@@ -478,7 +531,7 @@ document.addEventListener('click',e=>{
 });
 function renderAll(){renderList();if(S.view==='board'){renderBoard();return}renderChat();renderComposer(false);renderPanel()}
 window.csOpen=id=>{if(S.view==='board')setView('chat');select(id)};
-function select(id){S.sel=id;S.cf=null;$('wa').classList.add('chat');renderAll();const t=$('ta');if(t&&!matchMedia('(max-width:700px)').matches)t.focus()}
+function select(id){if(REC.st==='rec'&&REC.lead!==id)recStop();S.sel=id;S.cf=null;$('wa').classList.add('chat');renderAll();const t=$('ta');if(t&&!matchMedia('(max-width:700px)').matches)t.focus()}
 const call=body=>csFeed(pwd(),body);
 function nextNeeding(fromId){const v=vis();const i=v.findIndex(x=>x.id===fromId);const rest=v.slice(i+1).concat(v.slice(0,i));return rest.find(x=>needs(x)&&x.id!==fromId)}
 function send(){
@@ -505,6 +558,7 @@ function act(a){
  if(a==='panel'){S.panel=!S.panel;$('pn').dataset.id='';renderPanel();return}
  if(!x)return;
  if(a==='aplay'){const b=document.querySelector('[data-a="aplay"]');if(b&&x)playAnswer(b,x);return}
+ if(a==='rec'){recStart(x);return}if(a==='recstop'){recStop();return}if(a==='reccancel'){recReset();recRefresh();return}if(a==='recredo'){recReset();recStart(x);return}if(a==='recsend'){recSend(x);return}
  if(a==='gplay'){const b=document.querySelector('[data-a="gplay"]');if(b)playGreeting(b);return}
  if(a==='cancelq'){call({action:'cancel',lead_id:x.id}).then(r=>{ingest(r);toast('Envio cancelado',null)}).catch(()=>toast('Não consegui cancelar.',null));return}
  if(a==='usesug'){S.dirty[x.id]=false;edSave(x.id,'');$('cp').dataset.key='';renderComposer(true);return}
