@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.39
+// @version      0.3.40
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -462,17 +462,42 @@
           if (!o) return falhar('estado ' + uf + ' nao existe na lista do portal. selects: ' + dump());
           setVal(selEstado, o.value); if (W.jQuery) W.jQuery(selEstado).trigger('change'); log('• estado selecionado: ' + uf);
         } else log('• estado do portal: ' + selEstado.selectedOptions[0].textContent.trim());
-        let selCidade = null;
-        for (let t = 0; t < 24 && !selCidade; t++) { await sleep(500); selCidade = selVis().find((e) => e !== selEstado && !(e.options.length >= 26 && e.options.length <= 29) && e.options.length > 1); }
-        if (!selCidade) return falhar('select de Cidade nao carregou depois do estado. selects: ' + dump());
-        if (!selCidade.value) {
+        // 0.3.40: Cidade e um dropdown customizado com busca ("RIO DE JANEIRO - RJ"); o select nativo fica vazio. Abre, digita o comeco do nome e clica a opcao "CIDADE - UF" exata.
+        // Cidade escrita errada pelo cliente: se so UMA opcao da lista for parecida (distancia de edicao <= 2), usa a correta; senao pergunta ao cliente.
+        const lev = (x, y) => { const d = Array.from({ length: x.length + 1 }, (_, i) => [i]); for (let j = 1; j <= y.length; j++) d[0][j] = j; for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); return d[x.length][y.length]; };
+        const rotulo = [...document.querySelectorAll('label')].filter(vis).find((l) => /^cidade/.test(semAcento(l.textContent).trim()));
+        const cx = rotulo ? (rotulo.closest('.form-group,.col,[class*=col-],div') || rotulo.parentElement) : null;
+        const ctl = cx && ([...cx.querySelectorAll('.select2-selection,[role=combobox],button,.dropdown-toggle,[class*=select]')].filter(vis)[0] || [...cx.querySelectorAll('div,span')].filter(vis).find((e) => /selecione/.test(semAcento(e.textContent)) && e.children.length < 4));
+        if (!ctl) return falhar('campo Cidade (dropdown) nao achado. selects: ' + dump());
+        const mouse2 = (e) => ['mousedown', 'mouseup', 'click'].forEach((ev) => e.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: W })));
+        const mostrada = () => semAcento((cx.innerText || '')).replace(/\s+/g, ' ');
+        if (!/selecione/.test(mostrada())) {
+          if (cidN && !mostrada().includes(cidN)) return falhar('ENDERECO: CEP ' + fcep + ' deu outra cidade no portal e o cliente disse ' + ficha.cidade + ': confirmar com o cliente');
+          log('• cidade do portal: ' + mostrada().slice(0, 40));
+        } else {
           if (!cidN) return falhar('ENDERECO: endereco da ficha incompleto, falta: city (CEP ' + fcep + '): perguntar ao cliente a cidade');
-          let o = null;
-          for (let t = 0; t < 16 && !o; t++) { o = [...selCidade.options].find((x) => optTxt(x) === cidN) || [...selCidade.options].find((x) => optTxt(x).includes(cidN)); if (!o) await sleep(500); }
-          if (!o) return falhar('cidade ' + ficha.cidade + ' nao achada. selects: ' + dump());
-          setVal(selCidade, o.value); if (W.jQuery) W.jQuery(selCidade).trigger('change'); log('• cidade selecionada: ' + ficha.cidade);
-          await sleep(1500);
-        } else if (cidN && !optTxt(selCidade.selectedOptions[0]).includes(cidN)) return falhar('ENDERECO: CEP ' + fcep + ' deu a cidade "' + selCidade.selectedOptions[0].textContent.trim() + '" e o cliente disse ' + ficha.cidade + ': confirmar com o cliente');
+          mouse2(ctl); await sleep(1200);
+          const busca = [...document.querySelectorAll('input.select2-search__field,input[type=search],input[type=text]')].filter(vis).find((e) => !/^form-address-/.test(e.id) || /search/i.test(e.className)) ;
+          const opcoes = () => [...document.querySelectorAll('.select2-results__option,[role=option],[class*=dropdown] li,[class*=select] li')].filter(vis).filter((e) => e.children.length === 0 || /option|li/i.test(e.tagName + e.className));
+          const nomeDe = (e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim();
+          const sem = (t) => t.replace(/ - [a-z]{2}$/, '');
+          if (busca) { busca.focus(); setVal(busca, ficha.cidade.slice(0, Math.max(3, Math.min(4, ficha.cidade.length)))); busca.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'a' })); }
+          let lista = [];
+          for (let t = 0; t < 16; t++) { await sleep(500); lista = opcoes().filter((e) => / - [a-z]{2}$/.test(nomeDe(e))); if (lista.length) break; }
+          if (!lista.length) return falhar('lista de cidades nao abriu. selects: ' + dump());
+          let alvoOp = lista.find((e) => nomeDe(e) === cidN + ' - ' + uf.toLowerCase());
+          let corrigida = false;
+          if (!alvoOp) {
+            const doUf = lista.filter((e) => nomeDe(e).endsWith(' - ' + uf.toLowerCase()));
+            const rank = doUf.map((e) => ({ e, d: lev(sem(nomeDe(e)), cidN) })).sort((p, q) => p.d - q.d);
+            if (rank.length && rank[0].d <= 2 && (rank.length === 1 || rank[1].d > rank[0].d)) { alvoOp = rank[0].e; corrigida = true; }
+          }
+          if (!alvoOp) return falhar('ENDERECO: cidade "' + ficha.cidade + '" nao achada em ' + uf + ': confirmar a cidade com o cliente');
+          mouse2(alvoOp); await sleep(1500);
+          if (corrigida) log('• cidade corrigida para: ' + nomeDe(alvoOp));
+          if (/selecione/.test(mostrada())) return falhar('cidade nao ficou selecionada. selects: ' + dump());
+          log('• cidade selecionada: ' + mostrada().slice(0, 40));
+        }
         const f1 = faltando();
         if (f1.length) return falhar('ENDERECO: endereco da ficha tambem incompleto, falta: ' + f1.join(',') + ' (CEP ' + fcep + '): perguntar ao cliente');
       }
