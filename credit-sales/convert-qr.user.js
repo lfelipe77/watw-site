@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.22
+// @version      0.3.23
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -281,6 +281,16 @@
     if (/\/grupos/.test(p)) return clicar('Selecionar grupo', document.querySelector('.btn-selecionar-grupo'));
     if (/\/simulacao/.test(p)) {
       const $ = W.jQuery; if (!$) return falhar('jQuery da pagina nao achado');
+      // 0.3.23: a tela "Simulacao de Venda" mudou (Tabela / Lista de preco / Convencional-Mais por menos). Se os campos antigos
+      // nao existem, manda para o job um retrato dos campos da tela (so rotulos e opcoes, nenhum dado de cliente) para o script ser ajustado.
+      if (!document.getElementById('tipo_venda')) {
+        await sleep(2500);
+        const d = [];
+        document.querySelectorAll('select').forEach((e) => { d.push('SELECT id=' + e.id + ' name=' + e.name + ' vis=' + !!vis(e) + ' opts=[' + [...e.options].slice(0, 12).map((o) => o.value + '=' + (o.textContent || '').trim()).join(' ; ') + ']'); });
+        document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach((e) => { const l = e.id && document.querySelector('label[for="' + e.id + '"]'); d.push('INPUT ' + e.type + ' id=' + e.id + ' name=' + e.name + ' cls=' + e.className + ' val=' + e.value + ' chk=' + e.checked + ' lbl=' + (l ? (l.textContent || '').trim() : '')); });
+        document.querySelectorAll('button,a.btn,[role=button],[role=tab],[class*=toggle],[class*=switch]').forEach((e) => { if (vis(e)) d.push('BTN ' + e.tagName + ' id=' + e.id + ' cls=' + String(e.className).slice(0, 60) + ' txt=' + (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40)); });
+        return falhar('TELA NOVA ' + location.pathname + ' :: ' + d.join(' || ').slice(0, 3500));
+      }
       const radios = [...document.querySelectorAll('input.a_produto')];
       radios[0] && radios[0].click(); await sleep(1500);
       $('#tipo_venda').val('1394').trigger('change'); await sleep(2500);
