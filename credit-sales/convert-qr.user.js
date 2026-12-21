@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.35
+// @version      0.3.36
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -437,7 +437,7 @@
         num.focus(); setVal(num, fnum);
         if (comp) setVal(comp, ficha.complemento || '');
         // o portal nao preencheu rua/bairro/cidade/UF pelo CEP: digita o que o cliente confirmou no chat (ficha.rua, bairro, cidade, uf)
-        const alvo = { street: ficha.rua, neighborhood: ficha.bairro || 'Centro', city: ficha.cidade, state: ficha.uf };
+        const alvo = { street: ficha.rua, neighborhood: ficha.bairro, city: ficha.cidade, state: ficha.uf };
         for (const e of obrig()) {
           const k = e.id.replace('form-address-', '');
           const v = alvo[k];
