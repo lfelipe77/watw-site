@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.34
+// @version      0.3.35
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -295,9 +295,19 @@
     if (/\/simulacao\/condicoes/.test(p)) {
       const cp = Math.round(Number(ficha.credito) / 0.75);
       const fmt = 'r$ ' + cp.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); // ex.: r$ 60.000,00
-      const cards = [...document.querySelectorAll('.card.sales-plan')];
-      const card = cards.find((c) => txt(c).includes(ficha.plano) && txt(c).includes('100 m') && txt(c).includes(fmt));
-      if (!card) return falhar('plano ' + ficha.plano + ' 100 m com credito ' + fmt + ' nao achado. cards: ' + cards.map((c) => txt(c).slice(0, 70)).join(' | ').slice(0, 150));
+      // 0.3.35: a tela "Planos encontrados" mudou (linhas sem a classe .card.sales-plan). Acha a linha pelo texto: plano + 100 m + credito exato, e sobe ate a linha inteira (1 plano so).
+      const conta = (t) => (t.match(/plano 100 m/g) || []).length;
+      const acharLinha = () => {
+        const cand = [...document.querySelectorAll('div,li,a,button,tr,section,article')].filter(vis).filter((e) => { const t = txt(e); return t.includes(ficha.plano) && t.includes('100 m') && t.includes(fmt) && conta(t) === 1; });
+        if (!cand.length) return null;
+        let e = cand.sort((x, y) => x.querySelectorAll('*').length - y.querySelectorAll('*').length)[0];
+        while (e.parentElement && conta(txt(e.parentElement)) === 1 && e.parentElement !== document.body) e = e.parentElement;
+        return e;
+      };
+      let card = null;
+      for (let t = 0; t < 20 && !card; t++) { card = acharLinha(); if (!card) await sleep(500); }
+      if (!card) { const vistos = [...document.querySelectorAll('div,li')].filter(vis).map((c) => txt(c)).filter((t) => /plano 100 m/.test(t) && conta(t) === 1).map((t) => t.slice(0, 80)); return falhar('plano ' + ficha.plano + ' 100 m com credito ' + fmt + ' nao achado. linhas: ' + vistos.join(' | ').slice(0, 150)); }
+      card.scrollIntoView({ block: 'center' });
       return clicar('plano ' + ficha.plano + ' ' + fmt, card);
     }
     if (/\/grupos/.test(p)) return clicar('Selecionar grupo', document.querySelector('.btn-selecionar-grupo'));
