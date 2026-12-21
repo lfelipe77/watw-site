@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.42
+// @version      0.3.43
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -501,7 +501,11 @@
         } else {
           if (!cidN) return falhar('ENDERECO: endereco da ficha incompleto, falta: city (CEP ' + fcep + '): perguntar ao cliente a cidade');
           mouse2(ctl); await sleep(1200);
-          const busca = [...document.querySelectorAll('input.select2-search__field,input[type=search],input[type=text]')].filter(vis).find((e) => !/^form-address-/.test(e.id) || /search/i.test(e.className)) ;
+          // 0.3.43: a caixa de busca da CIDADE, nunca a de "Selecionar endereco cadastrado" (a 0.3.40 digitou "Rio" la): dentro do campo Cidade, ou no popup que abriu, fora do container do endereco cadastrado
+          const lbSalvo = [...document.querySelectorAll('label')].filter(vis).find((l) => /selecionar endereco cadastrado/.test(semAcento(l.textContent)));
+          const wrapSalvo = lbSalvo && (lbSalvo.closest('.form-group,[class*=col-],div') || lbSalvo.parentElement);
+          const campoBusca = (e) => vis(e) && !(wrapSalvo && wrapSalvo.contains(e)) && !/^form-address-/.test(e.id) && /^(search|text)$/.test(e.type || 'text');
+          const busca = [...cx.querySelectorAll('input')].find(campoBusca) || [...document.querySelectorAll('input.select2-search__field,input[type=search],.dropdown-menu input,[class*=dropdown] input,[class*=select] input')].find(campoBusca);
           const opcoes = () => [...document.querySelectorAll('.select2-results__option,[role=option],[class*=dropdown] li,[class*=select] li')].filter(vis).filter((e) => e.children.length === 0 || /option|li/i.test(e.tagName + e.className));
           const nomeDe = (e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim();
           const sem = (t) => t.replace(/ - [a-z]{2}$/, '');
