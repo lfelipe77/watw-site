@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.36
+// @version      0.3.37
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -446,12 +446,36 @@
           else { e.focus(); setVal(e, v); e.blur(); }
           log('• ' + k + ' digitado da ficha');
         }
+        // 0.3.37: Estado e Cidade sao selects (ids fora de form-address-). Seleciona pela ficha quando o portal deixou vazio; so falha se a cidade preenchida for diferente.
+        const UFS = { AC: 'acre', AL: 'alagoas', AP: 'amapa', AM: 'amazonas', BA: 'bahia', CE: 'ceara', DF: 'distrito federal', ES: 'espirito santo', GO: 'goias', MA: 'maranhao', MT: 'mato grosso', MS: 'mato grosso do sul', MG: 'minas gerais', PA: 'para', PB: 'paraiba', PR: 'parana', PE: 'pernambuco', PI: 'piaui', RJ: 'rio de janeiro', RN: 'rio grande do norte', RS: 'rio grande do sul', RO: 'rondonia', RR: 'roraima', SC: 'santa catarina', SP: 'sao paulo', SE: 'sergipe', TO: 'tocantins' };
+        const selVis = () => [...document.querySelectorAll('select')].filter((e) => vis(e) || (e.id && /state|estado|city|cidade|uf/i.test(e.id)));
+        const optTxt = (o) => semAcento(o.textContent).trim();
+        const uf = String(ficha.uf || '').toUpperCase();
+        const cidN = semAcento(ficha.cidade || '').trim();
+        const selEstado = selVis().find((e) => /state|estado|uf/i.test(e.id + ' ' + e.name) || [...e.options].some((o) => optTxt(o) === 'rio de janeiro' || o.value === 'RJ' || o.value === 'SC') && e.options.length >= 20);
+        if (selEstado) {
+          const atual = selEstado.selectedOptions[0];
+          if (!selEstado.value) {
+            if (!uf || !UFS[uf]) return falhar('ENDERECO: endereco da ficha incompleto, falta: state (CEP ' + fcep + '): perguntar ao cliente o estado');
+            const o = [...selEstado.options].find((x) => x.value.toUpperCase() === uf || optTxt(x) === UFS[uf] || optTxt(x) === uf.toLowerCase());
+            if (!o) return falhar('ENDERECO: estado ' + uf + ' nao existe na lista do portal');
+            setVal(selEstado, o.value); if (W.jQuery) W.jQuery(selEstado).trigger('change'); log('• estado selecionado: ' + uf);
+            await sleep(2500);
+          } else log('• estado do portal: ' + (atual ? atual.textContent.trim() : selEstado.value));
+        }
+        const selCidade = selVis().find((e) => e !== selEstado && /city|cidade|municipio/i.test(e.id + ' ' + e.name)) || selVis().filter((e) => e !== selEstado)[0];
+        if (selCidade) {
+          if (!selCidade.value) {
+            if (!cidN) return falhar('ENDERECO: endereco da ficha incompleto, falta: city (CEP ' + fcep + '): perguntar ao cliente a cidade');
+            let o = null;
+            for (let t = 0; t < 16 && !o; t++) { o = [...selCidade.options].find((x) => optTxt(x) === cidN); if (!o) await sleep(500); }
+            if (!o) return falhar('ENDERECO: cidade ' + ficha.cidade + ' nao achada no estado selecionado do portal');
+            setVal(selCidade, o.value); if (W.jQuery) W.jQuery(selCidade).trigger('change'); log('• cidade selecionada: ' + ficha.cidade);
+            await sleep(1500);
+          } else if (cidN && optTxt(selCidade.selectedOptions[0]) !== cidN) return falhar('ENDERECO: CEP ' + fcep + ' deu a cidade "' + selCidade.selectedOptions[0].textContent.trim() + '" e o cliente disse ' + ficha.cidade + ': confirmar com o cliente');
+        }
         const f1 = faltando();
         if (f1.length) return falhar('ENDERECO: endereco da ficha tambem incompleto, falta: ' + f1.join(',') + ' (CEP ' + fcep + '): perguntar ao cliente');
-        if (ficha.cidade || ficha.uf) {
-          const campos = semAcento(obrig().map((e) => (e.tagName === 'SELECT' ? (e.selectedOptions[0] || {}).textContent : e.value) || '').join(' | '));
-          if (ficha.cidade && !campos.includes(semAcento(ficha.cidade))) return falhar('CEP ' + fcep + ' nao bate com a cidade ' + ficha.cidade + ' no portal');
-        }
       }
       await clicar('Analise previa do rating', document.getElementById('analise-previa'));
       await sleep(3000); const ok = document.querySelector('.btn_confirm'); ok && ok.click(); await sleep(1000);
