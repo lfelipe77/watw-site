@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.32
+// @version      0.3.33
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -415,13 +415,27 @@
         const fcep = dig(ficha.cep), fnum = String(ficha.numero || '').trim();
         if (fcep.length !== 8) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem CEP valido: perguntar o endereco ao cliente');
         if (!fnum) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem numero: perguntar o numero ao cliente');
-        cep.focus(); setVal(cep, fcep); cep.blur();
-        for (let t = 0; t < 12; t++) { await sleep(700); if (dig(cep.value) === fcep && faltando().filter((x) => x !== 'number').length === 0) break; }
+        // 0.3.33: dispara a busca de CEP como o teclado: foco, digitacao, keyup, change e saida do campo; espera mais
+        const buscaCep = async () => {
+          cep.focus(); setVal(cep, fcep);
+          ['keydown', 'keyup'].forEach((ev) => cep.dispatchEvent(new KeyboardEvent(ev, { bubbles: true, key: '0' })));
+          cep.dispatchEvent(new Event('change', { bubbles: true })); cep.blur(); cep.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+          for (let t = 0; t < 14; t++) { await sleep(700); if (dig(cep.value) === fcep && faltando().filter((x) => x !== 'number').length === 0) return; }
+        };
+        await buscaCep();
         if (dig(cep.value) !== fcep) return falhar('ENDERECO: nao consegui colocar o CEP da ficha no portal');
         num.focus(); setVal(num, fnum);
         if (comp) setVal(comp, ficha.complemento || '');
-        const rua = obrig().find((e) => /street|logradouro|address$|rua/i.test(e.id));
-        if (rua && !String(rua.value || '').trim() && ficha.rua) setVal(rua, ficha.rua);
+        // o portal nao preencheu rua/bairro/cidade/UF pelo CEP: digita o que o cliente confirmou no chat (ficha.rua, bairro, cidade, uf)
+        const alvo = { street: ficha.rua, neighborhood: ficha.bairro, city: ficha.cidade, state: ficha.uf };
+        for (const e of obrig()) {
+          const k = e.id.replace('form-address-', '');
+          const v = alvo[k];
+          if (!v || String(e.value || '').trim()) continue;
+          if (e.tagName === 'SELECT') { const o = [...e.options].find((x) => semAcento(x.textContent).includes(semAcento(v)) || semAcento(x.value) === semAcento(v)); if (o) setVal(e, o.value); }
+          else { e.focus(); setVal(e, v); e.blur(); }
+          log('• ' + k + ' digitado da ficha');
+        }
         const f1 = faltando();
         if (f1.length) return falhar('ENDERECO: endereco da ficha tambem incompleto, falta: ' + f1.join(',') + ' (CEP ' + fcep + '): perguntar ao cliente');
         if (ficha.cidade || ficha.uf) {
