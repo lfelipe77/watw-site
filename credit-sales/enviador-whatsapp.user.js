@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.7.5
+// @version      1.7.6
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -302,6 +302,27 @@
     await waitFor(() => (msg.ack || 0) >= 1, 120000);
     return null;
   }
+  // v1.7.6: an audio without stored waveform went out as a flat line in the chat (32 of the answer audios and every live recording).
+  // WhatsApp Web only draws the bars when it is given the waveform, so it is computed here from the audio itself:
+  // 64 bars, 1..100 (same shape as the stored ones), plus the real duration.
+  async function waveformOf(bytes) {
+    try {
+      const W = W_();
+      const AC = W.AudioContext || W.webkitAudioContext;
+      const ctx = new AC();
+      let buf;
+      try { buf = await withTimeout(ctx.decodeAudioData(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)), 15000, 'decodificar o áudio'); } finally { try { ctx.close(); } catch (_) {} }
+      const ch = buf.getChannelData(0), n = 64, step = Math.max(1, Math.floor(ch.length / n)), vals = [];
+      let mx = 0;
+      for (let i = 0; i < n; i++) {
+        let sum = 0, cnt = 0;
+        for (let j = i * step; j < Math.min(ch.length, (i + 1) * step); j += 4) { sum += Math.abs(ch[j]); cnt++; }
+        const v = cnt ? sum / cnt : 0; vals.push(v); if (v > mx) mx = v;
+      }
+      if (!(mx > 0)) return null;
+      return { seconds: Math.max(1, Math.round(buf.duration)), waveform: vals.map((v) => Math.max(1, Math.min(100, Math.round(100 * v / mx)))) };
+    } catch (e) { console.warn('[CreditSales] waveform', e); return null; }
+  }
   async function sendAudio(job) {
     const title = norm(job.chat_title);
     const a = await mediaAsset(job.media_key);
@@ -329,7 +350,9 @@
     const file = new W.File([bytes], String(job.media_key).indexOf('rec-') === 0 ? 'gravacao.ogg' : 'saudacao.ogg', { type: mime });
     const beforeIds = new Set(chat.msgs.getModelsArray().map((m) => String(m.id._serialized || m.id)));
     const opts = { isPtt: true };
-    if (Array.isArray(a.waveform) && a.seconds) opts.precomputedFields = { duration: Math.round(a.seconds), waveform: W.Uint8Array.from(a.waveform) };
+    let wf = Array.isArray(a.waveform) && a.waveform.length && a.seconds ? { seconds: a.seconds, waveform: a.waveform } : null;
+    if (!wf) wf = await waveformOf(bytes);
+    if (wf) opts.precomputedFields = { duration: Math.round(wf.seconds), waveform: W.Uint8Array.from(wf.waveform) };
     try {
       const od = await OpaqueData.createFromData(file, mime);
       const mp = prepRawMedia(od, opts);
