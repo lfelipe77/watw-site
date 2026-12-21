@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.37
+// @version      0.3.38
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -452,28 +452,27 @@
         const optTxt = (o) => semAcento(o.textContent).trim();
         const uf = String(ficha.uf || '').toUpperCase();
         const cidN = semAcento(ficha.cidade || '').trim();
-        const selEstado = selVis().find((e) => /state|estado|uf/i.test(e.id + ' ' + e.name) || [...e.options].some((o) => optTxt(o) === 'rio de janeiro' || o.value === 'RJ' || o.value === 'SC') && e.options.length >= 20);
-        if (selEstado) {
-          const atual = selEstado.selectedOptions[0];
-          if (!selEstado.value) {
-            if (!uf || !UFS[uf]) return falhar('ENDERECO: endereco da ficha incompleto, falta: state (CEP ' + fcep + '): perguntar ao cliente o estado');
-            const o = [...selEstado.options].find((x) => x.value.toUpperCase() === uf || optTxt(x) === UFS[uf] || optTxt(x) === uf.toLowerCase());
-            if (!o) return falhar('ENDERECO: estado ' + uf + ' nao existe na lista do portal');
-            setVal(selEstado, o.value); if (W.jQuery) W.jQuery(selEstado).trigger('change'); log('• estado selecionado: ' + uf);
-            await sleep(2500);
-          } else log('• estado do portal: ' + (atual ? atual.textContent.trim() : selEstado.value));
-        }
-        const selCidade = selVis().find((e) => e !== selEstado && /city|cidade|municipio/i.test(e.id + ' ' + e.name)) || selVis().filter((e) => e !== selEstado)[0];
-        if (selCidade) {
-          if (!selCidade.value) {
-            if (!cidN) return falhar('ENDERECO: endereco da ficha incompleto, falta: city (CEP ' + fcep + '): perguntar ao cliente a cidade');
-            let o = null;
-            for (let t = 0; t < 16 && !o; t++) { o = [...selCidade.options].find((x) => optTxt(x) === cidN); if (!o) await sleep(500); }
-            if (!o) return falhar('ENDERECO: cidade ' + ficha.cidade + ' nao achada no estado selecionado do portal');
-            setVal(selCidade, o.value); if (W.jQuery) W.jQuery(selCidade).trigger('change'); log('• cidade selecionada: ' + ficha.cidade);
-            await sleep(1500);
-          } else if (cidN && optTxt(selCidade.selectedOptions[0]) !== cidN) return falhar('ENDERECO: CEP ' + fcep + ' deu a cidade "' + selCidade.selectedOptions[0].textContent.trim() + '" e o cliente disse ' + ficha.cidade + ': confirmar com o cliente');
-        }
+        const dump = () => selVis().map((e) => (e.id || e.name || '?') + '[' + e.options.length + ']=' + (e.selectedOptions[0] ? e.selectedOptions[0].textContent.trim().slice(0, 14) : '') ).join(' ; ').slice(0, 220);
+        // Estado = select com 26-28 opcoes que tem RJ/SC; Cidade = o outro select que ganha opcoes depois do estado
+        const selEstado = selVis().find((e) => e.options.length >= 26 && e.options.length <= 29 && [...e.options].some((o) => o.value.toUpperCase() === 'RJ' || optTxt(o) === 'rio de janeiro')) || selVis().find((e) => /state|estado|uf/i.test(e.id + ' ' + e.name));
+        if (!selEstado) return falhar('ENDERECO: select de Estado nao achado. selects: ' + dump());
+        if (!selEstado.value) {
+          if (!uf || !UFS[uf]) return falhar('ENDERECO: endereco da ficha incompleto, falta: state (CEP ' + fcep + '): perguntar ao cliente o estado');
+          const o = [...selEstado.options].find((x) => x.value.toUpperCase() === uf || optTxt(x) === UFS[uf] || optTxt(x) === uf.toLowerCase());
+          if (!o) return falhar('ENDERECO: estado ' + uf + ' nao existe na lista do portal. selects: ' + dump());
+          setVal(selEstado, o.value); if (W.jQuery) W.jQuery(selEstado).trigger('change'); log('• estado selecionado: ' + uf);
+        } else log('• estado do portal: ' + selEstado.selectedOptions[0].textContent.trim());
+        let selCidade = null;
+        for (let t = 0; t < 20 && !selCidade; t++) { await sleep(500); selCidade = selVis().find((e) => e !== selEstado && e.options.length > 1 && (/city|cidade|municipio/i.test(e.id + ' ' + e.name) || e.options.length > 1)); }
+        if (!selCidade) return falhar('ENDERECO: select de Cidade nao carregou depois do estado. selects: ' + dump());
+        if (!selCidade.value) {
+          if (!cidN) return falhar('ENDERECO: endereco da ficha incompleto, falta: city (CEP ' + fcep + '): perguntar ao cliente a cidade');
+          let o = null;
+          for (let t = 0; t < 16 && !o; t++) { o = [...selCidade.options].find((x) => optTxt(x) === cidN) || [...selCidade.options].find((x) => optTxt(x).includes(cidN)); if (!o) await sleep(500); }
+          if (!o) return falhar('ENDERECO: cidade ' + ficha.cidade + ' nao achada. selects: ' + dump());
+          setVal(selCidade, o.value); if (W.jQuery) W.jQuery(selCidade).trigger('change'); log('• cidade selecionada: ' + ficha.cidade);
+          await sleep(1500);
+        } else if (cidN && !optTxt(selCidade.selectedOptions[0]).includes(cidN)) return falhar('ENDERECO: CEP ' + fcep + ' deu a cidade "' + selCidade.selectedOptions[0].textContent.trim() + '" e o cliente disse ' + ficha.cidade + ': confirmar com o cliente');
         const f1 = faltando();
         if (f1.length) return falhar('ENDERECO: endereco da ficha tambem incompleto, falta: ' + f1.join(',') + ' (CEP ' + fcep + '): perguntar ao cliente');
       }
