@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.40
+// @version      0.3.41
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -432,7 +432,7 @@
           cep.dispatchEvent(new Event('change', { bubbles: true })); cep.blur(); cep.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
           for (let t = 0; t < 14; t++) { await sleep(700); if (dig(cep.value) === fcep && faltando().filter((x) => x !== 'number').length === 0) return; }
         };
-        await buscaCep();
+        if (dig(cep.value) !== fcep) await buscaCep(); else log('• CEP ja igual ao da ficha: nao digita de novo');
         if (dig(cep.value) !== fcep) return falhar('ENDERECO: nao consegui colocar o CEP da ficha no portal');
         num.focus(); setVal(num, fnum);
         if (comp) setVal(comp, ficha.complemento || '');
@@ -468,7 +468,7 @@
         const rotulo = [...document.querySelectorAll('label')].filter(vis).find((l) => /^cidade/.test(semAcento(l.textContent).trim()));
         const cx = rotulo ? (rotulo.closest('.form-group,.col,[class*=col-],div') || rotulo.parentElement) : null;
         const ctl = cx && ([...cx.querySelectorAll('.select2-selection,[role=combobox],button,.dropdown-toggle,[class*=select]')].filter(vis)[0] || [...cx.querySelectorAll('div,span')].filter(vis).find((e) => /selecione/.test(semAcento(e.textContent)) && e.children.length < 4));
-        if (!ctl) return falhar('campo Cidade (dropdown) nao achado. selects: ' + dump());
+        if (!ctl) return falhar('campo Cidade (dropdown) nao achado. selects: ' + dump() + ' || html: ' + (cx ? cx.outerHTML : 'sem rotulo').replace(/\s+/g, ' ').slice(0, 900));
         const mouse2 = (e) => ['mousedown', 'mouseup', 'click'].forEach((ev) => e.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: W })));
         const mostrada = () => semAcento((cx.innerText || '')).replace(/\s+/g, ' ');
         if (!/selecione/.test(mostrada())) {
@@ -484,7 +484,7 @@
           if (busca) { busca.focus(); setVal(busca, ficha.cidade.slice(0, Math.max(3, Math.min(4, ficha.cidade.length)))); busca.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'a' })); }
           let lista = [];
           for (let t = 0; t < 16; t++) { await sleep(500); lista = opcoes().filter((e) => / - [a-z]{2}$/.test(nomeDe(e))); if (lista.length) break; }
-          if (!lista.length) return falhar('lista de cidades nao abriu. selects: ' + dump());
+          if (!lista.length) return falhar('lista de cidades nao abriu. selects: ' + dump() + ' || html: ' + (cx.outerHTML || '').replace(/\s+/g, ' ').replace(/value="[^"]*"/g, '').slice(0, 900));
           let alvoOp = lista.find((e) => nomeDe(e) === cidN + ' - ' + uf.toLowerCase());
           let corrigida = false;
           if (!alvoOp) {
