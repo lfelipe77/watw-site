@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.29
+// @version      0.3.30
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -413,6 +413,12 @@
         if (dig(cep.value) !== fcep) { setVal(cep, fcep); cep.blur(); await sleep(3000); }
         if (dig(cep.value) !== fcep) return falhar('nao consegui trocar o CEP do portal pelo da ficha');
       } else log('• CEP do portal ja igual ao da ficha');
+      // confere cidade/UF quando a ficha tiver (o portal preenche pela CEP): evita CEP de outra cidade
+      if (ficha.cidade || ficha.uf) {
+        const campos = semAcento([...document.querySelectorAll('input,select')].map((e) => (e.tagName === 'SELECT' ? (e.selectedOptions[0] || {}).textContent : e.value) || '').join(' | '));
+        if (ficha.cidade && !campos.includes(semAcento(ficha.cidade))) return falhar('CEP ' + fcep + ' nao bate com a cidade ' + ficha.cidade + ' no portal');
+        if (ficha.uf && !new RegExp('(^|[^a-z])' + semAcento(ficha.uf) + '([^a-z]|$)').test(campos)) log('! UF ' + ficha.uf + ' nao vista nos campos (sigla pode estar em outro formato)');
+      }
       if ((num.value || '').trim() !== fnum) { num.focus(); setVal(num, fnum); }
       if (comp) setVal(comp, ficha.complemento || '');
       await clicar('Analise previa do rating', document.getElementById('analise-previa'));
