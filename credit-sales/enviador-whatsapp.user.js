@@ -1,15 +1,20 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.7.2
+// @version      1.7.3
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
 // @match        https://web.whatsapp.com/*
+// @match        https://weautomatetheworld.com/credit-sales/conversas/*
+// @match        https://www.weautomatetheworld.com/credit-sales/conversas/*
+// @match        https://*.watw-site.pages.dev/credit-sales/conversas/*
+// @match        https://watw-site.pages.dev/credit-sales/conversas/*
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @grant        GM_addValueChangeListener
 // @grant        unsafeWindow
 // @connect      olxwhjfcyfljqqjhpiaa.supabase.co
 // @run-at       document-idle
@@ -19,6 +24,17 @@
 
 (function () {
   'use strict';
+
+  // v1.7.3: on the /credit-sales/conversas/ page this script does ONE thing: when Ana sends a live recording (🎙) the page posts a
+  // "nudge" and this passes it to the WhatsApp Web tab (same Chrome, shared Tampermonkey storage) so the queue is read at once.
+  // The audio itself never goes through here: it travels page -> server -> WhatsApp tab like every other message.
+  if (location.hostname !== 'web.whatsapp.com') {
+    window.addEventListener('message', (e) => {
+      if (e.source !== window || !e.data || typeof e.data.csNudge !== 'number') return;
+      GM_setValue('nudge', Date.now());
+    });
+    return;
+  }
 
   const API = 'https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/wa-sender';
   const POLL_MS = 3000;           // checks the queue every 3 s
@@ -217,6 +233,11 @@
     return null;
   }
   async function mediaAsset(key) {
+    if (String(key).indexOf('rec-') === 0) { // live recording from the page: used once, never kept in Tampermonkey storage
+      const r = await api({ action: 'media', key }, 60000);
+      if (r.status !== 200 || !r.b64) return { err: 'não consegui baixar a gravação do servidor (' + (r.error || r.status) + ')' };
+      return { key, mime: r.mime, seconds: r.seconds, waveform: r.waveform, sha256: r.sha256, b64: r.b64 };
+    }
     const cached = GM_getValue('media:' + key, null);
     const head = await api({ action: 'media', key, sha_only: true });
     if (head.status !== 200) return { err: 'áudio não encontrado no servidor (' + (head.error || head.status) + ')' };
@@ -302,7 +323,7 @@
     const bytes = new W.Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     const mime = 'audio/ogg; codecs=opus';
-    const file = new W.File([bytes], 'saudacao.ogg', { type: mime });
+    const file = new W.File([bytes], String(job.media_key).indexOf('rec-') === 0 ? 'gravacao.ogg' : 'saudacao.ogg', { type: mime });
     const beforeIds = new Set(chat.msgs.getModelsArray().map((m) => String(m.id._serialized || m.id)));
     const opts = { isPtt: true };
     if (Array.isArray(a.waveform) && a.seconds) opts.precomputedFields = { duration: Math.round(a.seconds), waveform: W.Uint8Array.from(a.waveform) };
@@ -534,16 +555,20 @@
     } catch (e) { console.warn('[CreditSales] docTick', e); } finally { docBusy = false; }
   }
 
+  let claiming = false, fastUntil = 0;
   async function tick() {
     const autoDue = Date.now() < autoUntil;
-    if (paused || busy || (transcribing && !autoDue)) return show();
+    const urgent = Date.now() < fastUntil; // a recording was just sent from the page: do not wait for the transcription cycle
+    if (paused || busy || claiming || (transcribing && !autoDue && !urgent)) return show();
     if (!searchInput()) return show('aguardando o WhatsApp carregar');
     if (!GM_getValue('pw', '')) { askPassword(); if (!GM_getValue('pw', '')) return show('sem senha'); }
     if (composer() && composerText()) return show('alguém está digitando, espero');
     const now = Date.now();
     if (now - lastSend < gap && !autoDue) return show();
 
-    const r = await api({ action: 'claim', audio_ok: true, video_ok: true });
+    claiming = true;
+    let r;
+    try { r = await api({ action: 'claim', audio_ok: true, video_ok: true }); } finally { claiming = false; }
     if (r.status === 401) { GM_setValue('pw', ''); return show('senha errada'); }
     if (r.status !== 200) return show('sem conexão (' + (r.error || r.status) + ')');
     if (r.auto_phrase) autoPhrase = plain(r.auto_phrase);
@@ -630,6 +655,13 @@
   }
   // while an auto audio is due, check the queue every 3 s instead of every 20 s
   setInterval(() => { if (Date.now() < autoUntil && !busy) tick(); }, 3000);
+  // a live recording was sent on the page (same Chrome): read the queue now, then every 2 s for a minute
+  GM_addValueChangeListener('nudge', (name, oldV, newV, remote) => {
+    if (!remote) return;
+    fastUntil = Date.now() + 60000; touch();
+    tick().catch(() => {});
+  });
+  setInterval(() => { if (Date.now() < fastUntil && !busy) tick().catch(() => {}); }, 2000);
 
   console.log('[CreditSales] enviador iniciado', typeof GM_info !== 'undefined' ? GM_info.script.version : '');
   show('iniciando');
