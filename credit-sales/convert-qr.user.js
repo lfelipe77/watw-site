@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.44
+// @version      0.3.45
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -488,18 +488,36 @@
           const opcoes = () => [...document.querySelectorAll('.select2-results__option,[role=option],[class*=dropdown] li,[class*=select] li')].filter(vis).filter((e) => e.children.length === 0 || /option|li/i.test(e.tagName + e.className));
           const nomeDe = (e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim();
           const sem = (t) => t.replace(/ - [a-z]{2}$/, '');
-          if (busca) { busca.focus(); setVal(busca, ficha.cidade.slice(0, Math.max(3, Math.min(4, ficha.cidade.length)))); ['input', 'keyup'].forEach((ev) => busca.dispatchEvent(ev === 'keyup' ? new KeyboardEvent('keyup', { bubbles: true, key: 'a' }) : new Event('input', { bubbles: true }))); if (W.jQuery) W.jQuery(busca).trigger('keyup'); } else log('! caixa de busca da Cidade nao achada');
-          let lista = [];
-          for (let t = 0; t < 16; t++) { await sleep(500); lista = opcoes().filter((e) => / - [a-z]{2}$/.test(nomeDe(e))); if (lista.length) break; }
-          if (!lista.length) return falhar('lista de cidades nao abriu. aberto=' + !!document.querySelector('.select2-container--open') + ' busca=' + !!busca + ' opcoes_select2=' + document.querySelectorAll('.select2-results__option').length + ' msg=' + ((document.querySelector('.select2-results__message') || {}).textContent || '').trim().slice(0, 40) + ' selects: ' + dump() + ' || html: ' + (cx.outerHTML || '').replace(/\s+/g, ' ').replace(/value="[^"]*"/g, '').slice(0, 300));
-          let alvoOp = lista.find((e) => nomeDe(e) === cidN + ' - ' + uf.toLowerCase());
+          const digita = async (texto) => {
+            if (!busca) { log('! caixa de busca da Cidade nao achada'); return; }
+            busca.focus(); setVal(busca, texto);
+            ['input', 'keyup'].forEach((ev) => busca.dispatchEvent(ev === 'keyup' ? new KeyboardEvent('keyup', { bubbles: true, key: 'a' }) : new Event('input', { bubbles: true })));
+            if (W.jQuery) W.jQuery(busca).trigger('keyup');
+          };
+          const leLista = () => opcoes().filter((e) => / - [a-z]{2}$/.test(nomeDe(e)));
+          // espera a lista ASSENTAR depois de digitar (ajax): para quando acha a cidade exata ou quando a lista nao muda por 4 leituras
+          const achaNaLista = async () => {
+            let ant = '', igual = 0, lst = [];
+            for (let t = 0; t < 24; t++) {
+              await sleep(500); lst = leLista();
+              const ex = lst.find((e) => nomeDe(e) === cidN + ' - ' + uf.toLowerCase());
+              if (ex) return { lst, ex };
+              const chave = lst.map(nomeDe).join('|'); igual = chave === ant ? igual + 1 : 0; ant = chave;
+              if (lst.length && igual >= 4) break;
+            }
+            return { lst, ex: null };
+          };
+          await digita(ficha.cidade);
+          let { lst: lista, ex: alvoOp } = await achaNaLista();
+          if (!alvoOp) { await digita(ficha.cidade.slice(0, 3)); const r2 = await achaNaLista(); lista = r2.lst; alvoOp = r2.ex; }
+          if (!lista.length) return falhar('lista de cidades nao abriu. aberto=' + !!document.querySelector('.select2-container--open') + ' busca=' + !!busca + ' opcoes_select2=' + document.querySelectorAll('.select2-results__option').length + ' selects: ' + dump());
           let corrigida = false;
           if (!alvoOp) {
             const doUf = lista.filter((e) => nomeDe(e).endsWith(' - ' + uf.toLowerCase()));
             const rank = doUf.map((e) => ({ e, d: lev(sem(nomeDe(e)), cidN) })).sort((p, q) => p.d - q.d);
             if (rank.length && rank[0].d <= 2 && (rank.length === 1 || rank[1].d > rank[0].d)) { alvoOp = rank[0].e; corrigida = true; }
           }
-          if (!alvoOp) return falhar('ENDERECO: cidade "' + ficha.cidade + '" nao achada em ' + uf + ': confirmar a cidade com o cliente');
+          if (!alvoOp) return falhar('ENDERECO: cidade "' + ficha.cidade + '" nao achada em ' + uf + ': confirmar a cidade com o cliente. lista: ' + lista.slice(0, 6).map(nomeDe).join(' | '));
           mouse2(alvoOp); await sleep(1500);
           if (corrigida) log('• cidade corrigida para: ' + nomeDe(alvoOp));
           if (/selecione/.test(mostrada())) return falhar('cidade nao ficou selecionada. selects: ' + dump());
