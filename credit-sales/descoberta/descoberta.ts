@@ -44,7 +44,7 @@ export function lastAsked(lastOut: string): Key | null {
 const URG = /urgen|pra ontem|o quanto antes|logo|r[aá]pido|essa semana|esse m[eê]s|m[eê]s que vem|pr[oó]ximo m[eê]s|ano que vem|\d+\s*(dias?|semanas?|meses|m[eê]s)|janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|natal|ainda n[aã]o sei|sem pressa|sem urg[eê]ncia|n[aã]o tenho pressa|hoje|amanh[aã]|agora/i;
 const DEC = /sozinh|eu (decido|mesm[oa])|s[oó] eu|minha (esposa|mulher|namorada|m[aã]e)|meu (marido|pai|namorado|s[oó]cio)|fam[ií]lia|esposa|marido|conversar com|falar com/i;
 const MOTO = /\b(moto|motos|kawasaki|ninja|z ?(500|800|900|1000)|honda|yamaha|suzuki|bmw|harley|triumph|ducati|cg ?160|bros|xre|pcx|biz|twister|hornet|fazer|lander|mt-?0?[3579]|cb ?\d|hayabusa|gsx|nmax|factor)\b/i;
-const CARRO = /\b(carro|carros|autom[oó]vel|sedan|suv|picape|hilux|onix|hb20|corolla|civic|gol|polo|uno)\b/i;
+const CARRO = /\b(carro|carros|van|vans|kombi|caminhonete|caminh[aã]o|autom[oó]vel|sedan|suv|picape|hilux|onix|hb20|corolla|civic|gol|polo|uno)\b/i;
 const IMOVEL = /\b(casa|im[oó]vel|apartamento|ap[eê]|terreno|lote)\b/i;
 
 // o que o lead falou desde a nossa última resposta (said) + conversa -> estado da descoberta
