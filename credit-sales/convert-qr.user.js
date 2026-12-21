@@ -422,30 +422,6 @@
         log('• endereco do portal (via CPF) completo: mantido');
       } else {
         log('• endereco do portal incompleto (falta: ' + (f0.join(',') || '?') + '): usando o endereco completo do chat');
-        // 0.3.42: "Selecionar endereco cadastrado": se o endereco do chat ja esta cadastrado no portal (CEP + numero + complemento iguais), escolhe ele e o portal preenche TODOS os campos (inclusive Cidade).
-        let salvo = false;
-        {
-          const cepF = dig(ficha.cep).replace(/^(\d{5})(\d{3})$/, '$1-$2'), numF = String(ficha.numero || '').trim(), compN = semAcento(ficha.complemento || '').trim();
-          const lb = [...document.querySelectorAll('label')].filter(vis).find((l) => /selecionar endereco cadastrado/.test(semAcento(l.textContent)));
-          const wrap = lb && (lb.closest('.form-group,[class*=col-],div') || lb.parentElement);
-          const ctl0 = wrap && ([...wrap.querySelectorAll('input,.select2-selection,[role=combobox],button')].filter(vis)[0]);
-          if (ctl0 && cepF.length === 9 && numF) {
-            ['mousedown', 'mouseup', 'click'].forEach((ev) => ctl0.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: W })));
-            await sleep(1200);
-            const bx = wrap.querySelector('input:not([type=hidden])') || ctl0;
-            if (bx.tagName === 'INPUT') { bx.focus(); setVal(bx, cepF); bx.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: '0' })); await sleep(1500); }
-            const tx = (e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim();
-            const itens = [...document.querySelectorAll('li,[role=option],.select2-results__option,[class*=option],[class*=item]')].filter(vis).filter((e) => /cep \d{5}-\d{3}$/.test(tx(e)) && e.querySelectorAll('li,[role=option]').length === 0);
-            const bate = itens.filter((e) => tx(e).includes('cep ' + cepF) && tx(e).includes(', ' + numF + ' - ') && (!compN || tx(e).includes(compN)));
-            if (bate.length === 1) {
-              ['mousedown', 'mouseup', 'click'].forEach((ev) => bate[0].dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: W })));
-              await sleep(3500);
-              if (dig(cep.value) === dig(ficha.cep) && !faltando().length) { salvo = true; log('• endereco cadastrado do portal selecionado (todos os campos preenchidos)'); }
-              else log('! endereco cadastrado escolhido mas campos incompletos: preenchendo na mao');
-            } else log('• endereco cadastrado: ' + bate.length + ' itens iguais (precisa 1): preenchendo na mao');
-          }
-        }
-        if (!salvo) {
         const fcep = dig(ficha.cep), fnum = String(ficha.numero || '').trim();
         if (fcep.length !== 8) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem CEP valido: perguntar o endereco ao cliente');
         if (!fnum) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem numero: perguntar o numero ao cliente');
@@ -528,7 +504,6 @@
         }
         const f1 = faltando();
         if (f1.length) return falhar('ENDERECO: endereco da ficha tambem incompleto, falta: ' + f1.join(',') + ' (CEP ' + fcep + '): perguntar ao cliente');
-        }
       }
       await clicar('Analise previa do rating', document.getElementById('analise-previa'));
       await sleep(3000); const ok = document.querySelector('.btn_confirm'); ok && ok.click(); await sleep(1000);
