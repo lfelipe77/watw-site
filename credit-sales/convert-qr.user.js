@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.47
+// @version      0.3.48
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -287,7 +287,7 @@
 
   async function passo() {
     const p = location.pathname;
-    if (Date.now() - job.started > 2 * 3600 * 1000) return falhar('job com mais de 2 horas');
+    if (Date.now() - job.started > 20 * 60 * 1000) return falhar('job com mais de 20 minutos (ficha local velha): descartado, sera pegado de novo com a ficha atual');
     if (/\/home/.test(p)) {
       if (!(await garantirVW())) return;
       return clicar('Simular / Vender', porTexto('simular / vender') || porTexto('simular'));
@@ -596,7 +596,15 @@
   }
   async function ciclo() {
     if (!job && /\/(validacao_cliente|finalizar_venda)/.test(location.pathname)) { log('Convert+ v0.3 · fechando a venda'); return posPix(); }
-    if (job) { log('Convert+ v0.3 · job em andamento'); return setTimeout(() => passo().catch((e) => falhar('excecao no script: ' + String(e && e.message || e).slice(0, 150))), 1500); }
+    if (job) {
+      log('Convert+ v0.3 · job em andamento');
+      // 0.3.48: vigia. Parado na mesma tela por 4 minutos = falha o job (sem mensagem ao cliente) e apaga a ficha local, para pegar de novo a ficha atual.
+      let ultP = location.pathname, ultT = Date.now();
+      setInterval(() => {
+        if (location.pathname !== ultP) { ultP = location.pathname; ultT = Date.now(); }
+        else if (Date.now() - ultT > 4 * 60 * 1000 && GM_getValue('job', null)) { ultT = Date.now(); falhar('travado na tela ' + ultP + ' ha 4 minutos'); }
+      }, 10000);
+      return setTimeout(() => passo().catch((e) => falhar('excecao no script: ' + String(e && e.message || e).slice(0, 150))), 1500); }
     if (!GM_getValue('pw', '')) return log('Convert+ v0.3 · falta a senha da pagina (menu do Tampermonkey).');
     log('Convert+ v0.3 · aguardando "Fechar venda"');
     const tick = async () => {
@@ -609,7 +617,7 @@
         if (/\/(pix|forma_pagamento|dados_bancarios|seguro|simulador_confirmacao|enderecos|clientes\/cadastro_cliente_pf)/.test(location.pathname)) { location.reload(); return; }
         location.href = '/AdminConvertMais/ConvertMaisWeb/home'; return;
       }
-      setTimeout(tick, 20000);
+      setTimeout(tick, 6000);
     };
     tick();
   }
