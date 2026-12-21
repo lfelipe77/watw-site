@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.25
+// @version      0.3.26
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -289,15 +289,21 @@
       const radios = [...document.querySelectorAll('input.a_produto')];
       if (tile) { tile.click(); log('• Bem desejado: AUTOMOVEIS'); } else if (radios[0]) { radios[0].click(); log('• Bem desejado: primeiro radio (azulejo nao achado)'); }
       await sleep(1500);
-      if (!(await esperaOpcao('tipo_venda', '1394', 12000))) {
-        const dump = (id) => { const e = document.getElementById(id); return id + '=[' + (e ? [...e.options].slice(0, 14).map((o) => o.value + ':' + (o.textContent || '').trim().slice(0, 18)).join(',') : 'sem') + ']'; };
-        return falhar('TELA NOVA ' + dump('tipo_venda') + ' ' + dump('tipo_agrupamento'));
+      // 0.3.26: a tabela 1394 (Acesso Auto) saiu da lista. Procura entre as tabelas atuais a que tem a Lista de preco 43 (a do teste de 16/12 que funcionou)
+      const opcoes = (id) => { const e = document.getElementById(id); return e ? [...e.options].filter((o) => o.value).map((o) => o.value + ':' + (o.textContent || '').trim().slice(0, 16)) : []; };
+      if (!(await esperaOpcao('tipo_venda', '1330', 12000)) && opcoes('tipo_venda').length === 0) return falhar('TELA NOVA sem tabelas');
+      const tabelas = [...document.getElementById('tipo_venda').options].map((o) => o.value).filter(Boolean);
+      const prefer = ['1330', '1339', '1229', '1594'];
+      tabelas.sort((x, y) => (prefer.indexOf(x) < 0 ? 99 : prefer.indexOf(x)) - (prefer.indexOf(y) < 0 ? 99 : prefer.indexOf(y)));
+      let achou = null; const vistos = [];
+      for (const t of tabelas) {
+        $('#tipo_venda').val(t).trigger('change');
+        const tem = await esperaOpcao('tipo_agrupamento', '43', 4000);
+        if (tem) { achou = t; break; }
+        vistos.push(t + '=[' + opcoes('tipo_agrupamento').slice(0, 4).join(',') + ']');
       }
-      $('#tipo_venda').val('1394').trigger('change');
-      if (!(await esperaOpcao('tipo_agrupamento', '43', 12000))) {
-        const e = document.getElementById('tipo_agrupamento');
-        return falhar('LISTA DE PRECO sem opcao 43: [' + (e ? [...e.options].slice(0, 14).map((o) => o.value + ':' + (o.textContent || '').trim().slice(0, 18)).join(',') : 'sem') + ']');
-      }
+      if (!achou) return falhar('nenhuma tabela com lista 43: ' + vistos.join(' '));
+      log('• Tabela escolhida: ' + achou + ' (lista 43)');
       $('#tipo_agrupamento').val('43').trigger('change'); await sleep(2500);
       const ess = [...document.querySelectorAll('label')].find((l) => txt(l) === 'essencial'); ess && ess.click(); await sleep(800);
       const sl = document.getElementById('rangeCredito');
