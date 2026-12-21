@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.24
+// @version      0.3.25
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -283,17 +283,21 @@
       const $ = W.jQuery; if (!$) return falhar('jQuery da pagina nao achado');
       // 0.3.23: a tela "Simulacao de Venda" mudou (Tabela / Lista de preco / Convencional-Mais por menos). Se os campos antigos
       // nao existem, manda para o job um retrato dos campos da tela (so rotulos e opcoes, nenhum dado de cliente) para o script ser ajustado.
-      const tv = document.getElementById('tipo_venda'); if (!tv || ![...tv.options].some((o) => o.value === '1394')) {
-        await sleep(2500);
-        const d = [];
-        document.querySelectorAll('select').forEach((e) => { d.push('SELECT id=' + e.id + ' name=' + e.name + ' vis=' + !!vis(e) + ' opts=[' + [...e.options].slice(0, 25).map((o) => o.value + '=' + (o.textContent || '').trim()).join(' ; ') + ']'); });
-        document.querySelectorAll('input[type=radio],input[type=checkbox]').forEach((e) => { const l = e.id && document.querySelector('label[for="' + e.id + '"]'); d.push('INPUT ' + e.type + ' id=' + e.id + ' name=' + e.name + ' cls=' + e.className + ' val=' + e.value + ' chk=' + e.checked + ' lbl=' + (l ? (l.textContent || '').trim() : '')); });
-        document.querySelectorAll('button,a.btn,[role=button],[role=tab],[class*=toggle],[class*=switch]').forEach((e) => { if (vis(e)) d.push('BTN ' + e.tagName + ' id=' + e.id + ' cls=' + String(e.className).slice(0, 60) + ' txt=' + (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40)); });
-        return falhar('TELA NOVA ' + location.pathname + ' :: ' + d.join(' || ').slice(0, 3500));
-      }
+      // 0.3.24b: na tela nova a lista de Tabelas so carrega depois de clicar no "Bem desejado" (azulejo AUTOMOVEIS); espera as opcoes aparecerem
+      const esperaOpcao = async (id, valor, ms) => { for (let t = 0; t < ms / 500; t++) { const s = document.getElementById(id); if (s && [...s.options].some((o) => o.value === valor)) return true; await sleep(500); } return false; };
+      const tile = [...document.querySelectorAll('label,div,button,a,span')].filter(vis).filter((e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim() === 'automoveis').sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
       const radios = [...document.querySelectorAll('input.a_produto')];
-      radios[0] && radios[0].click(); await sleep(1500);
-      $('#tipo_venda').val('1394').trigger('change'); await sleep(2500);
+      if (tile) { tile.click(); log('• Bem desejado: AUTOMOVEIS'); } else if (radios[0]) { radios[0].click(); log('• Bem desejado: primeiro radio (azulejo nao achado)'); }
+      await sleep(1500);
+      if (!(await esperaOpcao('tipo_venda', '1394', 12000))) {
+        const dump = (id) => { const e = document.getElementById(id); return id + '=[' + (e ? [...e.options].slice(0, 14).map((o) => o.value + ':' + (o.textContent || '').trim().slice(0, 18)).join(',') : 'sem') + ']'; };
+        return falhar('TELA NOVA ' + dump('tipo_venda') + ' ' + dump('tipo_agrupamento'));
+      }
+      $('#tipo_venda').val('1394').trigger('change');
+      if (!(await esperaOpcao('tipo_agrupamento', '43', 12000))) {
+        const e = document.getElementById('tipo_agrupamento');
+        return falhar('LISTA DE PRECO sem opcao 43: [' + (e ? [...e.options].slice(0, 14).map((o) => o.value + ':' + (o.textContent || '').trim().slice(0, 18)).join(',') : 'sem') + ']');
+      }
       $('#tipo_agrupamento').val('43').trigger('change'); await sleep(2500);
       const ess = [...document.querySelectorAll('label')].find((l) => txt(l) === 'essencial'); ess && ess.click(); await sleep(800);
       const sl = document.getElementById('rangeCredito');
