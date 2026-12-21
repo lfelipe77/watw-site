@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.43
+// @version      0.3.44
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -476,19 +476,22 @@
           log('• cidade do portal: ' + mostrada().slice(0, 40));
         } else {
           if (!cidN) return falhar('ENDERECO: endereco da ficha incompleto, falta: city (CEP ' + fcep + '): perguntar ao cliente a cidade');
-          mouse2(ctl); await sleep(1200);
+          // 0.3.44: Cidade e um Select2 (rivets): abre pela API do jQuery da pagina; se nao der, mousedown no .select2-selection
+          try { if (W.jQuery && W.jQuery('#cidade').select2) W.jQuery('#cidade').select2('open'); } catch (e) { log('! select2 open: ' + e.message); }
+          await sleep(900);
+          if (!document.querySelector('.select2-container--open')) { const sel2 = cx.querySelector('.select2-selection') || ctl; mouse2(sel2); await sleep(1000); }
           // 0.3.43: a caixa de busca da CIDADE, nunca a de "Selecionar endereco cadastrado" (a 0.3.40 digitou "Rio" la): dentro do campo Cidade, ou no popup que abriu, fora do container do endereco cadastrado
           const lbSalvo = [...document.querySelectorAll('label')].filter(vis).find((l) => /selecionar endereco cadastrado/.test(semAcento(l.textContent)));
           const wrapSalvo = lbSalvo && (lbSalvo.closest('.form-group,[class*=col-],div') || lbSalvo.parentElement);
           const campoBusca = (e) => vis(e) && !(wrapSalvo && wrapSalvo.contains(e)) && !/^form-address-/.test(e.id) && /^(search|text)$/.test(e.type || 'text');
-          const busca = [...cx.querySelectorAll('input')].find(campoBusca) || [...document.querySelectorAll('input.select2-search__field,input[type=search],.dropdown-menu input,[class*=dropdown] input,[class*=select] input')].find(campoBusca);
+          const busca = document.querySelector('.select2-container--open .select2-search__field') || document.querySelector('.select2-dropdown .select2-search__field') || [...cx.querySelectorAll('input')].find(campoBusca) || [...document.querySelectorAll('input.select2-search__field,input[type=search],.dropdown-menu input,[class*=dropdown] input,[class*=select] input')].find(campoBusca);
           const opcoes = () => [...document.querySelectorAll('.select2-results__option,[role=option],[class*=dropdown] li,[class*=select] li')].filter(vis).filter((e) => e.children.length === 0 || /option|li/i.test(e.tagName + e.className));
           const nomeDe = (e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim();
           const sem = (t) => t.replace(/ - [a-z]{2}$/, '');
-          if (busca) { busca.focus(); setVal(busca, ficha.cidade.slice(0, Math.max(3, Math.min(4, ficha.cidade.length)))); busca.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'a' })); }
+          if (busca) { busca.focus(); setVal(busca, ficha.cidade.slice(0, Math.max(3, Math.min(4, ficha.cidade.length)))); ['input', 'keyup'].forEach((ev) => busca.dispatchEvent(ev === 'keyup' ? new KeyboardEvent('keyup', { bubbles: true, key: 'a' }) : new Event('input', { bubbles: true }))); if (W.jQuery) W.jQuery(busca).trigger('keyup'); } else log('! caixa de busca da Cidade nao achada');
           let lista = [];
           for (let t = 0; t < 16; t++) { await sleep(500); lista = opcoes().filter((e) => / - [a-z]{2}$/.test(nomeDe(e))); if (lista.length) break; }
-          if (!lista.length) return falhar('lista de cidades nao abriu. selects: ' + dump() + ' || html: ' + (cx.outerHTML || '').replace(/\s+/g, ' ').replace(/value="[^"]*"/g, '').slice(0, 900));
+          if (!lista.length) return falhar('lista de cidades nao abriu. aberto=' + !!document.querySelector('.select2-container--open') + ' busca=' + !!busca + ' opcoes_select2=' + document.querySelectorAll('.select2-results__option').length + ' msg=' + ((document.querySelector('.select2-results__message') || {}).textContent || '').trim().slice(0, 40) + ' selects: ' + dump() + ' || html: ' + (cx.outerHTML || '').replace(/\s+/g, ' ').replace(/value="[^"]*"/g, '').slice(0, 300));
           let alvoOp = lista.find((e) => nomeDe(e) === cidN + ' - ' + uf.toLowerCase());
           let corrigida = false;
           if (!alvoOp) {
