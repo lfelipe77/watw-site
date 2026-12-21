@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.22
+// @version      0.3.32
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -266,29 +266,77 @@
   }
 
   // ---------- passos por tela ----------
+  // 0.3.27: unidade de negocio. Le o cabecalho ("Unidade de negocio: X"); se nao for Volkswagen, abre o seletor e clica no azulejo Volkswagen.
+  const unidadeAtual = () => { const m = semAcento(document.body.innerText || '').match(/unidade de negocio:?\s*([^\n]{3,50})/); return m ? m[1].trim() : ''; };
+  async function garantirVW() {
+    for (let tent = 0; tent < 4; tent++) {
+      const u = unidadeAtual();
+      if (/volkswagen/.test(u)) { log('• unidade: ' + u); return true; }
+      log('• unidade atual "' + (u || '?') + '": trocando para Volkswagen (tentativa ' + (tent + 1) + ')');
+      let tileVW = [...document.querySelectorAll('div,a,button,li,label')].filter(vis).filter((e) => /consorcio nacional volkswagen/.test(semAcento(e.textContent)) && !/embracon/.test(semAcento(e.textContent))).sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+      if (!tileVW) {
+        const alvo = [...document.querySelectorAll('div,span,a,button,i,svg')].filter(vis).filter((e) => /unidade de neg/.test(semAcento(e.textContent)) && semAcento(e.textContent).length < 90).sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+        if (alvo) { alvo.click(); await sleep(1800); }
+        tileVW = [...document.querySelectorAll('div,a,button,li,label')].filter(vis).filter((e) => /consorcio nacional volkswagen/.test(semAcento(e.textContent)) && !/embracon/.test(semAcento(e.textContent))).sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+      }
+      if (tileVW) { tileVW.click(); await sleep(3500); } else await sleep(1500);
+    }
+    await falhar('unidade Volkswagen nao selecionada (cabecalho: "' + unidadeAtual() + '"). Nao simulei para nao vender o produto errado.');
+    return false;
+  }
+
   async function passo() {
     const p = location.pathname;
     if (Date.now() - job.started > 2 * 3600 * 1000) return falhar('job com mais de 2 horas');
     if (/\/home/.test(p)) {
-      const un = porTexto('consórcio nacional volkswagen') || porTexto('consorcio nacional volkswagen');
-      if (un) { await clicar('unidade Volkswagen', un); await sleep(1500); }
+      if (!(await garantirVW())) return;
       return clicar('Simular / Vender', porTexto('simular / vender') || porTexto('simular'));
     }
     if (/\/simulacao\/condicoes/.test(p)) {
-      const card = [...document.querySelectorAll('.card.sales-plan')].find((c) => txt(c).includes(ficha.plano) && txt(c).includes('100 m'));
-      return clicar('plano ' + ficha.plano, card);
+      const cp = Math.round(Number(ficha.credito) / 0.75);
+      const fmt = 'r$ ' + cp.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); // ex.: r$ 60.000,00
+      const cards = [...document.querySelectorAll('.card.sales-plan')];
+      const card = cards.find((c) => txt(c).includes(ficha.plano) && txt(c).includes('100 m') && txt(c).includes(fmt));
+      if (!card) return falhar('plano ' + ficha.plano + ' 100 m com credito ' + fmt + ' nao achado. cards: ' + cards.map((c) => txt(c).slice(0, 70)).join(' | ').slice(0, 150));
+      return clicar('plano ' + ficha.plano + ' ' + fmt, card);
     }
     if (/\/grupos/.test(p)) return clicar('Selecionar grupo', document.querySelector('.btn-selecionar-grupo'));
     if (/\/simulacao/.test(p)) {
       const $ = W.jQuery; if (!$) return falhar('jQuery da pagina nao achado');
-      const radios = [...document.querySelectorAll('input.a_produto')];
-      radios[0] && radios[0].click(); await sleep(1500);
-      $('#tipo_venda').val('1394').trigger('change'); await sleep(2500);
-      $('#tipo_agrupamento').val('43').trigger('change'); await sleep(2500);
+      // 0.3.27: a venda da Ana e SEMPRE na unidade Consorcio Nacional Volkswagen (Embracon tem outras tabelas). Confere o cabecalho antes de simular.
+      if (!(await garantirVW())) return;
+      const esperaOpcao = async (id, valor, ms) => { for (let t = 0; t < ms / 500; t++) { const s = document.getElementById(id); if (s && [...s.options].some((o) => o.value === valor)) return true; await sleep(500); } return false; };
+      // 0.3.28: espera a pagina carregar e tenta varias formas de selecionar AUTOMOVEIS (radio, label, azulejo, eventos de mouse) ate a lista de Tabelas carregar
+      for (let t = 0; t < 20 && document.readyState !== 'complete'; t++) await sleep(500);
+      await sleep(2000);
+      const temTabelas = () => { const s2 = document.getElementById('tipo_venda'); return !!s2 && [...s2.options].some((o) => o.value); };
+      const acha = () => [...document.querySelectorAll('label,div,button,a,span')].filter(vis).filter((e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim() === 'automoveis').sort((a, b) => a.querySelectorAll('*').length - b.querySelectorAll('*').length)[0];
+      const mouse = (e) => ['mousedown', 'mouseup', 'click'].forEach((ev) => e.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: W })));
+      for (let tent = 0; tent < 6 && !temTabelas(); tent++) {
+        const radios = [...document.querySelectorAll('input.a_produto')];
+        const tile = acha();
+        const forma = tent % 3;
+        if (forma === 0 && radios[0]) { radios[0].click(); log('• AUTOMOVEIS: radio'); }
+        else if (forma === 1 && tile) { tile.scrollIntoView({ block: 'center' }); mouse(tile); log('• AUTOMOVEIS: azulejo (mouse)'); }
+        else if (tile) { const lab = tile.closest('label') || tile.parentElement; lab.click(); log('• AUTOMOVEIS: label'); }
+        for (let w = 0; w < 8 && !temTabelas(); w++) await sleep(500);
+      }
+      await sleep(800);
+      // Tabela ACESSO AUTO (procurada pelo texto, nao so pelo id) e Lista de preco AUTOMOVEL VOLKSWAGEN (43)
+      const sv = document.getElementById('tipo_venda');
+      for (let t = 0; t < 20 && sv && ![...sv.options].some((o) => /acesso auto/i.test(o.textContent)); t++) await sleep(500);
+      const optTab = sv && [...sv.options].find((o) => /acesso auto/i.test(o.textContent));
+      if (!optTab) return falhar('Tabela ACESSO AUTO nao achada na unidade ' + unidadeAtual() + '. opcoes: ' + (sv ? [...sv.options].filter((o) => o.value).map((o) => o.value + ':' + o.textContent.trim().slice(0, 18)).join('|') : 'sem select'));
+      $('#tipo_venda').val(optTab.value).trigger('change'); log('• Tabela: ' + optTab.textContent.trim());
+      if (!(await esperaOpcao('tipo_agrupamento', '43', 8000))) return falhar('Lista de preco 43 nao apareceu na tabela ' + optTab.textContent.trim());
+      $('#tipo_agrupamento').val('43').trigger('change'); await sleep(2000);
       const ess = [...document.querySelectorAll('label')].find((l) => txt(l) === 'essencial'); ess && ess.click(); await sleep(800);
       const sl = document.getElementById('rangeCredito');
       if (!sl || !sl.noUiSlider) return falhar('slider de credito nao achado');
-      sl.noUiSlider.set([Number(ficha.credito), Number(ficha.credito)]); await sleep(800);
+      // o credito do portal e a carta liquida / 0,75 (lance embutido de 25%): carta 45.000 = credito 60.000 = parcela 441
+      const cp = Math.round(Number(ficha.credito) / 0.75);
+      log('• credito no portal: ' + cp + ' (carta ' + ficha.credito + ')');
+      sl.noUiSlider.set([cp, cp]); await sleep(800);
       return clicar('Encontrar Grupo', porTexto('encontrar grupo'));
     }
     if (/\/clientes\/cadastro_cliente_pf/.test(p)) {
@@ -351,15 +399,36 @@
       return clicar('continuar CPF', bt || porTexto('continuar'));
     }
     if (/\/enderecos/.test(p)) {
-      // se o portal ja trouxe o endereco pelo CPF, segue com o que veio; so preenche o que estiver vazio
+      // 0.3.31 (regra do Felipe, 21/12): se o endereco que o portal trouxe pelo CPF esta COMPLETO, mantem. Se esta incompleto, usa o endereco COMPLETO do chat (ficha) inteiro,
+      // sem misturar campos das duas fontes. Se nenhum esta completo, para e diz o que falta (o cliente precisa ser perguntado).
+      const dig = (v) => String(v || '').replace(/\D/g, '');
       const cep = document.getElementById('form-address-cep');
       const num = document.getElementById('form-address-number');
-      if ((cep.value || '').replace(/\D/g, '').length < 8) {
-        cep.focus(); setVal(cep, ficha.cep || ''); cep.blur(); await sleep(2500);
-      } else log('• CEP ja veio do portal: ' + cep.value);
-      if (!(num.value || '').trim()) setVal(num, ficha.numero || 'S/N'); else log('• numero ja veio do portal');
       const comp = document.getElementById('form-address-complement');
-      if (comp && !(comp.value || '').trim()) setVal(comp, ficha.complemento || '');
+      const obrig = () => [...document.querySelectorAll('[id^="form-address-"]')].filter((e) => e !== comp && vis(e) && /^(input|select)$/i.test(e.tagName) && e.type !== 'hidden' && e.type !== 'button');
+      const faltando = () => obrig().filter((e) => !String(e.value || '').trim() || (e.tagName === 'SELECT' && !e.value)).map((e) => e.id.replace('form-address-', ''));
+      const f0 = faltando();
+      if (dig(cep.value).length === 8 && f0.length === 0) {
+        log('• endereco do portal (via CPF) completo: mantido');
+      } else {
+        log('• endereco do portal incompleto (falta: ' + (f0.join(',') || '?') + '): usando o endereco completo do chat');
+        const fcep = dig(ficha.cep), fnum = String(ficha.numero || '').trim();
+        if (fcep.length !== 8) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem CEP valido: perguntar o endereco ao cliente');
+        if (!fnum) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem numero: perguntar o numero ao cliente');
+        cep.focus(); setVal(cep, fcep); cep.blur();
+        for (let t = 0; t < 12; t++) { await sleep(700); if (dig(cep.value) === fcep && faltando().filter((x) => x !== 'number').length === 0) break; }
+        if (dig(cep.value) !== fcep) return falhar('ENDERECO: nao consegui colocar o CEP da ficha no portal');
+        num.focus(); setVal(num, fnum);
+        if (comp) setVal(comp, ficha.complemento || '');
+        const rua = obrig().find((e) => /street|logradouro|address$|rua/i.test(e.id));
+        if (rua && !String(rua.value || '').trim() && ficha.rua) setVal(rua, ficha.rua);
+        const f1 = faltando();
+        if (f1.length) return falhar('ENDERECO: endereco da ficha tambem incompleto, falta: ' + f1.join(',') + ' (CEP ' + fcep + '): perguntar ao cliente');
+        if (ficha.cidade || ficha.uf) {
+          const campos = semAcento(obrig().map((e) => (e.tagName === 'SELECT' ? (e.selectedOptions[0] || {}).textContent : e.value) || '').join(' | '));
+          if (ficha.cidade && !campos.includes(semAcento(ficha.cidade))) return falhar('CEP ' + fcep + ' nao bate com a cidade ' + ficha.cidade + ' no portal');
+        }
+      }
       await clicar('Analise previa do rating', document.getElementById('analise-previa'));
       await sleep(3000); const ok = document.querySelector('.btn_confirm'); ok && ok.click(); await sleep(1000);
       return clicar('Continuar', document.getElementById('a_continuar'));
@@ -414,7 +483,22 @@
   }
 
   // ---------- ciclo ----------
+  // 0.3.27: telas finais (video da Ana): Pagamento/Detalhes da Venda -> Continuar -> modal "Cadastro da venda concluido" OK -> "Parabens, sua venda foi finalizada" -> Finalizar.
+  // O job ja foi encerrado no servidor quando o Pix foi aceito, entao estas telas rodam sem job.
+  async function posPix() {
+    const p = location.pathname; const btn = (t) => [...document.querySelectorAll('button,a,[role=button]')].filter(vis).find((e) => semAcento(e.textContent).trim() === t);
+    if (/finalizar_venda/.test(p)) { for (let t = 0; t < 20 && !btn('finalizar'); t++) await sleep(500); const b = btn('finalizar'); if (b) { await sleep(1500); await clicar('Finalizar', b); } return; }
+    if (/validacao_cliente/.test(p)) {
+      let clicou = false;
+      for (let t = 0; t < 40; t++) {
+        const ok = btn('ok'); if (ok) { await clicar('OK (cadastro da venda concluido)', ok); return; }
+        const c = btn('continuar'); if (c && !clicou) { clicou = true; await clicar('Continuar (detalhes da venda)', c); }
+        await sleep(1000);
+      }
+    }
+  }
   async function ciclo() {
+    if (!job && /\/(validacao_cliente|finalizar_venda)/.test(location.pathname)) { log('Convert+ v0.3 · fechando a venda'); return posPix(); }
     if (job) { log('Convert+ v0.3 · job em andamento'); return setTimeout(passo, 1500); }
     if (!GM_getValue('pw', '')) return log('Convert+ v0.3 · falta a senha da pagina (menu do Tampermonkey).');
     log('Convert+ v0.3 · aguardando "Fechar venda"');
