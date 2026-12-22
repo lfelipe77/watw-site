@@ -258,7 +258,19 @@ html.dopen body{overflow:hidden}
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="undo">Desfazer</button></div>
 <script>
 {const FN='https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/credit-sales-feed';
-window.csFeed=async(pw,x)=>{const r=await fetch(FN,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:pw,...(x||{})})});if(r.status===409||r.status===400||r.status===404){const j=await r.json().catch(()=>({}));throw {rej:j.error||'rejected'}}if(r.status===401)throw 'bad';if(!r.ok)throw 'down';return r.json()};
+// 22/12: página leve. A primeira resposta traz tudo; depois só vêm as mensagens recentes (since) e os leads que mudaram (lh), e a página junta.
+// Se a contagem não bater com a do servidor, ela recarrega tudo uma vez. Cada pedido desiste depois de 30 s em vez de ficar pendurado.
+const B={at:null,lh:null,leads:null,msgs:null,full:0};
+function csMerge(d){
+ if(!d.delta||!B.msgs){B.msgs=d.messages||[];B.full=Date.now()}
+ else{const cut=new Date(d.cut).getTime();B.msgs=B.msgs.filter(m=>new Date(m.sent_at).getTime()<cut).concat(d.messages||[]);
+  if((d.transcripts||[]).length){const k=m=>m.lead_id+'|'+m.sent_at+'|'+m.direction,T=new Map(d.transcripts.map(t=>[k(t),t.transcript]));B.msgs=B.msgs.map(m=>T.has(k(m))?{...m,transcript:T.get(k(m))}:m)}}
+ if(d.leads)B.leads=d.leads;
+ B.at=d.at||null;B.lh=d.lh||null;
+ if(d.delta&&d.count!=null&&d.count!==B.msgs.length&&Date.now()-B.full>120000)B.at=null;
+ return {...d,leads:B.leads||[],messages:B.msgs}}
+window.csFeed=async(pw,x)=>{const cx=B.at?{since:B.at,lh:B.lh}:{},ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);let r;
+ try{r=await fetch(FN,{method:'POST',signal:ac.signal,headers:{'content-type':'application/json'},body:JSON.stringify({password:pw,...cx,...(x||{})})})}finally{clearTimeout(tm)}if(r.status===409||r.status===400||r.status===404){const j=await r.json().catch(()=>({}));throw {rej:j.error||'rejected'}}if(r.status===401)throw 'bad';if(!r.ok)throw 'down';const d=await r.json();return d&&Array.isArray(d.messages)?csMerge(d):d};
 document.getElementById('ge2').addEventListener('click',e=>{const i=document.getElementById('gp'),b=e.currentTarget,show=i.type==='password';i.type=show?'text':'password';b.setAttribute('aria-pressed',show);b.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');b.querySelector('.slash').style.display=show?'':'none';});
 document.getElementById('gf').addEventListener('submit',async e=>{e.preventDefault();const er=document.getElementById('ge'),pw=document.getElementById('gp').value.trim();er.textContent='';
  try{const d=await csFeed(pw,{remember:true});try{if(d.token)csTok.set(d.token);sessionStorage.removeItem('cs-pw')}catch(_){}document.body.className='unlocked';window.dispatchEvent(new CustomEvent('cs-data',{detail:d}))}
@@ -832,8 +844,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.open&&!$('pglt')
 document.addEventListener('click',e=>{const b=e.target.closest('[data-now="pg"]');if(b)pgOpen()});
 
 let POLL=null;
-const refresh=()=>{const p=pwd();if(p&&!document.hidden)csFeed(p).then(ingest).catch(()=>{})};
-function startPoll(){clearInterval(POLL);POLL=setInterval(refresh,8000)}
+// nunca dois pedidos ao mesmo tempo: o próximo só sai depois que o anterior volta; se o servidor falhar, espera cada vez mais (até 1 min)
+let RF=false,RN=0;
+const refresh=async()=>{const p=pwd();if(!p||document.hidden||RF)return;RF=true;try{ingest(await csFeed(p));RN=0}catch(e){RN++}finally{RF=false}};
+function startPoll(){clearTimeout(POLL);POLL=setTimeout(async()=>{try{await refresh()}finally{startPoll()}},Math.min(60000,8000*Math.pow(2,Math.min(RN,3))))}
 // link direto vindo do CRM: /credit-sales/conversas/#lead=<id> abre a conversa desse lead
 let DL=(location.hash.match(/lead=([0-9a-f-]{36})/)||[])[1];const ing0=ingest;ingest=function(d){ing0(d);if(DL&&S.items.some(x=>x.id===DL)){const id=DL;DL=null;history.replaceState(null,'',location.pathname+location.search);window.csOpen(id)}};
 window.addEventListener('cs-data',e=>{ingest(e.detail);startPoll()});
