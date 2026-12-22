@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.49
+// @version      0.3.50
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -602,15 +602,13 @@
       let ultP = location.pathname, ultT = Date.now();
       setInterval(() => {
         if (location.pathname !== ultP) { ultP = location.pathname; ultT = Date.now(); }
-        else if (Date.now() - ultT > 4 * 60 * 1000 && GM_getValue('job', null)) {
+        else if (Date.now() - ultT > 60 * 1000 && GM_getValue('job', null)) {
           ultT = Date.now();
-          // 0.3.49: travou no meio. Antes de confirmar o pagamento ainda nao existe venda: volta ao Home e refaz o job do comeco (ate 2 vezes).
+          // 0.3.50: parado 1 minuto na mesma tela. Antes de confirmar o pagamento ainda nao existe venda: devolve o job a fila (o banco refaz ate 2 vezes, com a ficha atual) e volta ao Home.
           // Da tela de pagamento em diante (forma_pagamento, pix, validacao_cliente, finalizar_venda) pode existir proposta/venda: NUNCA refaz, falha e avisa para conferir no Convert+.
           const jaConfirmou = /\/(forma_pagamento|pix|validacao_cliente|finalizar_venda)/.test(ultP);
-          const n = (job.tentativas || 0) + 1;
-          if (jaConfirmou) falhar('travado na tela ' + ultP + ' ha 4 minutos, depois da confirmacao do pagamento: pode haver proposta no Convert+, NAO refazer; conferir la');
-          else if (n > 2) falhar('travado na tela ' + ultP + ' ha 4 minutos, mesmo apos 2 tentativas de refazer');
-          else { log('! travado em ' + ultP + ': voltando ao Home e refazendo (tentativa ' + n + ' de 2)'); GM_setValue('job', Object.assign({}, job, { tentativas: n, started: Date.now() })); GM_deleteValue('name_ok'); location.href = '/AdminConvertMais/ConvertMaisWeb/home'; }
+          if (jaConfirmou) falhar('TRAVADO-PAGAMENTO: parado na tela ' + ultP + ' ha 1 minuto, depois da confirmacao: pode haver proposta no Convert+, NAO refazer; conferir la');
+          else falhar('REINICIO: parado na tela ' + ultP + ' ha 1 minuto').then(() => { location.href = '/AdminConvertMais/ConvertMaisWeb/home'; });
         }
       }, 10000);
       return setTimeout(() => passo().catch((e) => falhar('excecao no script: ' + String(e && e.message || e).slice(0, 150))), 1500); }
