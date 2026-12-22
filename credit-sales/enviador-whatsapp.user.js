@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.8.1
+// @version      1.8.2
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -38,7 +38,7 @@
   }
 
   const API = 'https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/wa-sender';
-  const VERSION = typeof GM_info !== 'undefined' ? GM_info.script.version : '1.8.1';
+  const VERSION = typeof GM_info !== 'undefined' ? GM_info.script.version : '1.8.2';
   const POLL_MS = 3000;           // checks the queue every 3 s
   const MIN_GAP_MS = 2000;        // 2 s between two sends ("digitando…" already takes a few seconds)
   const AFTER_AUDIO_MS = [3000, 3000]; // the text that follows a greeting audio goes 3 s later
@@ -211,6 +211,16 @@
     }
   }
 
+  // the contact as shown on screen: the lead's title, WhatsApp's name for this chat, or exactly this chat's phone number
+  const phoneOf = (chat) => String((chat && chat.contact && chat.contact.phoneNumber && chat.contact.phoneNumber.user) || (chat && chat.id && chat.id.server === 'c.us' && chat.id.user) || '');
+  function sameContact(shown, chat, title) {
+    const s = norm(shown);
+    if (!s || !chat) return false;
+    if (s === title || s === norm(chat.formattedTitle)) return true;
+    const p = phoneOf(chat);
+    return !!p && /^\+[\d\s()-]+$/.test(s) && s.replace(/\D/g, '') === p;
+  }
+
   // ---------- open the exact chat (one match in Conversas, header must match) ----------
   // opens the chat straight from WhatsApp Web's memory (no search); null if it could not
   async function openByRef(ref, title) {
@@ -253,8 +263,14 @@
     if (title === AGENDA) return await openAgenda();
     if (!title || /^contato sem nome/i.test(title)) return 'Contato sem nome salvo no WhatsApp: envie à mão.';
     if (ref && await openByRef(ref, title)) {
-      const aria = composer().getAttribute('aria-label') || '';
-      if (/ para /.test(aria) && headerTitle() === title && norm(aria.split(' para ').slice(1).join(' para ')) !== title) return `O campo de texto não é da conversa "${title}".`;
+      // v1.8.2: the chat was opened by WhatsApp's own id. A saved contact may show a name while the lead has only the number (or the other way round),
+      // so the field may name the contact by either; it also gets a few seconds to redraw after the chat changes.
+      const chat = activeChat();
+      const forWhom = () => { const c = composer(); const a = (c && c.getAttribute('aria-label')) || ''; return / para /.test(a) ? a.split(' para ').slice(1).join(' para ') : null; };
+      if (chat && sameContact(headerTitle(), chat, title)) {
+        if (!(await waitFor(() => forWhom() === null || sameContact(forWhom(), chat, title), 4000))) return `O campo de texto não é da conversa "${title}" (o campo diz: "${forWhom()}").`;
+        if (openedId && activeId() !== openedId) return 'A conversa mudou antes do envio: não enviei.';
+      }
       if (composerText()) return 'Já havia texto digitado nessa conversa: não mexi.';
       return null;
     }
