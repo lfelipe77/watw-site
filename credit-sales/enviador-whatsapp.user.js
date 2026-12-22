@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.7.6
+// @version      1.8.0
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -15,6 +15,7 @@
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
 // @grant        GM_addValueChangeListener
+// @grant        GM_notification
 // @grant        unsafeWindow
 // @connect      olxwhjfcyfljqqjhpiaa.supabase.co
 // @run-at       document-idle
@@ -37,16 +38,34 @@
   }
 
   const API = 'https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/wa-sender';
+  const VERSION = typeof GM_info !== 'undefined' ? GM_info.script.version : '1.8.0';
   const POLL_MS = 3000;           // checks the queue every 3 s
-  const MIN_GAP_MS = 3000;        // 3 s between two sends (maximum wait)
+  const MIN_GAP_MS = 2000;        // 2 s between two sends ("digitando…" already takes a few seconds)
   const AFTER_AUDIO_MS = [3000, 3000]; // the text that follows a greeting audio goes 3 s later
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // v1.8.0: Chrome slows the timers of a hidden tab down to one per minute. A small worker keeps the time; if WhatsApp blocks it, the normal timer is used.
+  let clock = null, clockId = 0; const clockCb = new Map();
+  try {
+    clock = new Worker(URL.createObjectURL(new Blob(['onmessage=(e)=>setTimeout(()=>postMessage(e.data.id),e.data.ms)'], { type: 'text/javascript' })));
+    clock.onmessage = (e) => { const f = clockCb.get(e.data); clockCb.delete(e.data); if (f) f(); };
+    clock.onerror = () => { clock = null; };
+  } catch (_) { clock = null; }
+  const later = (f, ms) => {
+    let done = false; const id = ++clockId;
+    const go = () => { if (done) return; done = true; clockCb.delete(id); f(); };
+    setTimeout(go, ms);
+    if (clock) { clockCb.set(id, go); try { clock.postMessage({ id, ms }); } catch (_) {} }
+  };
+  const every = (f, ms) => { const loop = () => { try { f(); } catch (e) { console.warn('[CreditSales]', e); } later(loop, ms); }; later(loop, ms); };
+  const sleep = (ms) => new Promise((r) => later(r, ms));
   const norm = (s) => String(s || '').normalize('NFC').replace(/\r/g, '').split('\n').map((l) => l.replace(/\s+$/g, '')).join('\n').trim();
   const flat = (s) => norm(s).replace(/\s+/g, ' ');
   // WhatsApp formatting marks (*bold*, _italic_, ~strike~): the composer or the sent row may show the text with the marks consumed or kept, so compare without them
   // list markers at line start ("- ", "* ", "• ", "1. ") are consumed by the composer when it builds a list, so ignore them on both sides
   const noList = (s) => norm(s).replace(/^[ \t]*(?:[-*•–]|\d{1,2}[.)])[ \t]+/gm, '');
   const noMarks = (s) => flat(noList(s)).replace(/[*_~]/g, '').replace(/\s+/g, ' ').trim();
+  // v1.8.0: what must match is what the lead reads: every letter and number, in order. Emoji, list markers, spaces and quotes may be redrawn by WhatsApp.
+  const core = (s) => norm(s).normalize('NFKC').replace(/^[ \t]*\d{1,2}[ \t]*[.)\-–][ \t]+/gm, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+  const sameText = (a, b) => noMarks(a) === noMarks(b) || (core(b).length > 0 && core(a) === core(b));
 
   let paused = GM_getValue('paused', false);
   let busy = false;
@@ -62,10 +81,10 @@
   function show(extra) {
     if (extra !== undefined) lastNote = extra;
     badge.style.background = paused ? '#8a6d00' : (busy ? '#1f6feb' : '#1a7f37');
-    badge.textContent = (paused ? '⏸ Enviador pausado' : (busy ? '⏳ Enviador enviando…' : '✅ Enviador ligado')) + ' v' + (typeof GM_info !== 'undefined' ? GM_info.script.version : '1.6.3') + (lastNote ? ' · ' + lastNote : '');
+    badge.textContent = (paused ? '⏸ Enviador pausado' : (busy ? '⏳ Enviador enviando…' : '✅ Enviador ligado')) + ' v' + VERSION + (lastNote ? ' · ' + lastNote : '');
   }
   const mountBadge = () => { if (!document.body.contains(badge)) document.body.appendChild(badge); };
-  setInterval(mountBadge, 3000);
+  setInterval(() => { mountBadge(); mountPanel(); }, 3000);
 
   GM_registerMenuCommand('Trocar senha do enviador', () => { GM_setValue('pw', ''); askPassword(); });
   GM_registerMenuCommand('Pausar / ligar', () => { paused = !paused; GM_setValue('paused', paused); show(); });
@@ -83,7 +102,7 @@
     return new Promise((resolve) => {
       GM_xmlhttpRequest({
         method: 'POST', url: API, headers: { 'Content-Type': 'application/json' },
-        data: JSON.stringify({ ...body, password: GM_getValue('pw', '') }), timeout: timeout || 20000,
+        data: JSON.stringify({ ...body, v: VERSION, password: GM_getValue('pw', '') }), timeout: timeout || 20000,
         onload: (r) => { let j = {}; try { j = JSON.parse(r.responseText); } catch (_) {} resolve({ status: r.status, ...j }); },
         onerror: () => resolve({ status: 0, error: 'network' }),
         ontimeout: () => resolve({ status: 0, error: 'timeout' }),
@@ -158,6 +177,40 @@
   }
   async function waitFor(fn, ms) { const end = Date.now() + ms; while (Date.now() < end) { const v = fn(); if (v) return v; await sleep(250); } return null; }
 
+  // ---------- v1.8.0: which chat is really open ----------
+  // WhatsApp's own id of the open chat. The header text alone gave false alarms ("a conversa mudou") with emoji names and late redraws.
+  let openedId = '';
+  function activeChat() { try { const C = store(); return (C && C.Chat && ((C.Chat.getActive && C.Chat.getActive()) || C.Chat.getModelsArray().find((c) => c.active))) || null; } catch (_) { return null; } }
+  const activeId = () => { const a = activeChat(); return (a && a.id && String(a.id._serialized || '')) || ''; };
+  const stillHere = (title) => { const id = activeId(); return id && openedId ? id === openedId : headerTitle() === title; };
+  const isOpenChat = (chat, title) => !!chat && (norm(chat.formattedTitle) === title || (!!openedId && String(chat.id && chat.id._serialized) === openedId));
+
+  // ---------- v1.8.0: "digitando…" / "gravando áudio…" ----------
+  // Only a signal for the lead's screen: any failure here is ignored and never stops a send.
+  async function presence(chatOrRef, state) {
+    try {
+      const C = store(); const chat = typeof chatOrRef === 'string' ? (C && C.Chat && C.Chat.get(chatOrRef)) : chatOrRef;
+      if (!chat || !chat.id) return false;
+      const B = req(['WAWebChatStateBridge'], (m) => (m.sendChatStateComposing ? m : (m.default && m.default.sendChatStateComposing ? m.default : null)));
+      if (!B) return false;
+      const P = req(['WAWebPresenceChatAction'], (m) => (m.sendPresenceAvailable ? m : null));
+      if (P && state !== 'paused') { try { await withTimeout(Promise.resolve(P.sendPresenceAvailable()), 1500, 'presença'); } catch (_) {} }
+      const f = state === 'recording' ? B.sendChatStateRecording : state === 'paused' ? B.sendChatStatePaused : B.sendChatStateComposing;
+      await withTimeout(Promise.resolve(f(chat.id)), 1500, 'digitando');
+      return true;
+    } catch (_) { return false; }
+  }
+  const typingMs = (t) => Math.min(6000, 1500 + t.length * 22);   // short text about 2 s, long text 6 s at most
+  async function showing(chat, state, ms) { await presence(chat, state); for (let left = ms; left > 0; left -= 3000) { await sleep(Math.min(3000, left)); if (left > 3000) await presence(chat, state); } }
+  // messages due in the next seconds: the lead already sees "digitando…" while it waits its turn
+  const soonAt = {};
+  function showSoon(list) {
+    for (const x of (Array.isArray(list) ? list : []).slice(0, 4)) {
+      if (!x.chat_ref || Date.now() - (soonAt[x.chat_ref] || 0) < 4000) continue;
+      soonAt[x.chat_ref] = Date.now(); presence(x.chat_ref, x.kind === 'audio' ? 'recording' : 'composing');
+    }
+  }
+
   // ---------- open the exact chat (one match in Conversas, header must match) ----------
   // opens the chat straight from WhatsApp Web's memory (no search); null if it could not
   async function openByRef(ref, title) {
@@ -171,10 +224,14 @@
       else return false;
       // names made only of emoji show as images in the header, so also accept WhatsApp's own active chat id
       const activeIs = () => { try { const a = C.Chat.getActive && C.Chat.getActive(); return !!(a && a.id && a.id._serialized === ref); } catch (_) { return false; } };
-      return !!(await waitFor(() => (headerTitle() === title || activeIs()) && composer(), 6000));
+      const own = String((chat.id && chat.id._serialized) || ref);
+      const ok = !!(await waitFor(() => (activeIs() || activeId() === own) && composer(), 6000)) || (!activeId() && headerTitle() === title && !!composer());
+      if (ok) { openedId = activeId(); await sleep(250); }
+      return ok;
     } catch (e) { console.warn('[CreditSales] openByRef', e); return false; }
   }
   async function openChat(title, ref) {
+    openedId = '';
     if (!title || /^contato sem nome/i.test(title)) return 'Contato sem nome salvo no WhatsApp: envie à mão.';
     if (ref && await openByRef(ref, title)) {
       const aria = composer().getAttribute('aria-label') || '';
@@ -194,8 +251,46 @@
     if (!opened) return `Não consegui abrir a conversa "${title}" (título do topo: "${headerTitle() || 'nenhum'}").`;
     const aria = composer().getAttribute('aria-label') || '';
     if (/ para /.test(aria) && norm(aria.split(' para ').slice(1).join(' para ')) !== title) return `O campo de texto não é da conversa "${title}".`;
+    openedId = activeId();
     if (composerText()) return 'Já havia texto digitado nessa conversa: não mexi.';
     return null;
+  }
+
+  // ---------- v1.8.0: puts the text in the field and waits until it is really the approved text ----------
+  // Way 1: paste the whole text. Way 2: line by line. Both are checked letter by letter; the second only runs after the field is empty again.
+  async function typeText(text) {
+    const ok = () => sameText(composerText(), text);
+    const focusEnd = () => { const c = composer(); if (c) c.focus(); return c; };
+    let c = focusEnd(); if (!c) return false;
+    const dt = new DataTransfer(); dt.setData('text/plain', text);
+    c.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    if (await waitFor(ok, 3000)) return true;
+    console.warn('[CreditSales] texto colado saiu diferente', composerText().length, text.length);
+    await clearComposer();
+    if (await waitFor(() => !composerText(), 1500) === null) return false;
+    c = focusEnd(); if (!c) return false;
+    const lines = text.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      if (i) c.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true }));
+      if (lines[i]) document.execCommand('insertText', false, lines[i]);
+      await sleep(40);
+    }
+    if (await waitFor(ok, 2500)) return true;
+    await clearComposer();
+    return false;
+  }
+  // Way 3: the field did not take the text, nothing was sent. Uses WhatsApp Web's own send function for this exact chat, once, and checks that it showed up.
+  async function sendFromMemory(chat, title, text, job) {
+    const fail = 'O texto digitado não ficou igual ao aprovado: não enviei.';
+    if (composerText()) return fail;
+    const send = req(['WAWebSendTextMsgChatAction'], (m) => m.sendTextMsgToChat || (m.default && m.default.sendTextMsgToChat));
+    if (!send || !isOpenChat(chat, title) || job.dead) return fail;
+    const beforeIds = new Set(chat.msgs.getModelsArray().map((m) => String(m.id._serialized || m.id)));
+    try { const p = send(chat, text, {}); if (p && p.catch) p.catch((e) => console.warn('[CreditSales] sendTextMsgToChat', e)); }
+    catch (e) { console.warn('[CreditSales] sendTextMsgToChat', e); }
+    const msg = await waitFor(() => chat.msgs.getModelsArray().slice(-6).find((m) => m.id && m.id.fromMe && !beforeIds.has(String(m.id._serialized || m.id)) && sameText(m.body, text)), 10000);
+    presence(chat, 'paused');
+    return msg ? null : 'Sem confirmação do envio. Confira no WhatsApp antes de mandar de novo.'; // never tried again by itself
   }
 
   // ---------- one job: open the exact chat, type the exact text, send once ----------
@@ -206,13 +301,15 @@
     const no = await openChat(title, job.chat_ref);
     if (no) return no;
 
+    const chat = activeChat();
+    await showing(chat, 'composing', typingMs(text));
+    if (job.dead) return 'Demorou demais: não enviei.';
+    if (!stillHere(title)) return 'A conversa mudou antes do envio: não enviei.';
+    if (composerText()) return 'Alguém começou a digitar nessa conversa: não enviei.';
+
     const before = rowKey(lastRow());
-    const c = composer(); c.focus();
-    const dt = new DataTransfer(); dt.setData('text/plain', text);
-    c.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
-    await sleep(700);
-    if (noMarks(composerText()) !== noMarks(text)) { await clearComposer(); return 'O texto digitado não ficou igual ao aprovado: não enviei.'; }
-    if (headerTitle() !== title) { await clearComposer(); return 'A conversa mudou antes do envio: não enviei.'; }
+    if (!(await typeText(text))) return await sendFromMemory(chat, title, text, job);
+    if (job.dead || !stillHere(title)) { await clearComposer(); return 'A conversa mudou antes do envio: não enviei.'; }
 
     const btn = document.querySelector('#main footer button[aria-label="Enviar"], #main footer button[aria-label="Send"]') ||
                 document.querySelector('#main footer [data-icon="send"], #main footer [data-icon="wds-ic-send-filled"]')?.closest('button');
@@ -222,7 +319,8 @@
     const gone = await waitFor(() => !composerText(), 6000);
     if (!gone) { await clearComposer(); return 'O WhatsApp não aceitou o envio (o texto ficou no campo).'; }
     // composer emptied: the message left. Look for it at the bottom for the log.
-    const seen = await waitFor(() => { const r = lastRow(); return r && rowKey(r) !== before && noMarks(rowText(r)) === noMarks(text); }, 8000);
+    const seen = await waitFor(() => { const r = lastRow(); return r && rowKey(r) !== before && sameText(rowText(r), text); }, 5000);
+    presence(chat, 'paused');
     return seen ? null : null; // sent either way once the composer emptied; never resend
   }
 
@@ -279,10 +377,10 @@
 
     const no = await openChat(title, job.chat_ref);
     if (no) return no;
-    const chat = (C.Chat.getActive && C.Chat.getActive()) || C.Chat.getModelsArray().find((c) => c.active);
-    if (!chat || norm(chat.formattedTitle) !== title) return 'A conversa aberta não confere com "' + title + '": vídeo não enviado.';
+    const chat = activeChat();
+    if (!isOpenChat(chat, title)) return 'A conversa aberta não confere com "' + title + '": vídeo não enviado.';
     await sleep(1000);
-    if (headerTitle() !== title) return 'A conversa mudou antes do envio: vídeo não enviado.';
+    if (job.dead || !stillHere(title)) return 'A conversa mudou antes do envio: vídeo não enviado.';
     if (composer() && composerText()) return 'Alguém começou a digitar nessa conversa: vídeo não enviado.';
 
     const mime = 'video/mp4';
@@ -292,6 +390,7 @@
       const od = await OpaqueData.createFromData(file, mime);
       const mp = prepRawMedia(od, {});
       await withTimeout(mp.waitForPrep(), 90000, 'preparar o vídeo');
+      if (job.dead) return 'Demorou demais: vídeo não enviado.';
       const sent = mp.sendToChat.length === 1 ? mp.sendToChat({ chat, options: {} }) : mp.sendToChat(chat, {});
       if (sent && sent.catch) sent.catch((e) => console.warn('[CreditSales] sendToChat video', e));
     } catch (e) {
@@ -335,12 +434,12 @@
 
     const no = await openChat(title, job.chat_ref);
     if (no) return no;
-    const chat = (C.Chat.getActive && C.Chat.getActive()) || C.Chat.getModelsArray().find((c) => c.active);
-    if (!chat || norm(chat.formattedTitle) !== title) return 'A conversa aberta não confere com "' + title + '": áudio não enviado.';
+    const chat = activeChat();
+    if (!isOpenChat(chat, title)) return 'A conversa aberta não confere com "' + title + '": áudio não enviado.';
 
     // a short human pause before the voice note goes
-    await sleep(500);
-    if (headerTitle() !== title) return 'A conversa mudou antes do envio: áudio não enviado.';
+    await showing(chat, 'recording', Math.min(5000, 2000 + 100 * (Number(a.seconds) || 0)));
+    if (job.dead || !stillHere(title)) return 'A conversa mudou antes do envio: áudio não enviado.';
     if (composer() && composerText()) return 'Alguém começou a digitar nessa conversa: áudio não enviado.';
 
     const bin = atob(a.b64);
@@ -356,7 +455,8 @@
     try {
       const od = await OpaqueData.createFromData(file, mime);
       const mp = prepRawMedia(od, opts);
-      await withTimeout(mp.waitForPrep(), 30000, 'preparar o áudio');
+      await withTimeout(mp.waitForPrep(), 45000, 'preparar o áudio');
+      if (job.dead) return 'Demorou demais: áudio não enviado.';
       const sent = mp.sendToChat.length === 1 ? mp.sendToChat({ chat, options: {} }) : mp.sendToChat(chat, {});
       if (sent && sent.catch) sent.catch((e) => console.warn('[CreditSales] sendToChat', e));
     } catch (e) {
@@ -581,14 +681,20 @@
     } catch (e) { console.warn('[CreditSales] docTick', e); } finally { docBusy = false; }
   }
 
-  let claiming = false, fastUntil = 0;
+  let claiming = false, fastUntil = 0, typed = { t: '', at: 0 };
   async function tick() {
     const autoDue = Date.now() < autoUntil;
     const urgent = Date.now() < fastUntil; // a recording was just sent from the page: do not wait for the transcription cycle
-    if (paused || busy || claiming || (transcribing && !autoDue && !urgent)) return show();
+    if (paused || busy || claiming) return show(); // v1.8.0: transcribing (network only) no longer holds the replies
     if (!searchInput()) return show('aguardando o WhatsApp carregar');
     if (!GM_getValue('pw', '')) { askPassword(); if (!GM_getValue('pw', '')) return show('sem senha'); }
-    if (composer() && composerText()) return show('alguém está digitando, espero');
+    // someone is typing: wait. But a text left there untouched for 40 s no longer holds every other lead (WhatsApp keeps it as a draft of that chat)
+    const half = composer() ? composerText() : '';
+    if (!half) typed = { t: '', at: 0 };
+    else {
+      if (half !== typed.t) typed = { t: half, at: Date.now() };
+      if (Date.now() - typed.at < 40000) return show('alguém está digitando, espero');
+    }
     const now = Date.now();
     if (now - lastSend < gap && !autoDue) return show();
 
@@ -599,20 +705,77 @@
     if (r.status !== 200) return show('sem conexão (' + (r.error || r.status) + ')');
     if (r.auto_phrase) autoPhrase = plain(r.auto_phrase);
     if (r.send_mode === 'off') return show('envio desligado no servidor');
+    showSoon(r.soon);
     if (!r.job) return show(autoDue ? '🎤 áudio automático aguardando a hora' : 'fila vazia');
 
     touch();
     const isAudio = r.job.kind === 'audio', isVideo = r.job.kind === 'video';
     busy = true; show((isAudio ? '🎤 mandando áudio para ' : isVideo ? '🎬 mandando vídeo para ' : 'enviando para ') + r.job.chat_title);
     let err = null;
-    try { err = isAudio ? await sendAudio(r.job) : isVideo ? await sendVideo(r.job) : await sendOne(r.job); } catch (e) { err = 'Erro no enviador: ' + (e && e.message || e); }
+    // v1.8.0: a step that never answers no longer leaves the sender stuck: after the limit the job is dropped (never resent by itself) and the queue goes on
+    const work = isAudio ? sendAudio(r.job) : isVideo ? sendVideo(r.job) : sendOne(r.job);
+    try { err = await withTimeout(work, isVideo ? 330000 : 240000, 'envio'); } catch (e) { r.job.dead = true; err = /^envio: /.test(e && e.message || '') ? 'O envio demorou demais e foi largado. Confira no WhatsApp.' : 'Erro no enviador: ' + (e && e.message || e); }
     try { setSearch(''); } catch (_) {}
     lastSend = Date.now();
     gap = isAudio ? AFTER_AUDIO_MS[0] + Math.floor(Math.random() * (AFTER_AUDIO_MS[1] - AFTER_AUDIO_MS[0])) : MIN_GAP_MS;
-    setTimeout(tick, gap + 300);
-    const rep = await api({ action: 'report', id: r.job.id, ok: !err, error: err });
+    later(tick, gap + 300);
+    let rep = {};
+    for (let i = 0; i < 4; i++) { // the result must reach the server, or a sent message would look stuck
+      rep = await api({ action: 'report', id: r.job.id, ok: !err, error: err });
+      if (rep.status === 200) break;
+      await sleep(2000 * (i + 1));
+    }
     busy = false;
     show((err ? '❌ ' + r.job.chat_title + ': ' + err : (isAudio ? '✔ áudio enviado para ' : isVideo ? '✔ vídeo enviado para ' : '✔ enviada para ') + r.job.chat_title) + (rep.result === 'ok' ? '' : ' (status não gravado)'));
+  }
+
+  // ---------- v1.8.0: "ANA, PRECISA DE VOCÊ": what the robot could not solve, shown inside WhatsApp Web ----------
+  // Ana works with the chat open, not with the system page. Click a line: the conversation opens. "ok" hides it until the lead writes again.
+  const panel = document.createElement('div');
+  panel.style.cssText = 'position:fixed;left:8px;bottom:44px;z-index:99998;width:290px;max-height:46vh;overflow:auto;font:13px/1.35 system-ui,sans-serif;background:#fff;color:#111;border:2px solid #d93025;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.35);display:none';
+  let helpItems = [], helpOpen = GM_getValue('helpOpen', true), helpKnown = null;
+  const helpKey = (x) => x.id + '|' + x.quando;
+  const mountPanel = () => { if (!document.body.contains(panel)) document.body.appendChild(panel); };
+  function el(tag, css, text) { const e = document.createElement(tag); if (css) e.style.cssText = css; if (text !== undefined) e.textContent = text; return e; }
+  function drawHelp() {
+    const hidden = GM_getValue('helpDone', {});
+    const list = helpItems.filter((x) => !hidden[helpKey(x)]);
+    panel.replaceChildren();
+    panel.style.display = list.length ? 'block' : 'none';
+    if (!list.length) return;
+    const head = el('div', 'background:#d93025;color:#fff;font-weight:600;padding:7px 10px;cursor:pointer;position:sticky;top:0', 'Ana, precisa de você (' + list.length + ') ' + (helpOpen ? '▾' : '▸'));
+    head.addEventListener('click', () => { helpOpen = !helpOpen; GM_setValue('helpOpen', helpOpen); drawHelp(); });
+    panel.appendChild(head);
+    if (!helpOpen) return;
+    for (const x of list) {
+      const row = el('div', 'display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border-top:1px solid #eee');
+      const main = el('div', 'flex:1;min-width:0;cursor:pointer');
+      main.appendChild(el('div', 'font-weight:600', x.nome));
+      main.appendChild(el('div', 'color:#b3261e', x.motivo));
+      if (x.texto) main.appendChild(el('div', 'color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis', '“' + x.texto + '”'));
+      main.title = 'Abrir a conversa';
+      main.addEventListener('click', async () => { if (busy) return show('enviando, tente em alguns segundos'); if (!(await openByRef(x.chat_ref, norm(x.nome)))) show('não consegui abrir: procure por ' + x.nome); });
+      const ok = el('button', 'border:1px solid #ccc;background:#f6f6f6;color:#111;border-radius:6px;padding:3px 8px;cursor:pointer', 'ok');
+      ok.addEventListener('click', () => { const d = GM_getValue('helpDone', {}); d[helpKey(x)] = Date.now(); for (const k in d) if (Date.now() - d[k] > 3 * 864e5) delete d[k]; GM_setValue('helpDone', d); drawHelp(); });
+      row.append(main, ok); panel.appendChild(row);
+    }
+  }
+  function beep() {
+    try { const A = new (window.AudioContext || window.webkitAudioContext)(); [880, 1175].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.value = 0.08; o.connect(g); g.connect(A.destination); o.start(A.currentTime + i * 0.18); o.stop(A.currentTime + i * 0.18 + 0.15); }); setTimeout(() => A.close(), 1200); } catch (_) {}
+  }
+  async function helpTick() {
+    if (!GM_getValue('pw', '')) return;
+    const r = await api({ action: 'pendencias' });
+    if (r.status !== 200 || !Array.isArray(r.items)) return; // older server: no panel
+    helpItems = r.items;
+    const now = new Set(helpItems.map(helpKey));
+    const fresh = helpKnown ? helpItems.filter((x) => !helpKnown.has(helpKey(x))) : [];
+    helpKnown = now;
+    drawHelp();
+    if (fresh.length) {
+      beep();
+      try { GM_notification({ title: 'Ana, precisa de você', text: fresh[0].nome + ': ' + fresh[0].motivo, timeout: 15000, onclick: () => { try { window.focus(); } catch (_) {} openByRef(fresh[0].chat_ref, norm(fresh[0].nome)); } }); } catch (_) {}
+    }
   }
 
   // ---------- AUTO GREETING: a new contact sends the ad phrase -> the Gabi voice note goes by itself ~10 s later ----------
@@ -631,7 +794,7 @@
     clearTimeout(liveT);
     liveT = setTimeout(async () => {
       if (!GM_getValue('pw', '') || paused) return;
-      if (reading || busy) { if (++liveTries < 20) liveRead(3000); return; }
+      if (reading || busy) { if (++liveTries < 40) liveRead(1500); return; }
       liveTries = 0; lastRead = 0;
       try { await readTick(); await audioTick(); await docTick(); } catch (e) { console.warn('[CreditSales] live read', e); }
     }, delay);
@@ -642,7 +805,8 @@
       const r = m.id.remote && (m.id.remote.server || String(m.id.remote._serialized || m.id.remote).split('@')[1]);
       if (['g.us', 'broadcast', 'newsletter'].includes(r)) return;
       touch();
-      liveRead(3000);
+      if (!m.id.fromMe && (m.type === 'ptt' || m.type === 'audio')) lastAudio = 0; // a new voice note is transcribed now, not in the next minute
+      liveRead(1500);
     } catch (_) {}
   }
   async function onNewMsg(m) {
@@ -670,7 +834,7 @@
       const wait = Math.max(0, Number(r.result.wait_ms) || 0);
       autoUntil = Date.now() + wait + 90000; touch();
       show('🎤 áudio automático para ' + info.title + ' em ' + Math.round(wait / 1000) + ' s');
-      setTimeout(tick, wait + 300);
+      later(tick, wait + 300);
     } catch (e) { console.warn('[CreditSales] auto greeting', e); }
   }
   function hookAuto() {
@@ -680,20 +844,21 @@
     console.log('[CreditSales] auto greeting + leitura ao vivo: listening');
   }
   // while an auto audio is due, check the queue every 3 s instead of every 20 s
-  setInterval(() => { if (Date.now() < autoUntil && !busy) tick(); }, 3000);
+  every(() => { if (Date.now() < autoUntil && !busy) tick(); }, 3000);
   // a live recording was sent on the page (same Chrome): read the queue now, then every 2 s for a minute
   GM_addValueChangeListener('nudge', (name, oldV, newV, remote) => {
     if (!remote) return;
     fastUntil = Date.now() + 60000; touch();
     tick().catch(() => {});
   });
-  setInterval(() => { if (Date.now() < fastUntil && !busy) tick().catch(() => {}); }, 2000);
+  every(() => { if (Date.now() < fastUntil && !busy) tick().catch(() => {}); }, 2000);
 
   console.log('[CreditSales] enviador iniciado', typeof GM_info !== 'undefined' ? GM_info.script.version : '');
   show('iniciando');
   setTimeout(() => { mountBadge(); tick(); hookAuto(); }, 8000);
   // send-queue polling follows the conversation: 3 s while hot (activity in the last 2 min), 8 s up to 10 min, then 15 s
   const pollDelay = () => { const idle = Date.now() - lastActive; return idle < 120000 ? POLL_MS : idle < 600000 ? 8000 : 15000; };
-  (function pollLoop() { setTimeout(async () => { try { await tick(); } catch (_) {} pollLoop(); }, pollDelay()); })();
-  setInterval(() => { if (GM_getValue('pw', '')) readTick().then(audioTick).then(docTick); }, 5000);
+  (function pollLoop() { later(async () => { try { await tick(); } catch (_) {} pollLoop(); }, pollDelay()); })();
+  every(() => { if (GM_getValue('pw', '')) readTick().then(audioTick).then(docTick); }, 5000);
+  every(helpTick, 20000); later(helpTick, 12000);
 })();
