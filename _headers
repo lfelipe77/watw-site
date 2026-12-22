@@ -19,3 +19,6 @@
 
 /noivo/*
   X-Robots-Tag: noindex, nofollow, noarchive
+
+/wa-assistant/*
+  X-Robots-Tag: noindex, nofollow

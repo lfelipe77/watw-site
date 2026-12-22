@@ -1,0 +1,105 @@
+/**
+ * WATW WhatsApp Assistant - Google Sheet endpoint (Apps Script web app)
+ * Paste into Extensions > Apps Script of the WATW Pipeline sheet, set TOKEN, Deploy as Web app.
+ * Execute as: Me. Who has access: Anyone. The token below is the real lock.
+ */
+var TOKEN = 'PASTE-A-LONG-RANDOM-SECRET-HERE'; // 24+ random characters. Never put this in a public repo.
+var TAB = 'WhatsApp';            // lead tab
+var INBOX = 'WA Inbox';          // created automatically
+var COL = {                      // header names in row 1 of the WhatsApp tab
+  id: 'ID', name: 'Escritório', status: 'Status', phone: 'Número (só dígitos)',
+  msgNew: 'Abertura automação (nova) · mensagem', msgOld: 'Mensagem (pronta)',
+  sent: 'Enviado em', notes: 'Resposta / notas', optout: 'Pediu para sair?'
+};
+var HOT = /(reuni[aã]o|agendar|agenda|quanto|pre[cç]o|valor|or[cç]amento|quero|tenho interesse|interessad|me liga|pode ligar|liga[çc][aã]o|como funciona|manda|envia|proposta|demonstra|vamos|bora|sim\b|pode ser)/i;
+var STOP = /(\bsair\b|\bpare\b|\bparar\b|remov|n[aã]o quero|nao quero|n[aã]o tenho interesse|descadastr|n[aã]o me (envie|mande)|spam)/i;
+
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function norm_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function digits_(s) { return String(s || '').replace(/\D/g, ''); }
+
+function doPost(e) {
+  try {
+    var b = JSON.parse(e.postData.contents);
+    if (!b.token || b.token !== TOKEN) return out_({ ok: false, error: 'bad token' });
+    var lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try { return out_(route_(b)); } finally { lock.releaseLock(); }
+  } catch (err) { return out_({ ok: false, error: String(err) }); }
+}
+function doGet() { return out_({ ok: true, service: 'watw-wa-assistant' }); }
+
+function sheet_() {
+  var sh = SpreadsheetApp.getActive().getSheetByName(TAB);
+  var data = sh.getDataRange().getValues();
+  var h = {}; data[0].forEach(function (x, i) { h[String(x).trim()] = i; });
+  return { sh: sh, data: data, h: h };
+}
+function find_(S, b) {
+  var ph = digits_(b.phone), nm = norm_(b.name), pi = S.h[COL.phone], ni = S.h[COL.name], hit = -1;
+  for (var r = 1; r < S.data.length; r++) {
+    var p = digits_(S.data[r][pi]);
+    if (ph && p && (p === ph || (ph.length >= 10 && p.slice(-10) === ph.slice(-10)))) { hit = r; break; }
+  }
+  if (hit < 0 && nm.length >= 4) {
+    for (var r2 = 1; r2 < S.data.length; r2++) {
+      var n = norm_(S.data[r2][ni]);
+      if (n && (n === nm || (n.length >= 6 && nm.indexOf(n) >= 0))) { hit = r2; break; }
+    }
+  }
+  return hit;
+}
+function put_(S, r, col, val) { S.sh.getRange(r + 1, S.h[col] + 1).setValue(val); }
+function now_() { return Utilities.formatDate(new Date(), 'America/Sao_Paulo', 'dd/MM/yyyy HH:mm'); }
+
+function route_(b) {
+  var S = sheet_();
+  if (b.action === 'ping') return { ok: true, leads: S.data.length - 1 };
+
+  if (b.action === 'lookup') {
+    var r = find_(S, b); if (r < 0) return { ok: true, found: false };
+    var row = S.data[r], g = function (k) { return row[S.h[COL[k]]]; };
+    var msg = (b.useOld ? g('msgOld') : (g('msgNew') || g('msgOld'))) || '';
+    return { ok: true, found: true, row: r + 1, id: g('id'), name: g('name'), status: g('status'),
+      phone: digits_(g('phone')), message: String(msg), optout: /sim|s|x/i.test(String(g('optout') || '')) || /stop|sair/i.test(String(g('status'))) };
+  }
+
+  if (b.action === 'next') { // next unsent leads, in sheet order
+    var res = [], si = S.h[COL.status], pi = S.h[COL.phone], ni = S.h[COL.name], oi = S.h[COL.optout];
+    for (var r3 = 1; r3 < S.data.length && res.length < (b.limit || 5); r3++) {
+      var st = String(S.data[r3][si] || '').toLowerCase(), ph = digits_(S.data[r3][pi]);
+      if (!ph || ph.length < 12) continue;
+      if (/enviado|respondeu|interessado|stop|sair|pular|ligar/.test(st)) continue;
+      if (String(S.data[r3][oi] || '')) continue;
+      res.push({ row: r3 + 1, name: S.data[r3][ni], phone: ph });
+    }
+    return { ok: true, leads: res };
+  }
+
+  if (b.action === 'sent') {
+    var r4 = find_(S, b); if (r4 < 0) return { ok: false, error: 'lead not found' };
+    if (String(S.data[r4][S.h[COL.optout]] || '')) return { ok: false, error: 'lead opted out' };
+    put_(S, r4, COL.status, 'Enviado'); put_(S, r4, COL.sent, now_());
+    return { ok: true, row: r4 + 1 };
+  }
+
+  if (b.action === 'inbound') {
+    var ib = SpreadsheetApp.getActive().getSheetByName(INBOX) || (function () {
+      var s = SpreadsheetApp.getActive().insertSheet(INBOX);
+      s.appendRow(['Quando (BRT)', 'Contato', 'Telefone', 'Lead (linha)', 'Mensagem', 'Quente?', 'Sair?', 'Chave']);
+      s.setFrozenRows(1); return s; })();
+    var key = [digits_(b.phone) || norm_(b.name), b.stamp, String(b.text).slice(0, 80)].join('|');
+    var last = ib.getLastRow(), keys = last > 1 ? ib.getRange(Math.max(2, last - 300), 8, Math.min(300, last - 1), 1).getValues() : [];
+    for (var k = 0; k < keys.length; k++) if (keys[k][0] === key) return { ok: true, dup: true };
+    var text = String(b.text || ''), stop = STOP.test(text), hot = !stop && HOT.test(text);
+    var r5 = find_(S, b);
+    ib.appendRow([now_(), b.name || '', digits_(b.phone), r5 < 0 ? '' : r5 + 1, text, hot ? 'QUENTE' : '', stop ? 'SAIR' : '', key]);
+    if (r5 >= 0) {
+      var prev = String(S.data[r5][S.h[COL.notes]] || '');
+      put_(S, r5, COL.notes, (prev ? prev + '\n' : '') + '[' + now_() + '] ' + text.slice(0, 300));
+      if (stop) { put_(S, r5, COL.optout, 'SIM'); put_(S, r5, COL.status, 'Não quer (stop)'); }
+      else put_(S, r5, COL.status, hot ? 'Interessado' : 'Respondeu');
+    }
+    return { ok: true, hot: hot, stop: stop, matched: r5 >= 0 };
+  }
+  return { ok: false, error: 'unknown action' };
+}
