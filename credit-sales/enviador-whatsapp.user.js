@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - enviador WhatsApp Web
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      1.8.0
+// @version      1.8.1
 // @downloadURL  https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @updateURL    https://enviador-whatsapp.watw-site.pages.dev/credit-sales/enviador-whatsapp.user.js
 // @description  Envia no WhatsApp Web somente as respostas que a Ana aprovou na página /credit-sales/ (uma por aprovação, nunca reenvia) e manda o áudio de saudação da Gabi quando aprovado junto ou sozinho ~10 s depois da frase do anúncio de um contato novo, e lê as mensagens novas dos leads (com os áudios transcritos), sem abrir nem marcar conversas como lidas.
@@ -38,7 +38,7 @@
   }
 
   const API = 'https://olxwhjfcyfljqqjhpiaa.supabase.co/functions/v1/wa-sender';
-  const VERSION = typeof GM_info !== 'undefined' ? GM_info.script.version : '1.8.0';
+  const VERSION = typeof GM_info !== 'undefined' ? GM_info.script.version : '1.8.1';
   const POLL_MS = 3000;           // checks the queue every 3 s
   const MIN_GAP_MS = 2000;        // 2 s between two sends ("digitando…" already takes a few seconds)
   const AFTER_AUDIO_MS = [3000, 3000]; // the text that follows a greeting audio goes 3 s later
@@ -230,8 +230,27 @@
       return ok;
     } catch (e) { console.warn('[CreditSales] openByRef', e); return false; }
   }
+  // ---------- v1.8.1: the one group the sender may write to (call bookings and reminders) ----------
+  const AGENDA = 'Agenda - Ligações';
+  const groupKey = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  async function openAgenda() {
+    const C = store(); if (!C || !C.Chat) return 'Grupo da agenda: não consegui ler a lista de conversas.';
+    const groups = C.Chat.getModelsArray().filter((c) => c.id && c.id.server === 'g.us');
+    const nameOf = (c) => String(c.formattedTitle || c.name || (c.groupMetadata && c.groupMetadata.subject) || '');
+    const hits = groups.filter((c) => groupKey(nameOf(c)) === groupKey(AGENDA));
+    if (hits.length !== 1) {
+      const near = groups.map(nameOf).filter((n) => /agenda|liga/i.test(n)).join(' | ');
+      return `Grupo "${AGENDA}": ${hits.length} encontrados${near ? ` (parecidos: ${near})` : ''}: não envio.`;
+    }
+    const ref = hits[0].id._serialized;
+    if (!(await openByRef(ref, norm(nameOf(hits[0]))))) return `Não consegui abrir a conversa "${AGENDA}".`;
+    if (activeId() !== ref) return `A conversa aberta não confere com o grupo "${AGENDA}".`;
+    if (composerText()) return 'Já havia texto digitado nessa conversa: não mexi.';
+    return null;
+  }
   async function openChat(title, ref) {
     openedId = '';
+    if (title === AGENDA) return await openAgenda();
     if (!title || /^contato sem nome/i.test(title)) return 'Contato sem nome salvo no WhatsApp: envie à mão.';
     if (ref && await openByRef(ref, title)) {
       const aria = composer().getAttribute('aria-label') || '';
