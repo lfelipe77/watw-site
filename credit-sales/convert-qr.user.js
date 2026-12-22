@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.32
+// @version      0.3.50
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -287,7 +287,7 @@
 
   async function passo() {
     const p = location.pathname;
-    if (Date.now() - job.started > 2 * 3600 * 1000) return falhar('job com mais de 2 horas');
+    if (Date.now() - job.started > 20 * 60 * 1000) return falhar('job com mais de 20 minutos (ficha local velha): descartado, sera pegado de novo com a ficha atual');
     if (/\/home/.test(p)) {
       if (!(await garantirVW())) return;
       return clicar('Simular / Vender', porTexto('simular / vender') || porTexto('simular'));
@@ -295,9 +295,19 @@
     if (/\/simulacao\/condicoes/.test(p)) {
       const cp = Math.round(Number(ficha.credito) / 0.75);
       const fmt = 'r$ ' + cp.toLocaleString('pt-BR', { minimumFractionDigits: 2 }); // ex.: r$ 60.000,00
-      const cards = [...document.querySelectorAll('.card.sales-plan')];
-      const card = cards.find((c) => txt(c).includes(ficha.plano) && txt(c).includes('100 m') && txt(c).includes(fmt));
-      if (!card) return falhar('plano ' + ficha.plano + ' 100 m com credito ' + fmt + ' nao achado. cards: ' + cards.map((c) => txt(c).slice(0, 70)).join(' | ').slice(0, 150));
+      // 0.3.35: a tela "Planos encontrados" mudou (linhas sem a classe .card.sales-plan). Acha a linha pelo texto: plano + 100 m + credito exato, e sobe ate a linha inteira (1 plano so).
+      const conta = (t) => (t.match(/plano 100 m/g) || []).length;
+      const acharLinha = () => {
+        const cand = [...document.querySelectorAll('div,li,a,button,tr,section,article')].filter(vis).filter((e) => { const t = txt(e); return t.includes(ficha.plano) && t.includes('100 m') && t.includes(fmt) && conta(t) === 1; });
+        if (!cand.length) return null;
+        let e = cand.sort((x, y) => x.querySelectorAll('*').length - y.querySelectorAll('*').length)[0];
+        while (e.parentElement && conta(txt(e.parentElement)) === 1 && e.parentElement !== document.body) e = e.parentElement;
+        return e;
+      };
+      let card = null;
+      for (let t = 0; t < 20 && !card; t++) { card = acharLinha(); if (!card) await sleep(500); }
+      if (!card) { const vistos = [...document.querySelectorAll('div,li')].filter(vis).map((c) => txt(c)).filter((t) => /plano 100 m/.test(t) && conta(t) === 1).map((t) => t.slice(0, 80)); return falhar('plano ' + ficha.plano + ' 100 m com credito ' + fmt + ' nao achado. linhas: ' + vistos.join(' | ').slice(0, 150)); }
+      card.scrollIntoView({ block: 'center' });
       return clicar('plano ' + ficha.plano + ' ' + fmt, card);
     }
     if (/\/grupos/.test(p)) return clicar('Selecionar grupo', document.querySelector('.btn-selecionar-grupo'));
@@ -415,19 +425,106 @@
         const fcep = dig(ficha.cep), fnum = String(ficha.numero || '').trim();
         if (fcep.length !== 8) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem CEP valido: perguntar o endereco ao cliente');
         if (!fnum) return falhar('ENDERECO: endereco do portal incompleto (falta ' + f0.join(',') + ') e a ficha sem numero: perguntar o numero ao cliente');
-        cep.focus(); setVal(cep, fcep); cep.blur();
-        for (let t = 0; t < 12; t++) { await sleep(700); if (dig(cep.value) === fcep && faltando().filter((x) => x !== 'number').length === 0) break; }
+        // 0.3.33: dispara a busca de CEP como o teclado: foco, digitacao, keyup, change e saida do campo; espera mais
+        const buscaCep = async () => {
+          cep.focus(); setVal(cep, fcep);
+          ['keydown', 'keyup'].forEach((ev) => cep.dispatchEvent(new KeyboardEvent(ev, { bubbles: true, key: '0' })));
+          cep.dispatchEvent(new Event('change', { bubbles: true })); cep.blur(); cep.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+          for (let t = 0; t < 14; t++) { await sleep(700); if (dig(cep.value) === fcep && faltando().filter((x) => x !== 'number').length === 0) return; }
+        };
+        if (dig(cep.value) !== fcep) await buscaCep(); else log('• CEP ja igual ao da ficha: nao digita de novo');
         if (dig(cep.value) !== fcep) return falhar('ENDERECO: nao consegui colocar o CEP da ficha no portal');
         num.focus(); setVal(num, fnum);
         if (comp) setVal(comp, ficha.complemento || '');
-        const rua = obrig().find((e) => /street|logradouro|address$|rua/i.test(e.id));
-        if (rua && !String(rua.value || '').trim() && ficha.rua) setVal(rua, ficha.rua);
+        // o portal nao preencheu rua/bairro/cidade/UF pelo CEP: digita o que o cliente confirmou no chat (ficha.rua, bairro, cidade, uf)
+        const alvo = { street: ficha.rua, neighborhood: ficha.bairro, city: ficha.cidade, state: ficha.uf };
+        for (const e of obrig()) {
+          const k = e.id.replace('form-address-', '');
+          const v = alvo[k];
+          if (!v || String(e.value || '').trim()) continue;
+          if (e.tagName === 'SELECT') { const o = [...e.options].find((x) => semAcento(x.textContent).includes(semAcento(v)) || semAcento(x.value) === semAcento(v)); if (o) setVal(e, o.value); }
+          else { e.focus(); setVal(e, v); e.blur(); }
+          log('• ' + k + ' digitado da ficha');
+        }
+        // 0.3.37: Estado e Cidade sao selects (ids fora de form-address-). Seleciona pela ficha quando o portal deixou vazio; so falha se a cidade preenchida for diferente.
+        const UFS = { AC: 'acre', AL: 'alagoas', AP: 'amapa', AM: 'amazonas', BA: 'bahia', CE: 'ceara', DF: 'distrito federal', ES: 'espirito santo', GO: 'goias', MA: 'maranhao', MT: 'mato grosso', MS: 'mato grosso do sul', MG: 'minas gerais', PA: 'para', PB: 'paraiba', PR: 'parana', PE: 'pernambuco', PI: 'piaui', RJ: 'rio de janeiro', RN: 'rio grande do norte', RS: 'rio grande do sul', RO: 'rondonia', RR: 'roraima', SC: 'santa catarina', SP: 'sao paulo', SE: 'sergipe', TO: 'tocantins' };
+        const selVis = () => { const todos = [...document.querySelectorAll('select')]; const v = todos.filter((e) => vis(e)); return v.some((e) => e.options.length >= 26 && e.options.length <= 29) ? v : todos; };
+        const optTxt = (o) => semAcento(o.textContent).trim();
+        const uf = String(ficha.uf || '').toUpperCase();
+        const cidN = semAcento(ficha.cidade || '').trim();
+        const dump = () => selVis().map((e) => (e.id || e.name || '?') + (vis(e) ? '+' : '-') + '[' + e.options.length + ']=' + (e.selectedOptions[0] ? e.selectedOptions[0].textContent.trim().slice(0, 14) : '') ).join(' ; ').slice(0, 220);
+        // Estado = select com 26-28 opcoes que tem RJ/SC; Cidade = o outro select que ganha opcoes depois do estado
+        const selEstado = selVis().find((e) => e.options.length >= 26 && e.options.length <= 29 && [...e.options].some((o) => o.value.toUpperCase() === 'RJ' || optTxt(o) === 'rio de janeiro')) || selVis().find((e) => /state|estado|uf/i.test(e.id + ' ' + e.name));
+        if (!selEstado) return falhar('select de Estado nao achado. selects: ' + dump());
+        if (!selEstado.value) {
+          if (!uf || !UFS[uf]) return falhar('ENDERECO: endereco da ficha incompleto, falta: state (CEP ' + fcep + '): perguntar ao cliente o estado');
+          const o = [...selEstado.options].find((x) => x.value.toUpperCase() === uf || optTxt(x) === UFS[uf] || optTxt(x) === uf.toLowerCase());
+          if (!o) return falhar('estado ' + uf + ' nao existe na lista do portal. selects: ' + dump());
+          setVal(selEstado, o.value); if (W.jQuery) W.jQuery(selEstado).trigger('change'); log('• estado selecionado: ' + uf);
+        } else log('• estado do portal: ' + selEstado.selectedOptions[0].textContent.trim());
+        // 0.3.40: Cidade e um dropdown customizado com busca ("RIO DE JANEIRO - RJ"); o select nativo fica vazio. Abre, digita o comeco do nome e clica a opcao "CIDADE - UF" exata.
+        // Cidade escrita errada pelo cliente: se so UMA opcao da lista for parecida (distancia de edicao <= 2), usa a correta; senao pergunta ao cliente.
+        const lev = (x, y) => { const d = Array.from({ length: x.length + 1 }, (_, i) => [i]); for (let j = 1; j <= y.length; j++) d[0][j] = j; for (let i = 1; i <= x.length; i++) for (let j = 1; j <= y.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1)); return d[x.length][y.length]; };
+        const rotulo = [...document.querySelectorAll('label')].filter(vis).find((l) => /^cidade/.test(semAcento(l.textContent).trim()));
+        const cx = rotulo ? (rotulo.closest('.form-group,.col,[class*=col-],div') || rotulo.parentElement) : null;
+        const ctl = cx && ([...cx.querySelectorAll('.select2-selection,[role=combobox],button,.dropdown-toggle,[class*=select]')].filter(vis)[0] || [...cx.querySelectorAll('div,span')].filter(vis).find((e) => /selecione/.test(semAcento(e.textContent)) && e.children.length < 4));
+        if (!ctl) return falhar('campo Cidade (dropdown) nao achado. selects: ' + dump() + ' || html: ' + (cx ? cx.outerHTML : 'sem rotulo').replace(/\s+/g, ' ').slice(0, 900));
+        const mouse2 = (e) => ['mousedown', 'mouseup', 'click'].forEach((ev) => e.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: W })));
+        const mostrada = () => semAcento((cx.innerText || '')).replace(/\s+/g, ' ');
+        if (!/selecione/.test(mostrada())) {
+          if (cidN && !mostrada().includes(cidN)) return falhar('ENDERECO: CEP ' + fcep + ' deu outra cidade no portal e o cliente disse ' + ficha.cidade + ': confirmar com o cliente');
+          log('• cidade do portal: ' + mostrada().slice(0, 40));
+        } else {
+          if (!cidN) return falhar('ENDERECO: endereco da ficha incompleto, falta: city (CEP ' + fcep + '): perguntar ao cliente a cidade');
+          // 0.3.44: Cidade e um Select2 (rivets): abre pela API do jQuery da pagina; se nao der, mousedown no .select2-selection
+          try { if (W.jQuery && W.jQuery('#cidade').select2) W.jQuery('#cidade').select2('open'); } catch (e) { log('! select2 open: ' + e.message); }
+          await sleep(900);
+          if (!document.querySelector('.select2-container--open')) { const sel2 = cx.querySelector('.select2-selection') || ctl; mouse2(sel2); await sleep(1000); }
+          // 0.3.43: a caixa de busca da CIDADE, nunca a de "Selecionar endereco cadastrado" (a 0.3.40 digitou "Rio" la): dentro do campo Cidade, ou no popup que abriu, fora do container do endereco cadastrado
+          const lbSalvo = [...document.querySelectorAll('label')].filter(vis).find((l) => /selecionar endereco cadastrado/.test(semAcento(l.textContent)));
+          const wrapSalvo = lbSalvo && (lbSalvo.closest('.form-group,[class*=col-],div') || lbSalvo.parentElement);
+          const campoBusca = (e) => vis(e) && !(wrapSalvo && wrapSalvo.contains(e)) && !/^form-address-/.test(e.id) && /^(search|text)$/.test(e.type || 'text');
+          const busca = document.querySelector('.select2-container--open .select2-search__field') || document.querySelector('.select2-dropdown .select2-search__field') || [...cx.querySelectorAll('input')].find(campoBusca) || [...document.querySelectorAll('input.select2-search__field,input[type=search],.dropdown-menu input,[class*=dropdown] input,[class*=select] input')].find(campoBusca);
+          const opcoes = () => [...document.querySelectorAll('.select2-results__option,[role=option],[class*=dropdown] li,[class*=select] li')].filter(vis).filter((e) => e.children.length === 0 || /option|li/i.test(e.tagName + e.className));
+          const nomeDe = (e) => semAcento(e.textContent).replace(/\s+/g, ' ').trim();
+          const sem = (t) => t.replace(/ - [a-z]{2}$/, '');
+          const digita = async (texto) => {
+            if (!busca) { log('! caixa de busca da Cidade nao achada'); return; }
+            busca.focus(); setVal(busca, texto);
+            ['input', 'keyup'].forEach((ev) => busca.dispatchEvent(ev === 'keyup' ? new KeyboardEvent('keyup', { bubbles: true, key: 'a' }) : new Event('input', { bubbles: true })));
+            if (W.jQuery) W.jQuery(busca).trigger('keyup');
+          };
+          const leLista = () => opcoes().filter((e) => / - [a-z]{2}$/.test(nomeDe(e)));
+          // espera a lista ASSENTAR depois de digitar (ajax): para quando acha a cidade exata ou quando a lista nao muda por 4 leituras
+          const achaNaLista = async () => {
+            let ant = '', igual = 0, lst = [];
+            for (let t = 0; t < 24; t++) {
+              await sleep(500); lst = leLista();
+              const ex = lst.find((e) => nomeDe(e) === cidN + ' - ' + uf.toLowerCase());
+              if (ex) return { lst, ex };
+              const chave = lst.map(nomeDe).join('|'); igual = chave === ant ? igual + 1 : 0; ant = chave;
+              if (lst.length && igual >= 4) break;
+            }
+            return { lst, ex: null };
+          };
+          await digita(ficha.cidade);
+          let { lst: lista, ex: alvoOp } = await achaNaLista();
+          if (!alvoOp) { await digita(ficha.cidade.slice(0, 3)); const r2 = await achaNaLista(); lista = r2.lst; alvoOp = r2.ex; }
+          if (!lista.length) return falhar('lista de cidades nao abriu. aberto=' + !!document.querySelector('.select2-container--open') + ' busca=' + !!busca + ' opcoes_select2=' + document.querySelectorAll('.select2-results__option').length + ' selects: ' + dump());
+          let corrigida = false;
+          if (!alvoOp) {
+            const doUf = lista.filter((e) => nomeDe(e).endsWith(' - ' + uf.toLowerCase()));
+            const rank = doUf.map((e) => ({ e, d: lev(sem(nomeDe(e)), cidN) })).sort((p, q) => p.d - q.d);
+            if (rank.length && rank[0].d <= 2 && (rank.length === 1 || rank[1].d > rank[0].d)) { alvoOp = rank[0].e; corrigida = true; }
+          }
+          if (!alvoOp) return falhar('cidade "' + ficha.cidade + '" nao achada em ' + uf + ' (parei sem perguntar ao cliente; conferir). lista: ' + lista.slice(0, 6).map(nomeDe).join(' | '));
+          mouse2(alvoOp); await sleep(1500);
+          if (corrigida) log('• cidade corrigida para: ' + nomeDe(alvoOp));
+          if (/selecione/.test(mostrada())) return falhar('cidade nao ficou selecionada. selects: ' + dump());
+          log('• cidade selecionada: ' + mostrada().slice(0, 40));
+        }
         const f1 = faltando();
         if (f1.length) return falhar('ENDERECO: endereco da ficha tambem incompleto, falta: ' + f1.join(',') + ' (CEP ' + fcep + '): perguntar ao cliente');
-        if (ficha.cidade || ficha.uf) {
-          const campos = semAcento(obrig().map((e) => (e.tagName === 'SELECT' ? (e.selectedOptions[0] || {}).textContent : e.value) || '').join(' | '));
-          if (ficha.cidade && !campos.includes(semAcento(ficha.cidade))) return falhar('CEP ' + fcep + ' nao bate com a cidade ' + ficha.cidade + ' no portal');
-        }
       }
       await clicar('Analise previa do rating', document.getElementById('analise-previa'));
       await sleep(3000); const ok = document.querySelector('.btn_confirm'); ok && ok.click(); await sleep(1000);
@@ -471,8 +568,8 @@
       log('→ Confirmar a venda por Pix (modal)');
       const url0 = location.href;
       for (let k = 0; k < 3; k++) {
-        ['mousedown', 'mouseup', 'click'].forEach((ev) => bt.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: window })));
-        if (k === 0) bt.click();
+        try { ['mousedown', 'mouseup'].forEach((ev) => bt.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true }))); } catch (e) { log('! evento de mouse: ' + e.message); }
+        bt.click();
         for (let t = 0; t < 6; t++) { await sleep(1000); if (location.href !== url0 || !vis(bt)) return true; }
         log('! modal ainda aberto, clicando de novo (' + (k + 1) + ')');
       }
@@ -499,7 +596,22 @@
   }
   async function ciclo() {
     if (!job && /\/(validacao_cliente|finalizar_venda)/.test(location.pathname)) { log('Convert+ v0.3 · fechando a venda'); return posPix(); }
-    if (job) { log('Convert+ v0.3 · job em andamento'); return setTimeout(passo, 1500); }
+    if (job) {
+      log('Convert+ v0.3 · job em andamento');
+      // 0.3.48: vigia. Parado na mesma tela por 4 minutos = falha o job (sem mensagem ao cliente) e apaga a ficha local, para pegar de novo a ficha atual.
+      let ultP = location.pathname, ultT = Date.now();
+      setInterval(() => {
+        if (location.pathname !== ultP) { ultP = location.pathname; ultT = Date.now(); }
+        else if (Date.now() - ultT > 60 * 1000 && GM_getValue('job', null)) {
+          ultT = Date.now();
+          // 0.3.50: parado 1 minuto na mesma tela. Antes de confirmar o pagamento ainda nao existe venda: devolve o job a fila (o banco refaz ate 2 vezes, com a ficha atual) e volta ao Home.
+          // Da tela de pagamento em diante (forma_pagamento, pix, validacao_cliente, finalizar_venda) pode existir proposta/venda: NUNCA refaz, falha e avisa para conferir no Convert+.
+          const jaConfirmou = /\/(forma_pagamento|pix|validacao_cliente|finalizar_venda)/.test(ultP);
+          if (jaConfirmou) falhar('TRAVADO-PAGAMENTO: parado na tela ' + ultP + ' ha 1 minuto, depois da confirmacao: pode haver proposta no Convert+, NAO refazer; conferir la');
+          else falhar('REINICIO: parado na tela ' + ultP + ' ha 1 minuto').then(() => { location.href = '/AdminConvertMais/ConvertMaisWeb/home'; });
+        }
+      }, 10000);
+      return setTimeout(() => passo().catch((e) => falhar('excecao no script: ' + String(e && e.message || e).slice(0, 150))), 1500); }
     if (!GM_getValue('pw', '')) return log('Convert+ v0.3 · falta a senha da pagina (menu do Tampermonkey).');
     log('Convert+ v0.3 · aguardando "Fechar venda"');
     const tick = async () => {
@@ -512,7 +624,7 @@
         if (/\/(pix|forma_pagamento|dados_bancarios|seguro|simulador_confirmacao|enderecos|clientes\/cadastro_cliente_pf)/.test(location.pathname)) { location.reload(); return; }
         location.href = '/AdminConvertMais/ConvertMaisWeb/home'; return;
       }
-      setTimeout(tick, 20000);
+      setTimeout(tick, 6000);
     };
     tick();
   }
