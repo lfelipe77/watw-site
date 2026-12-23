@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.50
+// @version      0.3.51
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -31,7 +31,7 @@
   const txt = (el) => (el && (el.innerText || el.textContent) || '').replace(/\s+/g, ' ').trim().toLowerCase();
   const vis = (e) => e && (e.offsetParent || e.getClientRects().length);
 
-  const PADRAO = { plano: 'essencial 50%', prazo: '100', profissao: 'autonomo', estadoCivil: 'solteiro', patrimonio: 'nao', renda: '5000,00', docEmissao: '02/02/2022', docNumero: '123456789', aceitaRegulamento: true, pagamento: 'boleto', devolucao: false };
+  const PADRAO = { plano: 'essencial 50%', prazo: '100', profissao: 'autonomo', estadoCivil: 'solteiro', patrimonio: 'nao', renda: '5000,00', aceitaRegulamento: true, pagamento: 'boleto', devolucao: false };
   const job = GM_getValue('job', null);                     // {id, lead_id, ficha, started}
   const ficha = job ? Object.assign({}, PADRAO, job.ficha) : null;
 
@@ -285,8 +285,20 @@
     return false;
   }
 
+  // 0.3.51 (Felipe, 23/12): parcela que o cliente ouviu (ou o valor novo que ele aceitou) e grupo mediano
+  const TABELA = { 37500: 367, 45000: 441, 52500: 514, 60000: 588, 67500: 661, 75000: 735 };
+  const parcelaEsperada = () => Number(ficha.parcelaAceita) || TABELA[Number(ficha.credito)] || Math.round(Number(ficha.credito) * 0.0098);
+  const reais = (s) => Number(String(s).replace(/\./g, '').replace(',', '.'));
+  const parcelaDoTexto = (t) => {
+    const e = parcelaEsperada();
+    const v = [...t.matchAll(/r\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/g)].map((m) => reais(m[1])).filter((x) => x >= e * 0.7 && x <= e * 1.6);
+    return v.length ? Math.max(...v) : 0;
+  };
+
   async function passo() {
     const p = location.pathname;
+    // documento nunca inventado: sem numero e data lidos da CNH/RG, para antes de abrir a proposta
+    if (!ficha.docNumero || !ficha.docEmissao) return falhar('falta ' + [!ficha.docNumero && 'o numero', !ficha.docEmissao && 'a data de emissao'].filter(Boolean).join(' e ') + ' do documento (ler da CNH ou pedir ao cliente). Nada foi enviado.');
     if (Date.now() - job.started > 20 * 60 * 1000) return falhar('job com mais de 20 minutos (ficha local velha): descartado, sera pegado de novo com a ficha atual');
     if (/\/home/.test(p)) {
       if (!(await garantirVW())) return;
@@ -310,7 +322,20 @@
       card.scrollIntoView({ block: 'center' });
       return clicar('plano ' + ficha.plano + ' ' + fmt, card);
     }
-    if (/\/grupos/.test(p)) return clicar('Selecionar grupo', document.querySelector('.btn-selecionar-grupo'));
+    if (/\/grupos/.test(p)) {
+      let btns = [];
+      for (let t = 0; t < 20 && !btns.length; t++) { btns = [...document.querySelectorAll('.btn-selecionar-grupo')].filter(vis); if (!btns.length) await sleep(500); }
+      if (!btns.length) return falhar('lista de grupos vazia');
+      const linha = (b) => { let e = b; while (e.parentElement && e.parentElement !== document.body && e.parentElement.querySelectorAll('.btn-selecionar-grupo').length === 1) e = e.parentElement; return e; };
+      const grupos = btns.map((b) => { const t = txt(linha(b)); return { b, t, p: parcelaDoTexto(t) }; });
+      const com = grupos.filter((g) => g.p).sort((a, b) => a.p - b.p);
+      if (!com.length) return falhar('nao li a parcela dos grupos. 1o grupo: ' + grupos[0].t.slice(0, 250));
+      const esp = parcelaEsperada(), meio = com[Math.floor((com.length - 1) / 2)], ok = com.filter((g) => g.p <= esp + 1);
+      if (!ok.length) return falhar('nenhum grupo com a parcela falada ao cliente (R$ ' + esp + '). grupo mediano: R$ ' + meio.p.toFixed(2) + ', menor: R$ ' + com[0].p.toFixed(2) + '. Avisar o cliente antes do Pix.');
+      const g = ok.reduce((x, y) => (Math.abs(y.p - meio.p) < Math.abs(x.p - meio.p) ? y : x));
+      log('• ' + grupos.length + ' grupos, escolhido o de R$ ' + g.p.toFixed(2) + ' (mediano R$ ' + meio.p.toFixed(2) + ')');
+      return clicar('Selecionar grupo', g.b);
+    }
     if (/\/simulacao/.test(p)) {
       const $ = W.jQuery; if (!$) return falhar('jQuery da pagina nao achado');
       // 0.3.27: a venda da Ana e SEMPRE na unidade Consorcio Nacional Volkswagen (Embracon tem outras tabelas). Confere o cabecalho antes de simular.
@@ -548,6 +573,9 @@
       return clicar('Continuar', document.getElementById('a_continuar'));
     }
     if (/forma_pagamento/.test(p)) {
+      // ultima conferencia antes de gerar o Pix
+      const res = txt(document.body).match(/resumo do plano[\s\S]{0,160}?r\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/);
+      if (res && reais(res[1]) > parcelaEsperada() + 1) return falhar('parcela no portal R$ ' + res[1] + ', cliente ouviu R$ ' + parcelaEsperada() + '. Pix NAO gerado.');
       await clicar('Pix', document.querySelector('input[name=pix-pagamento]'));
       if (ficha.confirmarOk !== true) return falhar('job sem autorizacao para confirmar a venda');
       const achaModal = () => [...document.querySelectorAll('.swal2-popup,.modal,[role=dialog],div')].filter(vis)
