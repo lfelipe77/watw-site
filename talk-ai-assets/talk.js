@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var AGENT = 'agent_4401m8n7y86mfds9w4abecqnj1tt';
+  var AGENT = 'agent_3601mat5n74xfdvt9ssabyb1hx6p';
   var CFG = JSON.parse(document.getElementById('talk-cfg').textContent);
   var $ = function (s) { return document.querySelector(s); };
   var bot = $('#bot'), msgs = $('#chat-msgs'), statusEl = $('#bot-status'), form = $('#chat-form'), input = $('#chat-input');
