@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Credit Sales - Convert+ proposta e Pix (v0.3)
 // @namespace    https://weautomatetheworld.com/credit-sales/
-// @version      0.3.53
+// @version      0.3.54
 // @description  Pega o job "Fechar venda" no Supabase, preenche o Convert+ da simulacao ate o Pix (campos pelo rotulo), anexa a foto do documento, le o Pix pela imagem do QR e devolve ao Supabase, que manda para o lead pelo enviador. Nunca faz login.
 // @match        https://convertmais.com.br/*
 // @match        https://www.convertmais.com.br/*
@@ -337,11 +337,12 @@
       if (!btns.length) return falhar('lista de grupos vazia');
       const linha = (b) => { let e = b; while (e.parentElement && e.parentElement !== document.body && e.parentElement.querySelectorAll('.btn-selecionar-grupo').length === 1) e = e.parentElement; return e; };
       const grupos = btns.map((b) => { const t = txt(linha(b)); return { b, t, p: parcelaDoTexto(t) }; });
-      const com = grupos.filter((g) => g.p).sort((a, b) => a.p - b.p);
+      const com = grupos.filter((g) => g.p && !/mais por menos/.test(semAcento(g.t))).sort((a, b) => a.p - b.p);
       if (!com.length) return falhar('nao li a parcela dos grupos. 1o grupo: ' + grupos[0].t.slice(0, 250));
       const esp = parcelaEsperada(), meio = com[Math.floor((com.length - 1) / 2)], ok = com.filter((g) => g.p <= esp + 1);
       if (!ok.length) return falhar('nenhum grupo com a parcela falada ao cliente (R$ ' + esp + '). grupo mediano: R$ ' + meio.p.toFixed(2) + ', menor: R$ ' + com[0].p.toFixed(2) + '. Avisar o cliente antes do Pix.');
-      const g = ok.reduce((x, y) => (Math.abs(y.p - meio.p) < Math.abs(x.p - meio.p) ? y : x));
+      const rest = (g) => Number((semAcento(g.t).match(/assembleias restantes\D{0,20}?(\d{2,3})\b/) || [])[1] || 0);
+      const g = ok.reduce((x, y) => (rest(y) > rest(x) || (rest(y) === rest(x) && Math.abs(y.p - meio.p) < Math.abs(x.p - meio.p)) ? y : x));
       log('• ' + grupos.length + ' grupos, escolhido o de R$ ' + g.p.toFixed(2) + ' (mediano R$ ' + meio.p.toFixed(2) + ')');
       return clicar('Selecionar grupo', g.b);
     }
@@ -582,6 +583,8 @@
       return clicar('Continuar', document.getElementById('a_continuar'));
     }
     if (/forma_pagamento/.test(p)) {
+      // 0.3.54 (Felipe, 28/12): so o plano Essencial de 100 parcelas
+      if (/mais por menos/.test(semAcento(document.body.innerText))) return falhar('o Convert+ mostra o plano Mais por Menos, e o combinado e o Essencial. Pix NAO gerado.');
       // ultima conferencia antes de gerar o Pix
       const res = txt(document.body).match(/resumo do plano[\s\S]{0,160}?r\$\s*(\d{1,3}(?:\.\d{3})*,\d{2})/);
       if (res && reais(res[1]) > parcelaEsperada() + 1) return falhar('parcela no portal R$ ' + res[1] + ', cliente ouviu R$ ' + parcelaEsperada() + '. Pix NAO gerado.');
@@ -613,7 +616,11 @@
       }
       return falhar('modal CONFIRMAR nao fechou apos 3 cliques');
     }
-    if (/\/pix/.test(p)) return lerPix();
+    if (/\/pix/.test(p)) {
+      for (let t = 0; t < 10 && !/resumo/.test(semAcento(document.body.innerText)); t++) await sleep(500);
+      if (/mais por menos/.test(semAcento(document.body.innerText))) return falhar('a proposta saiu no plano Mais por Menos, e o combinado e o Essencial. Pix NAO enviado ao cliente, conferir no Convert+.');
+      return lerPix();
+    }
     log('tela nao prevista: ' + p);
   }
 
