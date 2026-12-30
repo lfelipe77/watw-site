@@ -1229,7 +1229,7 @@ function select(i, animate){
 function countUp(el){
   const to = parseFloat(el.dataset.count), from = parseFloat(el.dataset.from || 0), dec = +(el.dataset.dec || 0), t0 = performance.now(), dur = 1400;
   const fmt = v => dec ? v.toFixed(dec).replace('.', lang==='pt' ? ',' : '.') : Math.round(v);
-  (function f(t){ const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(f); })(t0);
+  (function f(t){ const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(f); })(t0);
 }
 async function play(){
   const my = ++token;
