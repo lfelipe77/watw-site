@@ -1,0 +1,1589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta property="og:title" content="We Automate the World | AI agents for sales, operations and IT">
+<meta property="og:description" content="AI agents that draft sales replies, prepare quotes, track orders and keep your systems in sync. Your people approve what matters.">
+<meta property="og:image" content="https://weautomatetheworld.com/og-home.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://weautomatetheworld.com/og-home.png">
+<title>We Automate the World | AI agents for sales, operations and IT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="AI agents that draft sales replies, prepare quotes, track orders and keep your systems in sync. Your people approve what matters.">
+<meta name="google-site-verification" content="qrd0Znqeft1aulnOSEZzSS5QOrckMFt38Y43QiR2zBw">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0B1526">
+<link rel="canonical" href="https://weautomatetheworld.com/">
+<meta property="og:url" content="https://weautomatetheworld.com/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one calm hero with a bot that watches the cursor, then a single "live stage" where every service plays as a small working scene. */
+:root{
+  --bg:#F4F6FA; --surface:#FFFFFF; --surface-2:#EDF0F6; --ink:#0B1526; --muted:#566178; --line:#DCE2EC;
+  --accent:#2D4BFF; --accent-ink:#FFFFFF; --accent-soft:#E4E9FF;
+  --live:#0C9A6A; --live-soft:#DCF4EA; --warn:#D9560B; --warn-soft:#FFEADC; --star:#E9A100;
+  --bubble-in:#FFFFFF; --bubble-out:#DCF2E6; --bot-shell:#E3E8F1; --bot-face:#0B1526; --bot-eye:#7CF0C5;
+  --grid:rgba(11,21,38,.055); --spot:rgba(45,75,255,.10);
+  --shadow:0 1px 2px rgba(11,21,38,.05),0 18px 40px -18px rgba(11,21,38,.22);
+  --f-display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:18px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#070C17; --surface:#0E1626; --surface-2:#142037; --ink:#E9EEF7; --muted:#98A3B8; --line:#22304A;
+  --accent:#7389FF; --accent-ink:#081023; --accent-soft:#1A2452;
+  --live:#3AD49F; --live-soft:#0F3328; --warn:#FF8C4F; --warn-soft:#3A1F10; --star:#FFC233;
+  --bubble-in:#18233A; --bubble-out:#103A2C; --bot-shell:#1C2840; --bot-face:#03060D; --bot-eye:#7CF0C5;
+  --grid:rgba(233,238,247,.05); --spot:rgba(115,137,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.7); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#070C17; --surface:#0E1626; --surface-2:#142037; --ink:#E9EEF7; --muted:#98A3B8; --line:#22304A;
+  --accent:#7389FF; --accent-ink:#081023; --accent-soft:#1A2452;
+  --live:#3AD49F; --live-soft:#0F3328; --warn:#FF8C4F; --warn-soft:#3A1F10; --star:#FFC233;
+  --bubble-in:#18233A; --bubble-out:#103A2C; --bot-shell:#1C2840; --bot-face:#03060D; --bot-eye:#7CF0C5;
+  --grid:rgba(233,238,247,.05); --spot:rgba(115,137,255,.14);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 18px 40px -18px rgba(0,0,0,.7); color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);line-height:1.05;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+header.top.scrolled{border-bottom-color:var(--line)}
+.bar{display:flex;align-items:center;gap:20px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 17px/1 var(--f-display);letter-spacing:-.01em;white-space:nowrap}
+.logo-mark{width:30px;height:30px;border-radius:9px;background:var(--ink);display:grid;place-items:center;flex:none}
+.logo-mark i{width:5px;height:8px;border-radius:3px;background:var(--bot-eye);display:inline-block;margin:0 2px}
+.nav{display:flex;gap:22px;margin-left:auto;font-size:14px;color:var(--muted)}
+.nav a{text-decoration:none}.nav a:hover{color:var(--ink)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.lang button{border:0;background:none;padding:4px 10px;border-radius:999px;font:500 12px/1 var(--f-mono);cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:999px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .2s,box-shadow .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn-wa{background:var(--live);color:#fff}
+.btn-wa:hover{box-shadow:0 10px 24px -10px var(--live)}
+.btn-ghost{border-color:var(--line);background:var(--surface)}
+.btn-sm{padding:9px 16px;font-size:14px}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* hero */
+.hero{position:relative;overflow:hidden;--mx:70%;--my:40%}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse 80% 70% at 60% 40%,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse 80% 70% at 60% 40%,#000 30%,transparent 80%)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx) var(--my),var(--spot),transparent 70%);pointer-events:none}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding-block:72px 64px}
+.offer{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-size:14px;font-weight:500;box-shadow:var(--shadow)}
+.offer b{background:var(--live-soft);color:var(--live);font:500 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:6px 9px;border-radius:999px}
+.hero h1{font-size:clamp(44px,6.4vw,84px);font-weight:800;margin-top:24px}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+.hero .lede{font-size:clamp(17px,1.6vw,19px);color:var(--muted);max-width:33em;margin-top:22px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;font-size:13px;color:var(--muted)}
+.trust span{display:inline-flex;align-items:center;gap:7px}
+.trust span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--live)}
+
+/* hero visual */
+.hq{position:relative;display:grid;justify-items:center;min-width:0}
+.bot-wrap{position:relative;width:min(300px,70%);cursor:pointer;z-index:2}
+.bot{width:100%;height:auto;display:block;filter:drop-shadow(0 30px 30px rgba(11,21,38,.18));transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.bot-wrap:hover .bot{transform:translateY(-6px) rotate(-2deg)}
+.bot .shell{fill:var(--bot-shell)}
+.bot .face{fill:var(--bot-face)}
+.bot .eye-o{fill:var(--bot-eye);transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+.bot .eye-h{fill:none;stroke:var(--bot-eye);stroke-width:6;stroke-linecap:round;opacity:0}
+.bot .mouth{fill:none;stroke:var(--bot-eye);stroke-width:5;stroke-linecap:round;transition:d .3s}
+.bot .ant{fill:var(--live);animation:pulse 1.6s infinite}
+.bot .stroke{stroke:var(--bot-shell);stroke-width:6;stroke-linecap:round}
+.bot .cheek{fill:var(--accent);opacity:0;transition:opacity .3s}
+.bot-wrap.happy .eye-o{opacity:0}
+.bot-wrap.happy .eye-h{opacity:1}
+.bot-wrap.happy .cheek{opacity:.5}
+.bot-wrap .say{position:absolute;left:62%;top:-4%;background:var(--ink);color:var(--bg);font:500 13px/1.3 var(--f-body);padding:9px 13px;border-radius:14px 14px 14px 4px;white-space:nowrap;opacity:0;transform:translateY(6px) scale(.96);transition:.25s;pointer-events:none}
+.bot-wrap.happy .say{opacity:1;transform:none}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes pulse{50%{opacity:.35}}
+
+.feed{position:relative;z-index:3;width:100%;max-width:420px;margin-top:-28px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px}
+.feed-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 10px}
+.live{display:inline-flex;align-items:center;gap:7px;font:500 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--live)}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 var(--live);animation:ring 1.8s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--live) 60%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+.feed ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;min-height:252px}
+.feed li{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:12px;background:var(--surface-2);animation:slidein .5s cubic-bezier(.2,.8,.2,1)}
+.feed li .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--surface);color:var(--accent)}
+.feed li .ic svg{width:17px;height:17px}
+.feed li b{display:block;font-size:13px;font-weight:600}
+.feed li span{display:block;font-size:13px;color:var(--muted);line-height:1.35}
+.feed li time{font:500 11px/1 var(--f-mono);color:var(--muted)}
+@keyframes slidein{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+
+/* marquee */
+.marquee{border-block:1px solid var(--line);background:var(--surface);overflow:hidden}
+.marquee-track{display:flex;gap:40px;width:max-content;padding-block:16px;animation:marq 40s linear infinite;font:600 15px/1 var(--f-display);color:var(--muted)}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.marquee-track span{display:inline-flex;align-items:center;gap:40px;white-space:nowrap}
+.marquee-track span::after{content:"";width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.5}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* sections */
+section.block{padding-block:96px}
+.sec-head{max-width:720px;margin-bottom:44px}
+.sec-head h2{font-size:clamp(34px,4.4vw,56px);font-weight:800;margin-top:14px}
+.sec-head p{color:var(--muted);font-size:18px;margin-top:16px}
+
+/* studio: service list + stage */
+.studio{display:grid;grid-template-columns:330px 1fr;gap:28px;align-items:start}
+.menu{display:grid;gap:22px;min-width:0}
+.group h3{font:500 11px/1 var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 12px}
+.group ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.svc{width:100%;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;border:1px solid transparent;background:none;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+.svc .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--muted);transition:.2s}
+.svc .ic svg{width:17px;height:17px}
+.svc b{font-weight:600;font-size:15px;line-height:1.25;display:block}
+.svc small{display:block;font-size:12.5px;color:var(--muted);line-height:1.3}
+.svc .dot{width:7px;height:7px;border-radius:50%;background:var(--live);opacity:0;transition:.2s}
+.svc:hover{background:var(--surface)}
+.svc[aria-selected="true"]{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
+.svc[aria-selected="true"] .ic{background:var(--accent);color:var(--accent-ink)}
+.svc[aria-selected="true"] .dot{opacity:1;animation:pulse 1.2s infinite}
+
+.stage{position:sticky;top:calc(env(safe-area-inset-top,0px) + 84px);background:var(--surface);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);overflow:hidden;min-width:0;--sx:50%;--sy:0%}
+.stage::before{content:"";position:absolute;inset:0;background:radial-gradient(500px circle at var(--sx) var(--sy),var(--spot),transparent 60%);pointer-events:none;opacity:0;transition:opacity .3s}
+.stage:hover::before{opacity:1}
+.stage-head{position:relative;display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.avatar{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:800 15px/1 var(--f-display);color:#fff;flex:none}
+.stage-head b{display:block;font-size:15px;line-height:1.2}
+.stage-head small{display:block;font-size:12.5px;color:var(--muted)}
+.stage-head .live{margin-left:auto}
+.scene{position:relative;height:420px;padding:22px;overflow:hidden}
+.stage-foot{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:16px 20px;border-top:1px solid var(--line);background:var(--surface-2)}
+.stage-foot p{flex:1 1 300px;font-size:14.5px;color:var(--muted);min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;font:500 12px/1 var(--f-mono);padding:8px 11px;border-radius:999px;background:var(--live-soft);color:var(--live);white-space:nowrap}
+.replay{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:12.5px;cursor:pointer;color:var(--muted)}
+.replay:hover{color:var(--ink)}
+
+
+/* line tabs: outreach vs data */
+.ltabs{display:inline-grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border:1px solid var(--line);border-radius:18px;background:var(--surface-2);margin:-12px 0 32px;max-width:100%}
+.ltab{display:flex;align-items:center;gap:12px;border:1px solid transparent;background:none;padding:12px 18px 12px 12px;border-radius:13px;text-align:left;cursor:pointer;color:var(--ink);transition:background .2s,box-shadow .2s;min-width:0}
+.ltab .ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface);color:var(--muted);flex:none;transition:.2s}
+.ltab .ic svg{width:18px;height:18px}
+.ltab b{display:block;font-size:15.5px;font-weight:700;line-height:1.2}
+.ltab small{display:block;font-size:12.5px;color:var(--muted);line-height:1.3;margin-top:2px}
+.ltab:hover{background:var(--surface)}
+.ltab[aria-selected="true"]{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
+.ltab[aria-selected="true"] .ic{background:var(--accent);color:var(--accent-ink)}
+.ltab .new{font:600 10px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--warn);background:var(--warn-soft);padding:4px 6px;border-radius:6px;margin-left:6px;vertical-align:2px}
+
+/* data scenes */
+.ledger{max-width:560px;margin:0 auto;display:grid;gap:8px}
+.src-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
+.src-row span{font:500 11px/1 var(--f-mono);padding:6px 9px;border-radius:8px;background:var(--surface-2);color:var(--muted)}
+.lrow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:14px}
+.lrow small{display:block;color:var(--muted);font-size:12px}
+.lrow b.mono{font-size:14px}
+.ledger.tight{gap:6px}.ledger.tight .lrow{padding:8px 14px}.ledger.tight .data-foot{margin-top:8px}
+.lrow.tot{background:var(--accent-soft);border-color:transparent}
+.lrow.tot b.mono{font-size:18px;color:var(--accent)}
+.lrow.warn{background:var(--warn-soft);border-color:transparent}
+.lrow.warn b.mono{color:var(--warn)}
+.cmp{max-width:560px;margin:0 auto;display:grid;gap:14px}
+.cmp h4{margin:0;font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hbar{display:grid;grid-template-columns:120px 1fr 92px;gap:12px;align-items:center;font-size:13.5px}
+.hbar .tr{height:14px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+.hbar .tr i{display:block;height:100%;width:var(--w);border-radius:7px;background:var(--c,var(--accent));transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.scene.anim .hbar:not(.on) .tr i{width:0}
+.hbar b{text-align:right;font-family:var(--f-mono);font-size:13px}
+.alerts{max-width:560px;margin:0 auto;display:grid;gap:10px}
+.alert{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.dtag{font:600 10.5px/1 var(--f-mono);padding:6px 8px;border-radius:7px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.dtag.hi{background:var(--warn-soft);color:var(--warn)}
+.dtag.ok2{background:var(--live-soft);color:var(--live)}
+.alert b{display:block;font-size:14px;line-height:1.3}
+.alert small{display:block;font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.alert .pct{font:700 15px/1 var(--f-mono);color:var(--accent)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:560px;margin:0 auto}
+.kpi{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.kpi small{display:block;font:500 11px/1.2 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;font:800 28px/1.1 var(--f-display);margin-top:8px}
+.kpi em{font-style:normal;font:500 12px/1 var(--f-mono);color:var(--live)}
+.kpi em.dn{color:var(--warn)}
+.spark{grid-column:1/-1;height:90px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.spark svg{width:100%;height:100%}
+.spark path{stroke-dasharray:600;stroke-dashoffset:0;transition:stroke-dashoffset 1.6s ease}
+.scene.anim .spark:not(.on) path{stroke-dashoffset:600}
+.data-foot{display:flex;justify-content:center;margin-top:14px}
+
+/* reveal engine */
+.scene [data-d]{transition:opacity .4s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.scene.anim [data-d]:not(.on){opacity:0;transform:translateY(10px)}
+.scene:not(.anim) [data-x]{display:none}
+.scene.anim .off{display:none}
+.typing{display:none;align-self:flex-end;gap:4px;padding:12px 14px;border-radius:16px;background:var(--bubble-out)}
+.typing.show{display:inline-flex}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--live);animation:tdot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{30%{transform:translateY(-4px);opacity:.5}}
+.ok{display:inline-flex;align-items:center;gap:8px;align-self:center;padding:9px 14px;border-radius:999px;background:var(--live);color:#fff;font:500 12.5px/1 var(--f-mono)}
+.ok::before{content:"";width:12px;height:7px;border:solid #fff;border-width:0 0 2px 2px;transform:rotate(-45deg) translate(1px,-2px)}
+.mono{font-family:var(--f-mono)}
+
+/* chat */
+.chat{display:flex;flex-direction:column;gap:9px;height:100%;justify-content:flex-end;max-width:520px;margin:0 auto}
+.day{align-self:center;font:500 11px/1 var(--f-mono);color:var(--muted);background:var(--surface-2);padding:6px 10px;border-radius:8px}
+.msg{max-width:78%;padding:10px 13px 8px;border-radius:16px;font-size:14.5px;line-height:1.4;box-shadow:0 1px 1px rgba(11,21,38,.06)}
+.msg i{display:block;text-align:right;font:500 10.5px/1 var(--f-mono);font-style:normal;color:var(--muted);margin-top:4px}
+.msg.in{align-self:flex-start;background:var(--bubble-in);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.out{align-self:flex-end;background:var(--bubble-out);border-bottom-right-radius:4px}
+.msg.out i::after{content:" ✓✓";color:var(--accent)}
+
+/* voice */
+.call{display:grid;grid-template-columns:200px 1fr;gap:22px;height:100%}
+.call-card{background:var(--ink);color:var(--bg);border-radius:20px;padding:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.call-card .ring{width:64px;height:64px;border-radius:50%;background:var(--live);display:grid;place-items:center;animation:ring 1.8s infinite}
+.call-card .ring svg{width:28px;height:28px;color:#fff}
+.call-card b{font:600 15px/1.2 var(--f-body)}
+.call-card small{font:500 12px/1 var(--f-mono);opacity:.7}
+.wave{display:flex;align-items:center;gap:3px;height:36px}
+.wave i{width:4px;border-radius:2px;background:var(--bot-eye);height:30%;animation:wv 1s ease-in-out infinite}
+@keyframes wv{50%{height:100%}}
+.transcript{display:flex;flex-direction:column;gap:10px;justify-content:center;min-width:0}
+.transcript p{font-size:14.5px;line-height:1.45;padding:10px 14px;border-radius:14px;background:var(--surface-2)}
+.transcript p.bot{background:var(--accent-soft)}
+.transcript p b{display:block;font:500 11px/1.4 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.transcript .ok{align-self:flex-start}
+
+/* kanban */
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;height:calc(100% - 50px)}
+.col{background:var(--surface-2);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.col h4{margin:0 0 4px;font:500 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:13px;line-height:1.35;min-width:0}
+.card b{display:block;font-size:13px}
+.card small{color:var(--muted);font-size:12px}
+.card.hot{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.card.won{border-color:var(--live);box-shadow:0 0 0 3px var(--live-soft)}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:13.5px;white-space:nowrap;box-shadow:var(--shadow)}
+.scene.anim .toast:not(.on){transform:translate(-50%,10px)}
+
+/* leads */
+.leads{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;height:100%}
+.query{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;font:500 13px/1.3 var(--f-mono);color:var(--muted);background:var(--surface-2)}
+.query b{color:var(--ink);font-weight:500}
+.map{position:relative;border-radius:16px;background:
+  linear-gradient(115deg,transparent 46%,color-mix(in srgb,var(--line) 90%,transparent) 46% 50%,transparent 50%),
+  linear-gradient(20deg,transparent 60%,color-mix(in srgb,var(--line) 90%,transparent) 60% 63%,transparent 63%),
+  linear-gradient(var(--grid) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/22px 22px,var(--surface-2);min-height:200px;overflow:hidden}
+.pin{position:absolute;width:22px;height:22px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--accent);box-shadow:0 4px 10px -2px var(--accent)}
+.pin::after{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--surface)}
+.scene.anim .pin:not(.on){transform:rotate(-45deg) translateY(-14px) scale(.6)}
+.rows{display:flex;flex-direction:column;gap:7px;min-width:0}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;font-size:13px;background:var(--surface)}
+.row b{font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row small{color:var(--muted);font-size:12px;grid-column:1}
+.row .st{grid-row:1/3;grid-column:2;align-self:center;font:500 11px/1 var(--f-mono);color:var(--warn);background:var(--warn-soft);padding:6px 8px;border-radius:999px}
+.found{margin-top:auto;font:600 15px/1.2 var(--f-display);display:flex;align-items:baseline;gap:8px}
+.found .big{font-size:34px;color:var(--accent)}
+
+/* sequences */
+.seq{display:grid;grid-template-columns:1fr;gap:12px;max-width:560px;margin:0 auto;position:relative;padding-left:30px}
+.seq::before{content:"";position:absolute;left:9px;top:8px;bottom:60px;width:2px;background:var(--line)}
+.step{position:relative;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-size:14px;line-height:1.4}
+.step::before{content:"";position:absolute;left:-27px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--surface);border:3px solid var(--accent)}
+.step .meta{display:flex;justify-content:space-between;gap:10px;font:500 11px/1.4 var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.step .meta em{font-style:normal;color:var(--live)}
+.step.reply{background:var(--bubble-in);border-color:var(--live)}
+.step.reply::before{border-color:var(--live);background:var(--live)}
+.seq .ok{justify-self:start}
+
+/* prices */
+.prices{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;height:100%}
+.chartbox{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;min-width:0}
+.chartbox .t{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.chartbox .t b{color:var(--ink);font-size:14px}
+.chartbox svg{width:100%;height:auto;margin-top:auto;overflow:visible}
+.draw{stroke-dasharray:420;stroke-dashoffset:0;transition:stroke-dashoffset 1.4s ease!important}
+.scene.anim .draw:not(.on){stroke-dashoffset:420;opacity:1!important;transform:none!important}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.alerts{display:flex;flex-direction:column;gap:10px;min-width:0}
+.alert{padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.4;border:1px solid var(--line);background:var(--surface)}
+.alert.warn{background:var(--warn-soft);border-color:transparent}.alert.warn b{color:var(--warn)}
+.alert.tip{background:var(--accent-soft);border-color:transparent}.alert.tip b{color:var(--accent)}
+.price-tbl{display:grid;gap:6px;font-size:13.5px}
+.price-tbl div{display:flex;justify-content:space-between;padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+.price-tbl s{color:var(--muted)}
+
+/* website builder */
+.browser{height:100%;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;background:var(--surface);max-width:620px;margin:0 auto}
+.b-bar{display:flex;align-items:center;gap:7px;padding:10px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+.b-bar i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.b-url{margin-left:8px;flex:1;background:var(--surface);border-radius:8px;padding:5px 10px;font:500 12px/1 var(--f-mono);color:var(--muted);min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* docs */
+.docs{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;height:100%}
+.src{display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:0}
+.src .lbl{font:500 11px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.src div.f{padding:9px 12px;border-radius:10px;background:var(--surface-2);font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.src div.f span{color:var(--muted)}
+.paper{position:relative;background:#FFFFFF;color:#1B2230;border-radius:6px;padding:22px 24px;box-shadow:var(--shadow);border:1px solid var(--line);font-size:13px;line-height:1.5;overflow:hidden}
+.paper h5{margin:0 0 4px;font:700 15px/1.2 var(--f-display);text-align:center}
+.paper .sub{text-align:center;color:#6B7280;font-size:11.5px;margin-bottom:14px}
+.paper .fl{display:flex;gap:8px;padding:6px 0;border-bottom:1px dashed #D5DAE3}
+.paper .fl span{color:#6B7280;min-width:92px}
+.paper .fl b{font-weight:600;color:#1638D9}
+.paper .lines i{display:block;height:6px;border-radius:3px;background:#E6E9EF;margin-top:8px}
+.stamp{position:absolute;right:18px;bottom:20px;transform:rotate(-10deg);border:3px solid #0C9A6A;color:#0C9A6A;font:800 15px/1 var(--f-display);text-transform:uppercase;padding:8px 12px;border-radius:8px;letter-spacing:.04em;background:rgba(255,255,255,.85)}
+.scene.anim .stamp:not(.on){transform:rotate(-10deg) scale(1.6)}
+
+/* how it works */
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:0;margin:0}
+.how li{list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:28px;position:relative}
+.how ol{display:contents}
+.how .n{font:500 12px/1 var(--f-mono);color:var(--accent);background:var(--accent-soft);padding:7px 10px;border-radius:999px;display:inline-block}
+.how h3{font-size:24px;font-weight:700;margin-top:18px}
+.how p{color:var(--muted);margin-top:10px;font-size:15.5px}
+.how li.pay{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.how li.pay p{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.how li.pay .n{background:var(--live);color:#fff}
+
+/* faq */
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:start}
+.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;font:600 17px/1.35 var(--f-body)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 24px/1 var(--f-body);color:var(--muted);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{color:var(--muted);margin-top:10px;max-width:60ch}
+
+/* final cta */
+.final{padding-block:24px 96px}
+.final-box{position:relative;overflow:hidden;border-radius:32px;background:var(--ink);color:var(--bg);padding:64px 48px;display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center}
+.final-box::before{content:"";position:absolute;inset:0;background-image:linear-gradient(color-mix(in srgb,var(--bg) 7%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--bg) 7%,transparent) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(90deg,transparent,#000);-webkit-mask-image:linear-gradient(90deg,transparent,#000)}
+.final-box h2{position:relative;font-size:clamp(34px,4.4vw,54px);font-weight:800}
+.final-box p{position:relative;margin-top:14px;color:color-mix(in srgb,var(--bg) 70%,transparent);font-size:17px}
+.final-act{position:relative;display:grid;gap:12px;justify-items:start}
+.final-act .num{font:500 14px/1 var(--f-mono);color:color-mix(in srgb,var(--bg) 70%,transparent);user-select:all}
+footer{border-top:1px solid var(--line);padding-block:28px;font-size:13.5px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+.float-wa{position:fixed;right:calc(18px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:40;width:56px;height:56px;border-radius:50%;background:var(--live);color:#fff;display:grid;place-items:center;box-shadow:0 12px 28px -8px var(--live);transition:transform .2s}
+.float-wa:hover{transform:scale(1.06)}
+.float-wa svg{width:28px;height:28px}
+
+/* responsive */
+@media (max-width:1000px){
+  .studio{grid-template-columns:1fr}
+  .menu{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .group{display:contents}
+  .group h3{display:none}
+  .group ul{display:contents}
+  .svc{width:auto;flex:none;grid-template-columns:28px auto;padding:7px 12px 7px 7px;border-color:var(--line);background:var(--surface)}
+  .svc .ic{width:28px;height:28px}
+  .svc small,.svc .dot{display:none}
+  .svc b{font-size:13.5px;white-space:nowrap}
+  .stage{position:relative;top:0}
+  .ltabs{display:grid;width:100%}
+}
+@media (max-width:860px){
+  .hero-grid{grid-template-columns:1fr;padding-block:48px 56px;gap:36px}
+  .nav{display:none}
+  .lang{margin-left:auto}
+  .how{grid-template-columns:1fr}
+  .faq{grid-template-columns:1fr;gap:20px}
+  .final-box{grid-template-columns:1fr;padding:44px 26px}
+  section.block{padding-block:72px}
+}
+@media (max-width:640px){
+  .bar .btn-sm{display:none}
+  .logo span{font-size:15px}
+  .scene{height:auto;min-height:440px;padding:16px}
+  .call,.video,.reviews{grid-template-columns:1fr}
+  .call-card{flex-direction:row;padding:14px;justify-content:flex-start;text-align:left}
+  .call-card .ring{width:44px;height:44px}.call-card .ring svg{width:20px;height:20px}
+  .call-card .wave{margin-left:auto}
+  .leads,.prices,.photos,.docs{grid-template-columns:1fr}
+  .map{min-height:140px}
+  .kanban{grid-template-columns:repeat(2,minmax(0,1fr));height:auto}
+  .social{grid-template-columns:repeat(3,minmax(0,1fr));height:auto}
+  .social .post{aspect-ratio:1}
+  .social .post:nth-child(n+10){display:none}
+  .phone{height:300px}
+  .score{flex-direction:row;justify-content:flex-start;padding:14px}
+  .score .big{font-size:42px}
+  .variants{grid-template-rows:none;grid-template-columns:repeat(3,1fr)}
+  .var{height:90px}
+  .toast{white-space:normal;width:calc(100% - 32px);text-align:center}
+  .scene .publish{position:static;margin-top:12px}
+  .src{display:none}
+  .ltab{padding:10px;gap:8px}.ltab small,.ltab .ic{display:none}.ltab b{font-size:14px}
+  .hbar{grid-template-columns:90px 1fr 78px;gap:8px}
+  .alert{grid-template-columns:1fr auto}.alert .dtag{grid-column:1/-1;justify-self:start}
+  .vids{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+/* ===== additions for the sales / operations / IT version ===== */
+.ltabs{grid-template-columns:repeat(3,auto)}
+.prices .alert{display:block}
+.prices .alert b{font:500 11px/1.4 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+.avatar svg{width:20px;height:20px}
+.mt{margin-top:10px}
+.lrow b.mono{white-space:nowrap}
+.btn-pri{background:var(--accent);color:var(--accent-ink)}
+.btn-pri:hover{box-shadow:0 10px 24px -10px var(--accent)}
+.talk-s{display:none}
+.draft{align-self:flex-end;max-width:86%;padding:11px 13px;border:1.5px dashed var(--accent);border-radius:16px;background:var(--accent-soft);font-size:14.5px;line-height:1.4}
+.draft .lbl{display:block;font:500 11px/1.3 var(--f-mono);letter-spacing:.03em;color:var(--accent);margin-bottom:5px}
+.draft ul{margin:0;padding-left:18px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.act{font-size:12.5px;font-weight:600;line-height:1;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:transform .15s,background .2s}
+.act.go{background:var(--accent);border-color:transparent;color:var(--accent-ink)}
+.act.go.pressed{transform:scale(.94);background:var(--live);color:#fff}
+.msg.audio{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.msg.audio .wave{height:24px}.msg.audio .wave i{display:block;margin:0;width:3px;background:var(--accent)}
+.msg.audio .pl{width:0;height:0;border-left:11px solid var(--accent);border-block:7px solid transparent}
+.msg.audio small{font:500 11px/1 var(--f-mono);color:var(--muted)}
+.src div.f.q{display:block;line-height:1.45}
+.map.rt svg{position:absolute;inset:0;width:100%;height:100%}
+.map.rt path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke:var(--accent)}
+.map.rt path.base{stroke:var(--muted);opacity:.35;stroke-dasharray:2 9}
+.map.rt path.late{stroke:var(--warn)}
+.stop{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--muted);font:600 12px/1 var(--f-mono);z-index:1}
+.stop.ok3{background:var(--live);border-color:var(--live);color:#fff}
+.row .st.g{color:var(--live);background:var(--live-soft)}
+.net{display:grid;grid-template-columns:1fr .9fr 1.5fr;gap:18px 26px;align-items:center;max-width:640px;margin:0 auto;height:100%;align-content:center}
+.node{position:relative;display:grid;grid-template-columns:32px 1fr;column-gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.node .ic{grid-row:1/3;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent)}
+.node .ic svg{width:16px;height:16px}
+.node b{font-size:13.5px;line-height:1.2}.node small{font-size:12px;color:var(--muted);line-height:1.3}
+.node.okn{border-color:color-mix(in srgb,var(--live) 45%,var(--line))}
+.outs{display:grid;gap:8px}
+.hub{position:relative;background:var(--ink);color:var(--bg);border-radius:20px;padding:18px 10px;display:grid;justify-items:center;gap:6px;text-align:center}
+.hub::before,.hub::after{content:"";position:absolute;top:50%;width:26px;height:2px;background:var(--accent)}
+.hub::before{right:100%}.hub::after{left:100%}
+.hub .logo-mark{background:#1C2840}
+.hub b{font-size:14px;line-height:1.2}.hub small{font-size:12px;line-height:1.3;opacity:.75}
+.log{grid-column:1/-1;border-radius:14px;background:var(--surface-2);padding:12px 14px;font:500 12px/1.75 var(--f-mono);min-height:88px}
+.log i{font-style:normal;color:var(--muted);margin-right:12px}
+.browser.old{height:auto;max-width:520px;border-radius:8px}
+.o-body{padding:16px 18px;display:grid;gap:9px;font-family:var(--f-mono);font-size:13px}
+.o-f{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center}
+.o-f span{color:var(--muted)}
+.o-f::after{content:none}
+.o-f b{font-weight:500;background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:8px 10px;line-height:1.3}
+.o-b{display:flex;gap:8px;margin-top:4px}.o-b .act{border-radius:5px;font-family:var(--f-mono)}
+.try{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;margin-top:36px;padding:22px 26px;border:1px solid var(--line);border-radius:22px;background:var(--surface)}
+.try b{display:block;font:700 21px/1.2 var(--f-display)}.try p{color:var(--muted);margin-top:5px}
+.proof{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.proof .sec-head{margin:0}
+.proof .kpis{max-width:none;margin:0;gap:14px}
+.proof .kpi{padding:22px;border-radius:20px}
+.proof .kpi b{font-size:clamp(38px,4.4vw,54px);line-height:1;margin:0 0 10px}
+.proof .kpi p{color:var(--muted);font-size:15px;line-height:1.4}
+.proof .note{grid-column:1/-1;font-size:14px;color:var(--muted);line-height:1.5;margin-top:4px}
+.final-act a.wa{color:var(--bg);font-size:15px;text-underline-offset:4px}
+.tryit{display:grid;grid-template-columns:1.25fr 1fr;border:1px solid var(--line);border-radius:24px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.t-chat{display:flex;flex-direction:column;min-width:0;padding:22px}
+.t-log{display:flex;flex-direction:column;gap:10px;height:250px;overflow:auto;justify-content:flex-end}
+.t-log .msg{font-size:16px;padding:12px 15px}
+.t-log .msg.in{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border:0;border-radius:16px 16px 4px 16px}
+.t-log .msg.out,.t-log .typing{align-self:flex-start;background:var(--surface-2);border-radius:16px 16px 16px 4px}
+.t-qs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;min-height:46px;align-content:flex-end}
+.q{display:inline-flex;align-items:center;gap:9px;padding:12px 16px;border-radius:999px;border:1px solid var(--accent);background:var(--accent-soft);font-weight:600;font-size:14.5px;line-height:1.2;cursor:pointer;text-align:left;transition:transform .15s,background .2s,color .2s}
+.q svg{width:17px;height:17px;flex:none}
+.q:hover{transform:translateY(-2px);background:var(--accent);color:var(--accent-ink)}
+.t-side{background:var(--ink);color:var(--bg);padding:22px;display:flex;flex-direction:column;gap:14px;min-height:340px}
+.t-head{display:flex;justify-content:space-between;gap:12px}.t-head small{font:500 11px/1 var(--f-mono);opacity:.6}
+.t-side .live{color:var(--bot-eye)}
+.t-side ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:15px}
+.t-side li{display:flex;align-items:center;gap:11px}
+.t-side li::before{content:"";width:20px;height:20px;border-radius:50%;flex:none;background:var(--live) center/11px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.5l2.6 2.6L10 3.4'/%3E%3C/svg%3E")}
+.t-side ol:has(.idle){flex:1}
+.t-side li.idle{flex-direction:column;justify-content:center;gap:16px;color:#98A3B8}.t-side li.idle::before{display:none}
+.t-side li.idle svg{width:150px}.t-side li.idle .eye-o{fill:var(--bot-eye);transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.t-side li.idle path{fill:none;stroke:var(--bot-eye);stroke-width:5;stroke-linecap:round}
+.t-side{--bg:#F4F6FA}@media (prefers-color-scheme:dark){.t-side{background:#0A1222;color:#E9EEF7}}
+.t-qs .q[data-q="0"]{animation:nudge 2.6s ease-in-out infinite}@keyframes nudge{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--accent) 16%,transparent)}}
+#tAsk{margin-top:auto}
+.ask{background:var(--surface);color:var(--ink);border-radius:16px;padding:14px 16px}
+.ask small{display:block;color:var(--muted);font-size:12.5px}.ask b{font-size:16px}
+button.act{cursor:pointer;padding:12px 18px;font-size:14px}
+.pop{animation:pop .4s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.rise{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.rise.in{opacity:1;transform:none}
+.how li:nth-child(2){transition-delay:.15s}.how li:nth-child(3){transition-delay:.3s}
+.how li:not(.pay)::after{content:"";position:absolute;top:42px;right:-14px;width:10px;height:10px;border-radius:50%;background:var(--accent);animation:hop 2.4s ease-in-out infinite}
+@keyframes hop{0%{transform:translateX(-90px);opacity:0}30%,70%{opacity:1}100%{transform:translateX(10px);opacity:0}}
+.aibox{display:grid;grid-template-columns:.8fr 1.4fr;border:1px solid var(--line);border-radius:28px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+.ai-bot{background:#0B1526;color:#E9EEF7;padding:30px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;background-image:radial-gradient(circle at 50% 34%,rgba(45,75,255,.42),transparent 62%)}
+.ai-bot .bot{width:min(210px,62%);filter:none}
+.ai-bot .live{color:#7CF0C5;font-size:12px}.ai-bot .shell{fill:#26365A}.ai-bot .stroke{stroke:#26365A}.ai-bot .face{fill:#03060D}
+.talkm rect{fill:var(--bot-eye);transform-box:fill-box;transform-origin:center;transform:scaleY(.45)}
+.aibox[data-s="live"] .talkm rect,.aibox[data-s="connecting"] .talkm rect{animation:tm .7s ease-in-out infinite alternate}
+@keyframes tm{to{transform:scaleY(1.35)}}
+.btn-talk{background:#7CF0C5;color:#06251A}.btn-talk:hover{box-shadow:0 10px 30px -8px #7CF0C5}
+.ai-ctl,.ai-bot .ai-book{display:none}
+.ai-ctl{gap:8px}.ai-ctl .act{background:#16223A;border-color:#2C3D5E;color:#E9EEF7}
+.aibox[data-s="live"] .ai-ctl{display:flex}.aibox[data-mode="text"] #aiMute{display:none}
+.aibox[data-s="live"] .btn-talk,.aibox[data-s="connecting"] .btn-talk{display:none}
+.aibox[data-s="ended"] .ai-book{display:inline-flex}
+.ai-chat{padding:24px;display:flex;flex-direction:column;min-width:0}
+.ai-chat .t-log{height:280px;justify-content:flex-start}.ai-chat .t-log>:first-child{margin-top:auto}
+.ai-chat .t-log .msg{overflow-wrap:anywhere}
+.ai-chat .t-qs:empty{display:none}
+#aiForm{display:flex;gap:8px;margin-top:16px}
+#aiInput{flex:1;min-width:0;font:400 16px/1.2 var(--f-body);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:14px 20px}
+#aiInput::placeholder{color:var(--muted)}
+.ai-fine{font-size:13px;color:var(--muted);margin-top:14px}
+.guide{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.guide a{display:flex;align-items:center;gap:13px;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--surface);text-decoration:none;min-width:0}
+.guide a:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+.guide .ic{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);transition:.2s}
+.guide a:hover .ic{background:var(--accent);color:var(--accent-ink)}
+.guide .ic svg{width:18px;height:18px}
+.guide b{display:block;font-size:15px;line-height:1.25}.guide small{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
+#ia,#robos,#como,#resultado,#faq,#guia{scroll-margin-top:0}
+@media (max-width:1100px){.nav{gap:16px}}
+@media (max-width:1000px){.ltabs{grid-template-columns:repeat(3,1fr)}.ltab .ic{display:none}.ltab{padding:12px}}
+@media (max-width:980px){.nav{display:none}.lang{margin-left:auto}}
+@media (max-width:1000px){.guide{grid-template-columns:1fr 1fr}}
+@media (max-width:860px){.aibox{grid-template-columns:1fr}.ai-bot{padding:22px 18px;gap:14px}.ai-bot .bot{width:120px}.ai-chat{padding:16px}.ai-chat .t-log{height:250px}.how li:not(.pay)::after{display:none}.tryit{grid-template-columns:1fr}.t-log{height:210px}.t-side{min-height:310px}.proof{grid-template-columns:1fr;gap:32px}}
+@media (max-width:640px){
+  .bar{gap:12px}
+  .bar .btn-sm{display:inline-flex;padding:9px 14px}
+  .talk-l{display:none}.talk-s{display:inline}
+  .logo span[data-brand]{white-space:normal;max-width:8.2em;font-size:14px;line-height:1.05}
+  .hero h1 em{white-space:normal}
+  .ltab{justify-content:center;text-align:center;padding:10px 6px}.ltab b{font-size:13.5px}
+  .net{grid-template-columns:1fr;gap:12px;height:auto}
+  .hub{grid-template-columns:auto auto;justify-content:center;align-items:center;padding:10px}.hub small{display:none}
+  .hub::before,.hub::after{left:50%;right:auto;width:2px;height:12px;top:auto}.hub::before{bottom:100%}.hub::after{top:100%}
+  .outs{grid-template-columns:1fr 1fr}.outs .node{grid-template-columns:1fr;row-gap:2px}.outs .node .ic{display:none}
+  .guide{gap:8px}.guide a{flex-direction:column;align-items:flex-start;padding:14px;gap:10px}
+  #aiForm .btn{padding:14px 18px}
+  .o-f{grid-template-columns:88px 1fr}
+  .map.rt{min-height:190px}
+  .prices .alerts{gap:8px}
+  .toast{position:static;transform:none;margin:12px auto 0;width:auto}
+  .scene.anim .toast:not(.on){transform:translateY(10px)}
+  .try .btn{width:100%;justify-content:center}
+  .proof .kpi{padding:16px}
+}
+/* dark theme: --ink turns near-white, so tiles and panels built on it need their own dark fill */
+.logo-mark{background:#0B1526;display:flex;align-items:center;justify-content:center;gap:5px}
+.logo-mark i{margin:0;height:10px}
+@media (prefers-color-scheme:dark){
+  .logo-mark{background:#16223A;box-shadow:inset 0 0 0 1px #2C3D5E}
+  .hub,.call-card,.how li.pay,.final-box{background:#142037;color:#E9EEF7;box-shadow:inset 0 0 0 1px #2C3D5E}
+  .how li.pay{border-color:transparent}
+  .how li.pay p,.final-box p,.final-act .num{color:#A9B4C8}
+  .final-act a.wa{color:#E9EEF7}
+  .how li.pay .n,.btn-wa,.float-wa,.ok{color:#06251A}
+  .ok::before{border-color:#06251A}
+  .toast{background:#24344F;color:#E9EEF7}
+}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://weautomatetheworld.com/#org", "name": "We Automate The World", "url": "https://weautomatetheworld.com/", "logo": "https://weautomatetheworld.com/icon-512.png", "email": "we@weautomatetheworld.com", "telephone": "+55-47-99643-7188"}, {"@type": "WebSite", "@id": "https://weautomatetheworld.com/#website", "url": "https://weautomatetheworld.com/", "name": "We Automate The World", "inLanguage": ["en", "pt-BR"], "publisher": {"@id": "https://weautomatetheworld.com/#org"}}]}</script>
+</head>
+<body>
+
+
+<header class="top" id="top">
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="We Automate the World"><span class="logo-mark" aria-hidden="true"><i></i><i></i></span><span data-brand>We Automate the World</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#robos" data-i18n="nav1">Live demos</a>
+      <a href="#ia" data-i18n="navA">Ask our AI</a>
+      <a href="#como" data-i18n="nav2">How it works</a>
+      <a href="#resultado" data-i18n="nav3">Real results</a>
+      <a href="#faq" data-i18n="nav4">FAQ</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" id="lang-pt" data-lang="pt" aria-pressed="true">PT</button>
+      <button type="button" id="lang-en" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+    <a class="btn btn-pri btn-sm" data-book href="/book" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V7M16 2.5V7"/></svg><span class="talk-l" data-i18n="talk">Book 20 minutes</span><span class="talk-s" data-i18n="talkS">Book</span></a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="offer"><b data-i18n="offerTag">Start</b><span data-i18n="offer">One 20-minute call.</span></span>
+      <h1 data-i18n="h1">Your team, minus the <em>busywork</em>.</h1>
+      <p class="lede" data-i18n="lede">AI agents that reply, quote, track orders and update your systems. Your team just approves.</p>
+      <div class="cta-row">
+        <a class="btn btn-pri" data-book href="/book" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V7M16 2.5V7"/></svg><span data-i18n="cta1">Book 20 minutes</span></a>
+        <a class="btn btn-ghost" href="#ia" data-i18n="cta2">Talk to our AI</a>
+      </div>
+      <div class="trust"><span data-i18n="t1">Runs on the systems you have</span><span data-i18n="t2">A person approves</span><span data-i18n="t3">English and Portuguese</span></div>
+    </div>
+    <div class="hq">
+      <div class="bot-wrap" id="bot" tabindex="0" role="button" aria-label="Robot">
+        <svg class="bot" viewBox="0 0 240 230" aria-hidden="true">
+          <line class="stroke" x1="120" y1="40" x2="120" y2="20"/>
+          <circle class="ant" cx="120" cy="15" r="8"/>
+          <rect class="shell" x="16" y="88" width="20" height="44" rx="10"/>
+          <rect class="shell" x="204" y="88" width="20" height="44" rx="10"/>
+          <rect class="shell" x="30" y="38" width="180" height="140" rx="46"/>
+          <rect class="face" x="50" y="58" width="140" height="94" rx="30"/>
+          <g id="eyes">
+            <rect class="eye-o" x="80" y="84" width="22" height="32" rx="11"/>
+            <rect class="eye-o" x="138" y="84" width="22" height="32" rx="11"/>
+            <path class="eye-h" d="M80 104q11-14 22 0"/>
+            <path class="eye-h" d="M138 104q11-14 22 0"/>
+          </g>
+          <circle class="cheek" cx="72" cy="128" r="7"/><circle class="cheek" cx="168" cy="128" r="7"/>
+          <path class="mouth" id="mouth" d="M106 130q14 8 28 0"/>
+          <rect class="shell" x="80" y="184" width="80" height="34" rx="16"/>
+        </svg>
+        <div class="say" data-i18n="botSay">Hi! What eats your team’s time?</div>
+      </div>
+      <div class="feed" aria-live="off">
+        <div class="feed-head"><span class="live" data-i18n="liveNow">Agents at work</span><span class="eyebrow mono" data-i18n="examples">examples</span></div>
+        <ul id="feed"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="marquee" aria-hidden="true"><div class="marquee-track" id="marq"></div></div>
+
+<section class="block" id="ia">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow" data-i18n="aEy">Live, no script</span><h2 data-i18n="aH">Talk to our AI.</h2><p data-i18n="aP">Type or use your voice. It can book your call too.</p></div>
+    <div class="aibox" id="aiBox" data-s="idle" data-mode="text">
+      <div class="ai-bot"><svg viewBox="16 6 208 176" class="bot" aria-hidden="true"><line class="stroke" x1="120" y1="40" x2="120" y2="20"/><circle class="ant" cx="120" cy="15" r="8"/><rect class="shell" x="16" y="88" width="20" height="44" rx="10"/><rect class="shell" x="204" y="88" width="20" height="44" rx="10"/><rect class="shell" x="30" y="38" width="180" height="140" rx="46"/><rect class="face" x="50" y="58" width="140" height="94" rx="30"/><rect class="eye-o" x="80" y="80" width="22" height="32" rx="11"/><rect class="eye-o" x="138" y="80" width="22" height="32" rx="11"/><g class="talkm"><rect x="94" y="124" width="7" height="14" rx="3.5" style="animation-delay:0.00s"/><rect x="105" y="124" width="7" height="14" rx="3.5" style="animation-delay:0.13s"/><rect x="116" y="124" width="7" height="14" rx="3.5" style="animation-delay:0.26s"/><rect x="127" y="124" width="7" height="14" rx="3.5" style="animation-delay:0.39s"/><rect x="138" y="124" width="7" height="14" rx="3.5" style="animation-delay:0.52s"/></g></svg><span class="live" id="aiStatus" role="status"></span>
+        <button type="button" class="btn btn-talk" id="aiTalk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span data-i18n="aiTalk">Talk by voice</span></button>
+        <div class="ai-ctl"><button type="button" class="act" id="aiMute"></button><button type="button" class="act" id="aiEnd" data-i18n="aiEnd">End</button></div>
+        <a class="btn btn-pri ai-book" data-book href="/book" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V7M16 2.5V7"/></svg><span data-i18n="cta1">Book 20 minutes</span></a>
+      </div>
+      <div class="ai-chat"><div class="t-log" id="aiLog" aria-live="polite"></div><div class="t-qs" id="aiQs"></div>
+        <form id="aiForm" autocomplete="off"><input id="aiInput" type="text" maxlength="400" enterkeyhint="send"><button type="submit" class="btn btn-pri" data-i18n="aiSend">Send</button></form>
+      </div>
+    </div>
+    <p class="ai-fine" data-i18n="aiFine">You’re talking to an AI. Conversations may be recorded. Don’t send passwords or card numbers.</p>
+  </div>
+</section>
+
+<section class="block" id="robos" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow" id="sEy">For sales teams</span>
+      <h2 id="sH">Human conversations, no typing.</h2>
+      <p id="sP">Pick a task and watch the agent do it.</p>
+    </div>
+    <div class="ltabs" role="tablist" aria-label="Areas" id="ltabs">
+      <button class="ltab" type="button" role="tab" data-tab="0" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span><b data-i18n="tab0">Sales</b><small data-i18n="tab0s">Conversations and quotes</small></span></button>
+      <button class="ltab" type="button" role="tab" data-tab="1" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span><b data-i18n="tab1">Operations & logistics</b><small data-i18n="tab1s">Orders and deliveries</small></span></button>
+      <button class="ltab" type="button" role="tab" data-tab="2" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="6" height="5" rx="1.2"/><rect x="15" y="4" width="6" height="5" rx="1.2"/><rect x="9" y="15" width="6" height="5" rx="1.2"/><path d="M6 9v3h12V9M12 12v3"/></svg></span><span><b data-i18n="tab2">IT & systems</b><small data-i18n="tab2s">Integrations and support</small></span></button>
+      </div>
+    <div class="studio">
+      <div class="menu" id="menu" role="tablist" aria-label="Demos"></div>
+      <div class="stage" id="stage">
+        <div class="stage-head">
+          <div class="avatar" id="av"></div>
+          <div><b id="biz"></b><small id="place"></small></div>
+          <span class="live" data-i18n="botOn">Demo</span>
+        </div>
+        <div class="scene" id="scene" role="tabpanel" aria-live="polite"></div>
+        <div class="stage-foot">
+          <p id="desc"></p>
+          <span class="chip" id="chip"></span>
+          <button class="replay" type="button" id="replay" data-i18n="replay">Play again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="teste" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow" data-i18n="tEy">Guided demo</span><h2 data-i18n="tH">Send it a message.</h2><p data-i18n="tP">Pick one and follow the agent on both sides.</p></div>
+    <div class="tryit" id="try">
+      <div class="t-chat"><div class="t-log" id="tChat" aria-live="polite"></div><div class="t-qs" id="tQs"></div></div>
+      <div class="t-side"><div class="t-head"><span class="live" data-i18n="tSide">What the agent does</span><small data-i18n="tNote">sample conversation</small></div><ol id="tSteps"></ol><div id="tAsk"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="como" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow" data-i18n="hEy">How we start</span>
+      <h2 data-i18n="hH">One process first.</h2>
+      <p data-i18n="hP">Price in writing before any charge.</p>
+    </div>
+    <ol class="how">
+      <li><span class="n" data-i18n="s1n">Step 1 · 20 min</span><h3 data-i18n="s1h">We find the bottleneck</h3><p data-i18n="s1p">You show us where time gets lost.</p></li>
+      <li><span class="n" data-i18n="s2n">Step 2 · pilot</span><h3 data-i18n="s2h">We put an agent on it</h3><p data-i18n="s2p">On your real cases, with your approval.</p></li>
+      <li class="pay"><span class="n" data-i18n="s3n">Step 3 · your call</span><h3 data-i18n="s3h">You compare and decide</h3><p data-i18n="s3p">Before and after, side by side.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="resultado" style="padding-top:24px">
+  <div class="wrap proof">
+    <div class="sec-head"><span class="eyebrow" data-i18n="pEy">A real result, not a sample</span><h2 data-i18n="pH">One week. One seller.</h2><p data-i18n="pP">A real WhatsApp test, December 7 to 13, 2026.</p></div>
+    <div class="kpis">
+      <div class="kpi"><b><span data-n="389">389</span></b><p data-i18n="p1">leads received</p></div><div class="kpi"><b><span data-n="53">53</span>%</b><p data-i18n="p2">answered the voice note</p></div>
+      <div class="kpi"><b><span data-n="171">171</span></b><p data-i18n="p3">conversations with 3+ messages</p></div><div class="kpi"><b><span data-n="18">18</span></b><p data-i18n="p4">hot leads handed over</p></div>
+      <p class="note" data-i18n="pN">Measures replies and conversations, not closed sales.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="faq" style="padding-top:24px">
+  <div class="wrap faq">
+    <div class="sec-head" style="margin:0">
+      <span class="eyebrow" data-i18n="fEy">FAQ</span>
+      <h2 data-i18n="fH">Quick questions.</h2>
+    </div>
+    <div>
+      <details open><summary data-i18n="q1">Do I have to replace my CRM or ERP?</summary><p data-i18n="a1">No. The agent works on what you have, even older software.</p></details>
+      <details><summary data-i18n="q2">Will customers notice?</summary><p data-i18n="a2">Your choice: the agent drafts and your rep sends, or it answers alone and says it’s an AI.</p></details>
+      <details><summary data-i18n="q3">What if it gets something wrong?</summary><p data-i18n="a3">Prices, contracts and payments go through a person. When in doubt, it stops and calls someone.</p></details>
+      <details><summary data-i18n="q4">How much does it cost?</summary><p data-i18n="a4">A fixed price, or a partnership on the measured result. You pick with the proposal in hand.</p></details>
+      <details><summary data-i18n="q5">What about our data?</summary><p data-i18n="a5">Your IT team approves every access. We sign an NDA first.</p></details>
+      </div>
+  </div>
+</section>
+
+<section class="block" id="guia" style="padding-top:24px">
+  <div class="wrap">
+    <div class="sec-head"><span class="eyebrow" data-i18n="gEy">Site guide</span><h2 data-i18n="gH">What are you looking for?</h2></div>
+    <nav class="guide" id="guide" aria-label="Site guide"></nav>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <div class="final-box">
+      <div>
+        <h2 data-i18n="fin">Which task is your team tired of?</h2>
+        <p data-i18n="finP">Bring it. In 20 minutes we’ll tell you if it can be automated.</p>
+      </div>
+      <div class="final-act">
+        <a class="btn btn-pri" data-book href="/book" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2.5V7M16 2.5V7"/></svg><span data-i18n="cta1">Book 20 minutes</span></a>
+        <a class="wa" data-wa href="#" target="_blank" rel="noopener" data-i18n="ctaWa">Chat on WhatsApp</a>
+        <span class="num" id="num"></span>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><nav class="foot-sol" aria-label="More" style="display:flex;flex-wrap:wrap;gap:6px 18px"><a data-href="f1h" href="/pricing/" data-i18n="f1">Services and pricing</a><a data-href="f2h" href="/cpa-law-firms/" data-i18n="f2">AI agents for US CPA and law firms</a><a data-href="f3h" href="/sales-team-automation/" data-i18n="f3">Sales team automation</a><a data-href="f4h" href="/privacy/" data-i18n="f4">Privacy</a></nav><span>© <span id="yr">2026</span> <span data-brand>We Automate the World</span></span><span id="dom"></span></div></footer>
+
+<a class="float-wa" data-wa href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg></a>
+
+<script>
+/* ===== Edit these to reuse the template ===== */
+const CONFIG = {
+  brand: 'We Automate the World',
+  whatsapp: '5547996437188',                    // digits only, e.g. '5511999999999'. Empty = WhatsApp opens without a contact.
+  whatsappDisplay: '+55 (47) 99643-7188',
+  domain: 'weautomatetheworld.com',
+  defaultLang: null                   // null = saved choice, then the visitor's browser; English when unknown
+};
+
+const T = {
+pt:{title:'We Automate the World | Agentes de IA para vendas, operação e TI',nav1:'Demonstrações',nav2:'Como funciona',nav3:'Resultado real',navA:'Fale com a IA',nav4:'Dúvidas',talk:'Agendar 20 minutos',talkS:'Agendar',offerTag:'Comece',offer:'Uma conversa de 20 minutos.',
+h1:'Seu time, sem o <em>trabalho repetitivo</em>.',lede:'Agentes de IA que respondem, orçam, acompanham pedidos e atualizam seus sistemas. Seu time só aprova.',
+cta1:'Agendar 20 minutos',cta2:'Falar com a nossa IA',ctaWa:'Falar no WhatsApp',t1:'No sistema que você já usa',t2:'Uma pessoa aprova',t3:'Português e inglês',
+botSay:'Oi! O que toma o tempo do seu time?',liveNow:'Agentes trabalhando',examples:'exemplos',
+botOn:'Demonstração',replay:'Ver de novo',
+tab0:'Vendas',tab0s:'Conversas e orçamentos',tab1:'Operação e logística',tab1s:'Pedidos e entregas',tab2:'TI e sistemas',tab2s:'Integrações e suporte',
+sEy0:'Para times de vendas',sH0:'Conversa humana, sem digitação.',sP0:'Escolha uma tarefa e veja o agente fazer.',
+sEy1:'Para operação e logística',sH1:'O pedido anda. O atraso avisa.',sP1:'Escolha uma tarefa e veja o agente fazer.',
+sEy2:'Para TI e escritórios',sH2:'Seus sistemas voltam a conversar.',sP2:'Escolha uma tarefa e veja o agente fazer.',
+g0:['Conversar','Vender','Gerenciar'],g1:['Pedidos','Logística','Escritório'],g2:['Conectar','Suporte','Controle'],
+
+hEy:'Como começamos',hH:'Um processo primeiro.',hP:'Preço por escrito antes de qualquer cobrança.',
+s1n:'Passo 1 · 20 min',s1h:'Achamos o gargalo',s1p:'Você mostra onde o time perde tempo.',
+s2n:'Passo 2 · piloto',s2h:'Colocamos um agente nele',s2p:'Com seus casos reais e sua aprovação.',
+s3n:'Passo 3 · sua decisão',s3h:'Você compara e decide',s3p:'Antes e depois, lado a lado.',
+pEy:'Resultado real, não exemplo',pH:'Uma semana. Um vendedor.',pP:'Teste real no WhatsApp, de 7 a 13 de dezembro de 2026.',
+p1:'contatos recebidos',p2:'responderam ao áudio',p3:'conversas com 3+ mensagens',p4:'contatos quentes entregues',pN:'Mede respostas e conversas, não vendas fechadas.',
+fEy:'Dúvidas',fH:'Perguntas rápidas.',
+q1:'Preciso trocar meu CRM ou ERP?',a1:'Não. O agente trabalha no que você já usa, até em programa antigo.',
+q2:'O cliente vai perceber?',a2:'Você escolhe: o agente só prepara e o vendedor envia, ou ele responde sozinho e se apresenta como IA.',
+q3:'E se ele errar?',a3:'Preço, contrato e pagamento passam por uma pessoa. Na dúvida, ele para e chama alguém.',
+q4:'Quanto custa?',a4:'Valor fixo ou parceria sobre o resultado medido. Você escolhe com a proposta na mão.',
+q5:'E os nossos dados?',a5:'Sua TI aprova cada acesso. Assinamos confidencialidade antes.',
+fin:'Qual tarefa seu time não aguenta mais?',finP:'Traga ela. Em 20 minutos dizemos se dá para automatizar.',
+f1:'Preços e serviços',f1h:'/precos/',f2:'Agentes para contabilidades e advocacia',f2h:'/escritorios/',f3:'Automação para times de vendas',f3h:'/vendas/',f4:'Privacidade',f4h:'/privacidade/',
+aEy:'Ao vivo, sem roteiro',aH:'Fale com a nossa IA.',aP:'Escreva ou use a voz. Ela também marca a sua conversa.',aiHi:'Oi! Sou a assistente de IA da We Automate the World. Qual tarefa toma mais tempo do seu time?',aiOn:'Pronta',aiConn:'Conectando',aiTyped:'Na conversa',aiListen:'Ouvindo você',aiSpeak:'Falando',aiOver:'Conversa encerrada',aiOff:'Sem conexão',aiPh:'Escreva sua mensagem',aiSend:'Enviar',aiTalk:'Falar por voz',aiMute:'Silenciar',aiUnmute:'Ativar microfone',aiEnd:'Encerrar',aiMic:'O microfone está bloqueado. Você pode escrever aqui embaixo.',aiFail:'Não consegui conectar agora. Tente de novo ou use o botão Agendar.',aiFine:'Você fala com uma IA. A conversa pode ser gravada. Não envie senhas nem dados de cartão.',
+gEy:'Guia do site',gH:'O que você procura?',tEy:'Demonstração guiada',tH:'Mande uma mensagem para ele.',tP:'Escolha uma e acompanhe o agente nos dois lados.',tSide:'O que o agente faz',tIdle:'Esperando sua mensagem',tYou:'Você também aprova:',tReset:'Recomeçar',tNote:'conversa de exemplo',book:'/agendar',ai:'/fale-com-nossa-ia/',waText:'Oi! Vi o site da We Automate the World e quero conversar sobre automação para o meu time.',now:'agora',min:'min'},
+en:{title:'We Automate the World | AI agents for sales, operations and IT',nav1:'Live demos',nav2:'How it works',nav3:'Real results',navA:'Ask our AI',nav4:'FAQ',talk:'Book 20 minutes',talkS:'Book',offerTag:'Start',offer:'One 20-minute call.',
+h1:'Your team, minus the <em>busywork</em>.',lede:'AI agents that reply, quote, track orders and update your systems. Your team just approves.',
+cta1:'Book 20 minutes',cta2:'Talk to our AI',ctaWa:'Chat on WhatsApp',t1:'Runs on the systems you have',t2:'A person approves',t3:'English and Portuguese',
+botSay:'Hi! What eats your team’s time?',liveNow:'Agents at work',examples:'examples',
+botOn:'Demo',replay:'Play again',
+tab0:'Sales',tab0s:'Conversations and quotes',tab1:'Operations & logistics',tab1s:'Orders and deliveries',tab2:'IT & systems',tab2s:'Integrations and support',
+sEy0:'For sales teams',sH0:'Human conversations, no typing.',sP0:'Pick a task and watch the agent do it.',
+sEy1:'For operations and logistics',sH1:'Orders move. Delays speak up.',sP1:'Pick a task and watch the agent do it.',
+sEy2:'For IT and back offices',sH2:'Get your systems talking again.',sP2:'Pick a task and watch the agent do it.',
+g0:['Talk','Sell','Manage'],g1:['Orders','Logistics','Back office'],g2:['Connect','Support','Control'],
+
+hEy:'How we start',hH:'One process first.',hP:'Price in writing before any charge.',
+s1n:'Step 1 · 20 min',s1h:'We find the bottleneck',s1p:'You show us where time gets lost.',
+s2n:'Step 2 · pilot',s2h:'We put an agent on it',s2p:'On your real cases, with your approval.',
+s3n:'Step 3 · your call',s3h:'You compare and decide',s3p:'Before and after, side by side.',
+pEy:'A real result, not a sample',pH:'One week. One seller.',pP:'A real WhatsApp test, December 7 to 13, 2026.',
+p1:'leads received',p2:'answered the voice note',p3:'conversations with 3+ messages',p4:'hot leads handed over',pN:'Measures replies and conversations, not closed sales.',
+fEy:'FAQ',fH:'Quick questions.',
+q1:'Do I have to replace my CRM or ERP?',a1:'No. The agent works on what you have, even older software.',
+q2:'Will customers notice?',a2:'Your choice: the agent drafts and your rep sends, or it answers alone and says it’s an AI.',
+q3:'What if it gets something wrong?',a3:'Prices, contracts and payments go through a person. When in doubt, it stops and calls someone.',
+q4:'How much does it cost?',a4:'A fixed price, or a partnership on the measured result. You pick with the proposal in hand.',
+q5:'What about our data?',a5:'Your IT team approves every access. We sign an NDA first.',
+fin:'Which task is your team tired of?',finP:'Bring it. In 20 minutes we’ll tell you if it can be automated.',
+f1:'Services and pricing',f1h:'/pricing/',f2:'AI agents for US CPA and law firms',f2h:'/cpa-law-firms/',f3:'Sales team automation',f3h:'/sales-team-automation/',f4:'Privacy',f4h:'/privacy/',
+aEy:'Live, no script',aH:'Talk to our AI.',aP:'Type or use your voice. It can book your call too.',aiHi:'Hi! I’m We Automate the World’s AI assistant. Which task takes up most of your team’s time?',aiOn:'Ready',aiConn:'Connecting',aiTyped:'In conversation',aiListen:'Listening',aiSpeak:'Speaking',aiOver:'Conversation ended',aiOff:'Not connected',aiPh:'Type your message',aiSend:'Send',aiTalk:'Talk by voice',aiMute:'Mute',aiUnmute:'Unmute',aiEnd:'End',aiMic:'Your microphone is blocked. You can type below instead.',aiFail:'I couldn’t connect just now. Try again, or use the Book button.',aiFine:'You’re talking to an AI. Conversations may be recorded. Don’t send passwords or card numbers.',
+gEy:'Site guide',gH:'What are you looking for?',tEy:'Guided demo',tH:'Send it a message.',tP:'Pick one and follow the agent on both sides.',tSide:'What the agent does',tIdle:'Waiting for your message',tYou:'You approve too:',tReset:'Start over',tNote:'sample conversation',book:'/book',ai:'/talk-to-our-ai/',waText:'Hi! I saw the We Automate the World site and I’d like to talk about automation for my team.',now:'now',min:'min'}
+};
+
+let lang = 'en';
+try { lang = CONFIG.defaultLang || new URLSearchParams(location.search).get('lang') || localStorage.getItem('wa-lang') || ((navigator.language||'en').toLowerCase().startsWith('pt') ? 'pt' : 'en'); } catch(e){}
+if (!T[lang]) lang = 'en';
+const L = (pt, en) => lang === 'pt' ? pt : en;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+/* ===== icons ===== */
+const I = {
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+ phone:'<path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2z"/>',
+ board:'<rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/>',
+ target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
+ send:'<path d="M3 11 21 3l-8 18-2-8z"/>',
+ chart:'<path d="M3 20h18M5 16l4-5 4 3 6-8"/>',
+ web:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+ play:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M10 9.5v5l4.5-2.5z"/>',
+ camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11v6M8 15h2M12 15h2M8 18h2M12 18h2"/>',
+ scale:'<path d="M12 3v18M5 21h14M4 8h16M6 8l-3 6a3 3 0 0 0 6 0zM18 8l-3 6a3 3 0 0 0 6 0z"/>',
+ truck:'<path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ sync:'<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+ gov:'<path d="M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18"/>',
+ trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+ pie:'<path d="M12 3v9h9A9 9 0 1 1 12 3z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>',
+ flow:'<rect x="3" y="4" width="6" height="5" rx="1.2"/><rect x="15" y="4" width="6" height="5" rx="1.2"/><rect x="9" y="15" width="6" height="5" rx="1.2"/><path d="M6 9v3h12V9M12 12v3"/>'
+};
+const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]}</svg>`;
+const wave = n => `<div class="wave">${Array.from({length:n},(_,i)=>`<i style="animation-delay:${(i*97%700)/1000}s"></i>`).join('')}</div>`;
+/* ===== scene helpers ===== */
+const hbar = (d, label, w, val, c) => `<div class="hbar" data-d="${d}"><span>${label}</span><span class="tr"><i style="--w:${w}%;${c ? '--c:' + c : ''}"></i></span><b>${val}</b></div>`;
+const row = (d, title, sub, val, cls = '') => `<div class="lrow ${cls}" data-d="${d}"><span>${cls.includes('tot') ? `<b>${title}</b>` : title}<small>${sub}</small></span>${val}</div>`;
+const mono = v => `<b class="mono">${v}</b>`;
+const okTag = v => `<span class="dtag ok2">${v}</span>`;
+const alertRow = (d, tag, cls, title, sub, val = '') => `<div class="alert" data-d="${d}"><span class="dtag ${cls}">${tag}</span><span><b>${title}</b><small>${sub}</small></span><span class="pct">${val}</span></div>`;
+const srcs = (...a) => `<div class="src-row">${a.map(x => `<span>${x}</span>`).join('')}</div>`;
+const done = (d, v) => `<div class="data-foot"><span class="ok" data-d="${d}">${v}</span></div>`;
+const acts = (d, pressed, a, b) => `<div class="acts" data-d="${d}"><span class="act go" data-press="${pressed}">${a}</span><span class="act">${b}</span></div>`;
+
+/* ===== tab 1: sales ===== */
+const S1 = [
+{ id:'reply', g:0, ic:'chat', c:'#0C9A6A',
+  name:()=>L('Respostas no tom do vendedor','Replies in your rep’s voice'), biz:()=>L('Distribuidora industrial','Industrial distributor'), place:()=>L('WhatsApp do vendedor','Rep’s WhatsApp'),
+  desc:()=>L('Confere o estoque e escreve no tom do vendedor.','Checks stock and writes in your rep’s voice.'),
+  chip:()=>L('O vendedor aprova','Rep approves'),
+  html:()=>`<div class="chat">
+    <span class="day">${L('Hoje','Today')}</span>
+    <div class="msg in" data-d="1">${L('Bom dia, Camila! Preciso de 40 válvulas de 2" pra semana que vem. Consegue?','Morning, Dana! I need 40 of the 2" valves by next week. Can you do it?')}<i>09:12</i></div>
+    <div class="draft" data-d="2" data-w="1500" data-x="4"><span class="lbl">${L('Rascunho do agente · estoque: 64 un.','Agent draft · 64 in stock')}</span>${L('Bom dia, Paulo! Consigo sim, tenho as 40 aqui. Saem na terça e chegam na quinta. É pra obra de Itajaí, como da outra vez?','Morning, Paul! Yes, I have all 40 here. They ship Tuesday and reach you Thursday. Same site as last time, the Tulsa plant?')}${acts(2, 3, L('Aprovar e enviar','Approve and send'), L('Editar','Edit'))}</div>
+    <div class="msg out" data-d="4">${L('Bom dia, Paulo! Consigo sim, tenho as 40 aqui. Saem na terça e chegam na quinta. É pra obra de Itajaí, como da outra vez?','Morning, Paul! Yes, I have all 40 here. They ship Tuesday and reach you Thursday. Same site as last time, the Tulsa plant?')}<i>09:13</i></div>
+    <div class="msg in" data-d="5">${L('Isso mesmo. Pode mandar o orçamento!','That’s the one. Send me the quote!')}<i>09:15</i></div>
+    <span class="ok" data-d="6">${L('Orçamento em preparo','Quote being prepared')}</span>
+  </div>`},
+{ id:'audio', g:0, ic:'mic', c:'#0E7490',
+  name:()=>L('Áudio do cliente vira ação','Voice notes become action'), biz:()=>L('Fabricante de móveis','Office furniture maker'), place:()=>L('Conta corporativa','Corporate account'),
+  desc:()=>L('Ouve o áudio e separa cada pedido.','Listens to the voice note and pulls out each request.'),
+  chip:()=>L('Áudio, texto e e-mail','Voice, text and email'),
+  html:()=>`<div class="chat">
+    <div class="msg in audio" data-d="1"><span class="pl"></span>${wave(22)}<small>1:24</small></div>
+    <div class="draft" data-d="2" data-w="1700"><span class="lbl">${L('O que a cliente pediu','What the customer asked for')}</span>
+      <ul><li>${L('28 estações de trabalho, tampo claro','28 workstations, light tops')}</li><li>${L('Entrega em duas etapas: andar 4 e depois andar 5','Two-stage delivery: floor 4, then floor 5')}</li><li>${L('Quer saber se a montagem está inclusa','Wants to know if assembly is included')}</li></ul></div>
+    <div class="msg out bot" data-d="3">${L('Oi, Renata! Ouvi tudo aqui. São 28 estações de tampo claro, primeiro o 4º andar e depois o 5º. A montagem está inclusa, sim. Qual andar precisa ficar pronto antes, e até que dia?','Hi Rachel! Got all of it: 28 light-top stations, floor 4 first and then floor 5. Yes, assembly is included. When does floor 4 need to be ready?')}<i>14:06</i></div>
+    <span class="typing"><i></i><i></i><i></i></span>
+    <div class="msg in" data-d="4">${L('O 4º, até dia 22. Obrigada por ouvir o áudio inteiro, rs','By the 22nd. Thanks for listening to the whole thing, ha')}<i>14:09</i></div>
+  </div>`},
+{ id:'voice', g:0, ic:'phone', c:'#2D4BFF',
+  name:()=>L('Ligação atendida fora do horário','After-hours call, answered'), biz:()=>L('Locadora de equipamentos','Equipment rental company'), place:()=>L('Linha comercial','Sales line'),
+  desc:()=>L('Atende, qualifica e agenda.','Picks up, qualifies and books.'),
+  chip:()=>L('Contato já qualificado','Lead already qualified'),
+  html:()=>`<div class="call">
+    <div class="call-card"><span class="ring">${svg('phone')}</span><div><b>${L('Ligação atendida','Call answered')}</b><br><small>${L('19:42 · fora do horário','7:42 PM · after hours')}</small></div>${wave(14)}</div>
+    <div class="transcript">
+      <p data-d="1"><b>${L('Cliente','Caller')}</b>${L('Preciso de uma plataforma elevatória pra segunda cedo.','I need a scissor lift for Monday morning.')}</p>
+      <p class="bot" data-d="2"><b>${L('Assistente de IA','AI assistant')}</b>${L('Certo, vou te ajudar. Qual altura você precisa alcançar, e é em área coberta?','I can help with that. What height do you need to reach, and is it indoors?')}</p>
+      <p data-d="3"><b>${L('Cliente','Caller')}</b>${L('Uns 10 metros, galpão fechado. Fica duas semanas.','About 30 feet, inside a warehouse. For two weeks.')}</p>
+      <p class="bot" data-d="4"><b>${L('Assistente de IA','AI assistant')}</b>${L('Anotado. O Diego confirma o modelo e o valor amanhã às 8h. Pode ser neste número?','Got it. Derek will confirm the model and price at 8 tomorrow. Is this the best number?')}</p>
+      <span class="ok" data-d="5">${L('Na agenda do Diego · 08:00','On Derek’s calendar · 8:00 AM')}</span>
+    </div></div>`},
+{ id:'quote', g:1, ic:'doc', c:'#1E3A8A',
+  name:()=>L('Orçamento pronto para revisar','Quotes ready to review'), biz:()=>L('Distribuidora industrial','Industrial distributor'), place:()=>L('Pedido recebido por e-mail','Request received by email'),
+  desc:()=>L('Monta a proposta e trava desconto acima do limite.','Builds the quote and holds discounts over the limit.'),
+  chip:()=>L('Desconto passa por gente','Discounts need a person'),
+  html:()=>`<div class="docs">
+    <div class="src"><span class="lbl">${L('Lido no e-mail','Read from the email')}</span>
+      <div class="f"><span>Item</span>${L('Válvula 2"','2" valve')}</div><div class="f"><span>${L('Qtd.','Qty')}</span>40</div><div class="f"><span>${L('Entrega','Ship to')}</span>${L('Itajaí','Tulsa')}</div><div class="f"><span>${L('Pediu','Asked for')}</span>${L('12% de desconto','12% off')}</div></div>
+    <div class="paper">
+      <h5>${L('Proposta comercial','Quote')}</h5><div class="sub">${L('Exemplo · nº 1042','Sample · no. 1042')}</div>
+      <div class="fl"><span>${L('40 un.','40 units')}</span><b data-d="1">${L('R$ 186,00 cada','$38.00 each')}</b></div>
+      <div class="fl"><span>Subtotal</span><b data-d="2">${L('R$ 7.440,00','$1,520.00')}</b></div>
+      <div class="fl"><span>${L('Desconto 12%','12% discount')}</span><b data-d="3">${L('− R$ 892,80','− $182.40')}</b></div>
+      <div class="fl"><span>Total</span><b data-d="4">${L('R$ 6.547,20','$1,337.60')}</b></div>
+      <div class="fl"><span>${L('Prazo','Lead time')}</span><b data-d="4">${L('3 dias úteis','3 business days')}</b></div>
+      <div class="stamp" data-d="6">${L('Aprovado','Approved')}</div>
+    </div>
+    <span class="toast" data-d="5" data-x="6">${L('Limite é 10%. Pedindo aprovação à gerente…','Limit is 10%. Asking the manager to approve…')}</span>
+  </div>`},
+{ id:'follow', g:1, ic:'send', c:'#B45309',
+  name:()=>L('Follow-up com contexto','Follow-up with context'), biz:()=>L('Empresa de software','Software company'), place:()=>L('Proposta enviada há 9 dias','Proposal sent 9 days ago'),
+  desc:()=>L('Retoma o que o cliente disse.','Picks up on what the customer said.'),
+  chip:()=>L('Para quando o cliente responde','Stops on reply'),
+  html:()=>`<div class="seq">
+    <div class="step" data-d="1"><div class="meta"><span>${L('Dia 2 · e-mail','Day 2 · email')}</span><em>${L('aberto','opened')}</em></div>${L('Fábio, você perguntou da integração com o financeiro. Segue uma página só com isso.','Frank, you asked about the accounting integration. Here’s one page on just that.')}</div>
+    <div class="step" data-d="2"><div class="meta"><span>${L('Dia 5 · WhatsApp','Day 5 · text')}</span><em>${L('lido','read')}</em></div>${L('A reunião com a sua diretoria ainda é na quinta? Posso mandar um resumo de meia página para você levar.','Is your leadership meeting still Thursday? I can send a half-page summary for you to bring.')}</div>
+    <div class="step reply" data-d="3"><div class="meta"><span>${L('Fábio','Frank')}</span><em>${L('respondeu','replied')}</em></div>${L('É sim! Manda o resumo que eu levo.','It is! Send the summary and I’ll take it in.')}</div>
+    <div class="step" data-d="4"><div class="meta"><span>${L('Para a vendedora','For the rep')}</span><em>${L('sequência pausada','sequence paused')}</em></div>${L('Resumo pronto para revisar. Ligar na sexta, depois da reunião.','Summary ready to review. Call Friday, after the meeting.')}</div>
+    <span class="ok" data-d="5">${L('Ligação marcada · sexta 10:00','Call scheduled · Fri 10:00 AM')}</span>
+  </div>`},
+{ id:'priority', g:1, ic:'target', c:'#D9560B',
+  name:()=>L('Para quem ligar hoje','Who to call today'), biz:()=>L('Seguros empresariais','Commercial insurance'), place:()=>L('Carteira de um vendedor','One rep’s accounts'),
+  desc:()=>L('A lista do dia, com o motivo.','The day’s list, with the reason.'),
+  chip:()=>L('Lista pronta às 8h','List ready at 8 AM'),
+  html:()=>`<div class="alerts">
+    ${srcs(L('86 conversas lidas','86 conversations read'), L('4 merecem atenção hoje','4 need attention today'))}
+    ${alertRow(1, L('Quente','Hot'), 'hi', L('Transportadora, 32 veículos','Trucking company, 32 vehicles'), L('Perguntou da carência ontem à noite. A apólice atual vence em 11 dias.','Asked about the waiting period last night. Current policy ends in 11 days.'), '1')}
+    ${alertRow(2, L('Quente','Hot'), 'hi', L('Clínica com 3 unidades','Clinic with 3 locations'), L('Abriu a proposta quatro vezes e encaminhou para a sócia.','Opened the proposal four times and forwarded it to a partner.'), '2')}
+    ${alertRow(3, L('Esfriando','Going quiet'), '', L('Rede de padarias','Bakery chain'), L('Sem resposta há 6 dias. Última dúvida: franquia. Resposta pronta.','No reply in 6 days. Last question was the deductible. Answer drafted.'), '3')}
+    ${alertRow(4, L('Renovação','Renewal'), 'ok2', L('Escritório de arquitetura','Architecture firm'), L('Vence em 30 dias. Mudaram de endereço em outubro.','Due in 30 days. They moved offices in October.'), '4')}
+  </div>`},
+{ id:'crm', g:2, ic:'board', c:'#7A3FF2',
+  name:()=>L('CRM que se preenche sozinho','A CRM that fills itself in'), biz:()=>L('Empresa de software','Software company'), place:()=>L('Depois da reunião','Right after the meeting'),
+  desc:()=>L('A reunião vira campos e tarefas.','The meeting becomes fields and tasks.'),
+  chip:()=>L('No CRM que você já usa','In the CRM you already use'),
+  html:()=>`<div class="ledger tight">
+    ${srcs(L('Reunião de 34 min','34-min meeting'), L('Resumo pronto em seguida','Summary ready right after'))}
+    ${row(1, L('Decisora','Decision maker'), L('“Quem assina é a Helena, do financeiro”','“Helen in finance signs off”'), mono(L('Helena · CFO','Helen · CFO')))}
+    ${row(2, L('Usuários','Seats'), L('“Começamos com 45, talvez 60 em março”','“We start with 45, maybe 60 in March”'), mono('45 → 60'))}
+    ${row(3, L('Objeção','Objection'), L('Tempo de migração dos dados','Time needed to migrate the data'), mono(L('anotada','noted')))}
+    ${row(4, L('Orçamento','Budget'), L('Ninguém falou disso na reunião','Nobody mentioned it in the meeting'), mono(L('perguntar','ask')), 'warn')}
+    ${row(5, L('Próximo passo','Next step'), L('Enviar plano de migração até quarta','Send the migration plan by Wednesday'), mono(L('tarefa criada','task created')), 'tot')}
+  </div>`},
+{ id:'pipeline', g:2, ic:'chart', c:'#DB2777',
+  name:()=>L('Resumo de segunda para o gestor','The manager’s Monday brief'), biz:()=>L('Time de 8 vendedores','Team of 8 reps'), place:()=>L('Toda segunda, 7h30','Every Monday, 7:30 AM'),
+  desc:()=>L('O que andou, o que travou.','What moved and what stalled.'),
+  chip:()=>L('Direto no celular','Straight to your phone'),
+  html:()=>`<div class="kpis">
+    <div class="kpi" data-d="1"><small>${L('Propostas abertas','Open proposals')}</small><b data-count="47">47</b><em>${L('6 novas na semana','6 new this week')}</em></div>
+    <div class="kpi" data-d="2"><small>${L('Paradas há 7+ dias','Quiet for 7+ days')}</small><b data-count="9">9</b><em class="dn">${L('follow-up pronto em 9','follow-up drafted for all 9')}</em></div>
+    <div class="kpi" data-d="3"><small>${L('Tempo até a 1ª resposta','Time to first reply')}</small><b><span data-count="11" data-from="94">11</span> min</b><em>${L('era 94 na semana 1','was 94 in week 1')}</em></div>
+    <div class="kpi" data-d="4"><small>${L('Pedem o gestor','Need the manager')}</small><b data-count="2">2</b><em class="dn">${L('desconto e contrato','discount and contract')}</em></div>
+  </div>
+  <div class="toast" data-d="5">${L('“Ligue para a transportadora hoje: a apólice vence dia 10.”','“Call the trucking account today: policy ends on the 10th.”')}</div>`}
+];
+
+/* ===== tab 2: operations and logistics ===== */
+const S2 = [
+{ id:'order', g:0, ic:'doc', c:'#1E3A8A',
+  name:()=>L('Pedido do e-mail ao ERP','From email to ERP'), biz:()=>L('Atacadista de alimentos','Food wholesaler'), place:()=>L('Entrada de pedidos','Order desk'),
+  desc:()=>L('Lê, confere e lança o pedido.','Reads, checks and enters the order.'),
+  chip:()=>L('Sem redigitar','No retyping'),
+  html:()=>`<div class="docs">
+    <div class="src"><span class="lbl">${L('E-mail do cliente','Customer’s email')}</span>
+      <div class="f q">${L('“Oi, manda o de sempre, mas 20 caixas do molho em vez de 12. Entrega na loja nova.”','“Hi, the usual please, but 20 cases of sauce instead of 12. Deliver to the new store.”')}</div>
+      <div class="f"><span>${L('Anexo','Attachment')}</span>${L('pedido.pdf','order.pdf')}</div></div>
+    <div class="paper">
+      <h5>${L('Pedido 4418','Order 4418')}</h5><div class="sub">${L('Exemplo · lançado no ERP','Sample · entered in the ERP')}</div>
+      <div class="fl"><span>${L('Base','Based on')}</span><b data-d="1">${L('Pedido de 14/12','Dec 14 order')}</b></div>
+      <div class="fl"><span>${L('Molho','Sauce')}</span><b data-d="2">${L('20 caixas (antes 12)','20 cases (was 12)')}</b></div>
+      <div class="fl"><span>${L('Preço','Price')}</span><b data-d="3">${L('Tabela do cliente, ok','Customer price list, ok')}</b></div>
+      <div class="fl"><span>${L('Entrega','Deliver to')}</span><b data-d="4">${L('Loja nova: qual endereço?','New store: which address?')}</b></div>
+      <div class="lines"><i></i><i style="width:80%"></i></div>
+      <div class="stamp" data-d="6">${L('Lançado','Entered')}</div>
+    </div>
+    <span class="toast" data-d="5" data-x="6">${L('Endereço confirmado com o cliente em uma mensagem','Address confirmed with the customer in one message')}</span>
+  </div>`},
+{ id:'where', g:0, ic:'chat', c:'#0C9A6A',
+  name:()=>L('“Cadê meu pedido?”','“Where’s my order?”'), biz:()=>L('Distribuidora de peças','Parts distributor'), place:()=>L('Atendimento ao cliente','Customer service'),
+  desc:()=>L('Consulta a transportadora e oferece saída.','Checks the carrier and offers a way out.'),
+  chip:()=>L('Consulta antes de responder','Checks before it answers'),
+  html:()=>`<div class="chat">
+    <div class="msg in" data-d="1">${L('Oi, o pedido 4420 era pra chegar hoje. Minha linha para amanhã sem essa peça.','Hi, order 4420 was due today. My line stops tomorrow without that part.')}<i>10:31</i></div>
+    <div class="msg out bot" data-d="2">${L('Oi, Sérgio. Vi aqui: o caminhão ficou parado em Curitiba e a nova previsão é amanhã às 16h. Isso é tarde para você.','Hi Steve. I just checked: the truck was held in Memphis and the new estimate is 4 PM tomorrow. That’s too late for you.')}<i>10:31</i></div>
+    <div class="msg out bot" data-d="3">${L('Temos 2 dessa peça na filial de Joinville. Mando uma por motoboy hoje?','We have 2 of that part at our Nashville branch. Want one by courier today?')}<i>10:32</i></div>
+    <div class="msg in" data-d="4">${L('Pode! Salvou meu dia.','Yes please! You saved my day.')}<i>10:33</i></div>
+    <span class="typing"><i></i><i></i><i></i></span>
+    <span class="ok" data-d="5">${L('Bruna avisada com o histórico completo','Brenda notified with the full history')}</span>
+  </div>`},
+{ id:'route', g:1, ic:'truck', c:'#0E7490',
+  name:()=>L('Atraso avisado antes','Delays caught early'), biz:()=>L('Transportadora regional','Regional carrier'), place:()=>L('Entregas de hoje','Today’s deliveries'),
+  desc:()=>L('Vê o atraso e avisa os clientes.','Spots the delay and tells customers.'),
+  chip:()=>L('Aviso antes do cliente ligar','You call before they do'),
+  html:()=>`<div class="leads">
+    <div class="query">${svg('truck').replace('<svg','<svg width="16" height="16"')}<span>${L('Acompanhando','Watching')}: <b>${L('rota 7 · 6 entregas','route 7 · 6 stops')}</b></span></div>
+    <div class="map rt"><svg viewBox="0 0 220 220" preserveAspectRatio="none" aria-hidden="true"><path class="base" d="M20 190 L62 142 L112 156 L142 92 L186 74 L202 26"/><path class="draw" data-d="1" d="M20 190 L62 142 L112 156"/><path class="late" data-d="2" d="M112 156 L142 92"/></svg>
+      ${[[9,86,1],[28,64,1],[51,71,1],[64.5,42,3],[84.5,33.6,3],[92,12,3]].map((p,i)=>`<span class="stop ${p[2]===1?'ok3':''}" style="left:${p[0]}%;top:${p[1]}%">${i+1}</span>`).join('')}
+    </div>
+    <div class="rows">
+      <div class="row" data-d="1"><b>${L('Paradas 1 a 3','Stops 1 to 3')}</b><small>${L('Entregues no horário','Delivered on time')}</small><span class="st g">ok</span></div>
+      <div class="row" data-d="2"><b>${L('Trecho 3 → 4','Leg 3 → 4')}</b><small>${L('Acidente na via','Accident on the road')}</small><span class="st">+45 min</span></div>
+      <div class="row" data-d="3"><b>${L('Parada 4 fecha às 12h','Stop 4 closes at noon')}</b><small>${L('Sugestão: inverter 4 e 5','Suggestion: swap 4 and 5')}</small><span class="st">${L('aprovar','approve')}</span></div>
+      <div class="row" data-d="4"><b>${L('Trocada pelo despachante','Swapped by the dispatcher')}</b><small>${L('Motorista recebeu a nova rota','Driver has the new route')}</small><span class="st g">ok</span></div>
+      <div class="found" data-d="5"><span class="big" data-count="3">3</span>${L('clientes avisados do novo horário','customers told the new time')}</div>
+    </div></div>`},
+{ id:'stock', g:1, ic:'chart', c:'#C2410C',
+  name:()=>L('Estoque que avisa antes de faltar','Stock that warns you first'), biz:()=>L('Distribuidora de peças','Parts distributor'), place:()=>L('Centro de distribuição','Distribution center'),
+  desc:()=>L('Prevê a falta e prepara a compra.','Predicts the gap and drafts the purchase.'),
+  chip:()=>L('Compra só com aprovação','Buys only with approval'),
+  html:()=>`<div class="prices">
+    <div class="chartbox">
+      <div class="t"><span>${L('Rolamento 6204 · unidades','6204 bearing · units')}</span><b>${L('30 dias','30 days')}</b></div>
+      <svg viewBox="0 0 300 150" aria-hidden="true">
+        <g stroke="var(--line)" stroke-width="1"><line x1="0" y1="20" x2="300" y2="20"/><line x1="0" y1="135" x2="300" y2="135"/></g>
+        <line x1="0" y1="95" x2="300" y2="95" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="5 5"/>
+        <path d="M0 26 L40 34 L80 44 L120 50 L160 66 L190 78" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="draw" data-d="1" d="M190 78 L230 98 L270 121 L294 135" fill="none" stroke="var(--warn)" stroke-width="3" stroke-linecap="round"/>
+        <circle data-d="2" cx="294" cy="135" r="6" fill="var(--warn)"/>
+      </svg>
+      <div class="legend"><span><i style="background:var(--accent)"></i>${L('Estoque','Stock')}</span><span><i style="background:var(--warn)"></i>${L('Previsão','Forecast')}</span><span><i style="background:var(--muted)"></i>${L('Mínimo','Minimum')}</span></div>
+    </div>
+    <div class="alerts">
+      <div class="price-tbl" data-d="1"><div><span>${L('Em estoque','In stock')}</span><b>180</b></div><div><span>${L('Sai por dia','Used per day')}</span><b>15</b></div><div><span>${L('Prazo do fornecedor','Supplier lead time')}</span><b>${L('9 dias','9 days')}</b></div></div>
+      <div class="alert warn" data-d="3"><b>${L('Faltam 12 dias de estoque','12 days of stock left')}</b>${L('Para chegar a tempo, a compra sai em até 3 dias.','To arrive in time, the order has to go out within 3 days.')}</div>
+      <div class="alert tip" data-d="4"><b>${L('Compra preparada','Purchase drafted')}</b>${L('450 unidades, mesmo fornecedor. Aguardando aprovação.','450 units, same supplier. Waiting for approval.')}</div>
+    </div></div>`},
+{ id:'freight', g:1, ic:'scale', c:'#A16207',
+  name:()=>L('Cotação de frete comparada','Freight quotes compared'), biz:()=>L('Indústria de embalagens','Packaging manufacturer'), place:()=>L('Carga de 6 paletes','6-pallet load'),
+  desc:()=>L('Compara preço, prazo e histórico.','Compares price, time and track record.'),
+  chip:()=>L('Você escolhe','You choose'),
+  html:()=>`<div class="cmp">
+    <h4>${L('Custo total · seguro e taxas incluídos','Total cost · insurance and fees included')}</h4>
+    ${hbar(1, L('Transp. A','Carrier A'), 72, L('R$ 1.840','$920'), '#0C9A6A')}
+    ${hbar(2, L('Transp. B','Carrier B'), 66, L('R$ 1.690','$845'), '#2D4BFF')}
+    ${hbar(3, L('Transp. C','Carrier C'), 96, L('R$ 2.450','$1,225'), '#566178')}
+    ${row(4, L('B é a mais barata, mas demora 5 dias','B is cheapest, but takes 5 days'), L('O cliente precisa receber em 3','The customer needs it in 3'), mono(L('fora do prazo','too late')), 'warn')}
+    ${row(5, L('Sugestão: transportadora A','Suggestion: Carrier A'), L('2 dias · nenhuma avaria nas últimas 20 cargas','2 days · no damage in the last 20 loads'), mono(L('R$ 1.840','$920')), 'tot')}
+    ${done(6, L('Coleta pronta para confirmar','Pickup ready to confirm'))}
+  </div>`},
+{ id:'invoice', g:2, ic:'sync', c:'#2D4BFF',
+  name:()=>L('Nota conferida com o pedido','Invoices matched to orders'), biz:()=>L('Construtora','Construction company'), place:()=>L('Contas a pagar','Accounts payable'),
+  desc:()=>L('Só as diferenças chegam até você.','Only the mismatches reach you.'),
+  chip:()=>L('Pagamento é decisão sua','Payment stays with you'),
+  html:()=>`<div class="kpis">
+    <div class="kpi" data-d="1"><small>${L('Notas da semana','Invoices this week')}</small><b data-count="128">128</b><em>${L('lidas e conferidas','read and checked')}</em></div>
+    <div class="kpi" data-d="2"><small>${L('Batem com o pedido','Match the order')}</small><b data-count="121">121</b><em>${L('prontas para aprovar','ready to approve')}</em></div>
+  </div>
+  <div class="ledger mt">
+    ${row(3, L('Nota 8841 · cimento','Invoice 8841 · cement'), L('Cobrou 60 sacos, a obra recebeu 54','Billed 60 bags, the site received 54'), mono(L('−6 sacos','−6 bags')), 'warn')}
+    ${row(4, L('Nota 8857 · aluguel de andaime','Invoice 8857 · scaffolding rental'), L('Mesma nota enviada duas vezes','Same invoice sent twice'), mono(L('duplicada','duplicate')), 'warn')}
+    ${row(5, L('Mensagem ao fornecedor','Message to the supplier'), L('Escrita, com a foto do recebimento','Drafted, with the delivery photo'), mono(L('revisar','review')), 'tot')}
+  </div>`},
+{ id:'contracts', g:2, ic:'shield', c:'#0C9A6A',
+  name:()=>L('Contratos e prazos em dia','Contracts and deadlines'), biz:()=>L('Escritório administrativo','Corporate office'), place:()=>L('Fornecedores e licenças','Vendors and licenses'),
+  desc:()=>L('Avisa enquanto dá para negociar.','Warns you while you can still negotiate.'),
+  chip:()=>L('Aviso com antecedência','Early warning'),
+  html:()=>`<div class="ledger tight">
+    ${srcs(L('64 contratos lidos','64 contracts read'), L('3 precisam de você','3 need you'))}
+    ${row(1, L('Limpeza predial','Office cleaning'), L('Renova sozinho em 38 dias, com reajuste de 9%','Renews by itself in 38 days, at a 9% increase'), mono(L('decidir','decide')), 'warn')}
+    ${row(2, L('Seguro da frota','Fleet insurance'), L('Vence em 52 dias · 2 cotações pedidas','Ends in 52 days · 2 quotes requested'), okTag(L('andando','in progress')))}
+    ${row(3, L('Licença ambiental','Environmental permit'), L('Documentos separados, falta a assinatura','Documents gathered, signature missing'), mono(L('assinar','sign')), 'warn')}
+    ${row(4, L('Internet da filial','Branch internet'), L('Velocidade contratada confere','Speed matches the contract'), okTag('ok'))}
+    ${row(5, L('Outros 60 contratos','The other 60 contracts'), L('Nada a fazer neste mês','Nothing to do this month'), okTag('ok'))}
+  </div>`},
+{ id:'daily', g:2, ic:'pie', c:'#7A3FF2',
+  name:()=>L('Relatório do dia, pronto','The daily report, done'), biz:()=>L('Transportadora regional','Regional carrier'), place:()=>L('Todo dia, 18h','Every day, 6 PM'),
+  desc:()=>L('Os números do dia, com uma frase.','The day’s numbers, in one sentence.'),
+  chip:()=>L('Ninguém monta planilha','Nobody builds a spreadsheet'),
+  html:()=>`<div class="kpis">
+    <div class="kpi" data-d="1"><small>${L('Entregas','Deliveries')}</small><b data-count="214">214</b><em>${L('de 221 previstas','of 221 planned')}</em></div>
+    <div class="kpi" data-d="2"><small>${L('No horário','On time')}</small><b><span data-count="93">93</span>%</b><em>${L('+2 pontos na semana','+2 points this week')}</em></div>
+    <div class="kpi" data-d="3"><small>${L('Horas extras','Overtime')}</small><b><span data-count="14">14</span> h</b><em class="dn">${L('9 h só na rota 7','9 h on route 7 alone')}</em></div>
+    <div class="kpi" data-d="4"><small>${L('Custo por entrega','Cost per delivery')}</small><b>${L('R$ 18,40','$9.20')}</b><em>${L('estável','steady')}</em></div>
+    <div class="spark" data-d="5"><svg viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M0 52 L30 48 L60 50 L90 38 L120 42 L150 34 L180 37 L210 26 L240 28 L270 18 L300 15" fill="none" stroke="#7A3FF2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  </div>
+  <div class="toast" data-d="6">${L('“A rota 7 concentrou o atraso. Vale dividir em duas.”','“Route 7 caused most of the delay. Worth splitting in two.”')}</div>`}
+];
+
+/* ===== tab 3: IT and systems ===== */
+const node = (d, ic, t, s, cls = '') => `<div class="node ${cls}" ${d ? `data-d="${d}"` : ''}><span class="ic">${svg(ic)}</span><b>${t}</b><small>${s}</small></div>`;
+const S3 = [
+{ id:'connect', g:0, ic:'flow', c:'#2D4BFF',
+  name:()=>L('Sistemas que se atualizam','Systems that stay in sync'), biz:()=>L('Empresa de serviços','Services company'), place:()=>L('Cliente novo entrou','A new customer signs'),
+  desc:()=>L('Entra uma vez, chega em todos.','Goes in once, lands everywhere.'),
+  chip:()=>L('Digitado uma vez só','Typed once'),
+  html:()=>`<div class="net">
+    ${node(1, 'doc', L('Contrato assinado','Signed contract'), L('14:02','2:02 PM'))}
+    <div class="hub" data-d="2"><span class="logo-mark"><i></i><i></i></span><b>${L('Agente','Agent')}</b><small>${L('confere e distribui','checks and routes')}</small></div>
+    <div class="outs">
+      ${node(3, 'board', 'CRM', L('fase: cliente','stage: customer'), 'okn')}
+      ${node(3, 'calc', L('Financeiro','Accounting'), L('cadastro e 1ª fatura','record and 1st invoice'), 'okn')}
+      ${node(4, 'grid', L('Projetos','Projects'), L('projeto e tarefas','project and tasks'), 'okn')}
+      ${node(4, 'mail', 'E-mail', L('boas-vindas para revisar','welcome note to review'), 'okn')}
+    </div>
+    <div class="log">
+      <p data-d="3"><i>14:02:11</i>${L('CNPJ confere nos dois cadastros','tax ID matches in both records')}</p>
+      <p data-d="4"><i>14:02:14</i>${L('fatura criada, aguarda aprovação','invoice created, waiting for approval')}</p>
+      <p data-d="5"><i>14:02:15</i>${L('4 de 4 sistemas atualizados','4 of 4 systems updated')}</p>
+    </div></div>`},
+{ id:'legacy', g:0, ic:'web', c:'#566178',
+  name:()=>L('Programa antigo, sem API','Old software, no API'), biz:()=>L('Indústria metalúrgica','Metalworking plant'), place:()=>L('Sistema instalado em 2009','System installed in 2009'),
+  desc:()=>L('Usa a mesma tela que o seu time.','Uses the same screen your team does.'),
+  chip:()=>L('Sem trocar o sistema','No system replacement'),
+  html:()=>`<div class="browser old">
+    <div class="b-bar"><i></i><i></i><i></i><span class="b-url">${L('PRODUÇÃO v4.2 · Ordem de serviço','PRODUCTION v4.2 · Work order')}</span></div>
+    <div class="o-body">
+      <div class="o-f"><span>${L('Ordem','Order')}</span><b data-d="1">OS-20931</b></div>
+      <div class="o-f"><span>${L('Cliente','Customer')}</span><b data-d="2">${L('0417 · Implementos agrícolas','0417 · Farm equipment')}</b></div>
+      <div class="o-f"><span>${L('Peça','Part')}</span><b data-d="3">${L('Suporte lateral, 6 mm','Side bracket, 1/4 in')}</b></div>
+      <div class="o-f"><span>${L('Quantidade','Quantity')}</span><b data-d="4">250</b></div>
+      <div class="o-f"><span>${L('Entrega','Due')}</span><b data-d="5">${L('16/01/2027','01/16/2027')}</b></div>
+      <div class="o-b"><span class="act go" data-press="6">F10 ${L('Gravar','Save')}</span><span class="act">Esc</span></div>
+    </div></div>
+    <div class="toast" data-d="7">${L('Gravado. Reabriu a ordem e os 5 campos conferem.','Saved. Reopened the order and all 5 fields match.')}</div>`},
+{ id:'migrate', g:0, ic:'sync', c:'#0E7490',
+  name:()=>L('Cadastro limpo, sem duplicados','Clean records, no duplicates'), biz:()=>L('Distribuidora industrial','Industrial distributor'), place:()=>L('Antes de migrar o CRM','Before a CRM migration'),
+  desc:()=>L('Acha repetidos e propõe a correção.','Finds duplicates and proposes the fix.'),
+  chip:()=>L('Com cópia de segurança','Backed up first'),
+  html:()=>`<div class="ledger">
+    ${srcs(L('12.480 cadastros lidos','12,480 records read'), L('cópia salva antes','backup saved first'))}
+    ${row(1, L('Mesma empresa, nomes diferentes','Same company, different names'), L('“Metal Sul Ltda”, “MetalSul”, “METAL SUL”','“Metal South LLC”, “MetalSouth”, “METAL SOUTH”'), mono('3 → 1'))}
+    ${row(2, L('Duplicados prováveis','Likely duplicates'), L('Mesmo documento ou mesmo telefone','Same tax ID or same phone number'), mono('<span data-count="614">614</span>'))}
+    ${row(3, L('Telefones fora do padrão','Phone numbers in the wrong format'), L('Corrigidos sem mudar o número','Fixed without changing the number'), mono('<span data-count="1902">1902</span>'))}
+    ${row(4, L('Casos em que não dá para ter certeza','Cases it can’t be sure about'), L('Mesmo nome, documentos diferentes','Same name, different tax IDs'), mono(L('27 para você','27 for you')), 'warn')}
+    ${done(5, L('Lista de mudanças pronta para aprovar','Change list ready to approve'))}
+  </div>`},
+{ id:'help', g:1, ic:'chat', c:'#0C9A6A',
+  name:()=>L('Suporte interno na hora','Internal help desk'), biz:()=>L('Escritório com 140 pessoas','Office of 140 people'), place:()=>L('Chat do time','Team chat'),
+  desc:()=>L('Resolve o simples com seus manuais.','Solves the simple stuff with your guides.'),
+  chip:()=>L('TI recebe só o difícil','IT gets the hard ones'),
+  html:()=>`<div class="chat">
+    <div class="msg in" data-d="1">${L('Oi! A impressora do 3º andar sumiu do meu computador e tenho reunião em 15 min','Hi! The 3rd-floor printer vanished from my laptop and I have a meeting in 15 min')}<i>08:44</i></div>
+    <div class="msg out bot" data-d="2">${L('Oi, Lívia! Dá tempo. Ela foi trocada ontem e agora se chama ANDAR3-B. Quer que eu instale no seu computador?','Hi Olivia! Plenty of time. It was replaced yesterday and is now called FLOOR3-B. Want me to add it to your laptop?')}<i>08:44</i></div>
+    <div class="msg in" data-d="3">${L('Quero, por favor!','Yes please!')}<i>08:45</i></div>
+    <div class="msg out bot" data-d="4">${L('Pronto. Mandei uma página de teste, confere se saiu?','Done. I sent a test page. Did it print?')}<i>08:46</i></div>
+    <span class="typing"><i></i><i></i><i></i></span>
+    <span class="ok" data-d="5">${L('Resolvido · manual atualizado para os outros','Solved · guide updated for everyone else')}</span>
+  </div>`},
+{ id:'watch', g:1, ic:'bell', c:'#B45309',
+  name:()=>L('Integração vigiada dia e noite','Integrations under watch'), biz:()=>L('Loja on-line de peças','Online parts store'), place:()=>L('11 integrações ativas','11 active integrations'),
+  desc:()=>L('Percebe a falha e guarda a fila.','Catches the failure and holds the queue.'),
+  chip:()=>L('Falha não fica escondida','Failures don’t hide'),
+  html:()=>`<div class="alerts">
+    ${srcs(L('10 normais','10 healthy'), L('1 com falha às 02:14','1 failed at 2:14 AM'))}
+    ${alertRow(1, '02:14', 'hi', L('Pedidos pararam de chegar ao ERP','Orders stopped reaching the ERP'), L('A senha da integração venceu. 23 pedidos na fila.','The integration’s password expired. 23 orders in the queue.'))}
+    ${alertRow(2, '02:15', '', L('Fila guardada, nada perdido','Queue held, nothing lost'), L('O agente não troca senha. Avisou quem está de plantão.','The agent doesn’t change passwords. It alerted the person on call.'))}
+    ${alertRow(3, '02:31', '', L('Senha renovada pela TI','Password renewed by IT'), L('Envio refeito em ordem, sem duplicar pedido.','Orders resent in sequence, without duplicates.'))}
+    ${alertRow(4, '02:33', 'ok2', L('23 de 23 pedidos no ERP','23 of 23 orders in the ERP'), L('Aviso marcado para 15 dias antes do próximo vencimento.','Reminder set for 15 days before the next expiry.'))}
+  </div>`},
+{ id:'hire', g:2, ic:'key', c:'#7A3FF2',
+  name:()=>L('Primeiro dia com tudo pronto','Day one, fully set up'), biz:()=>L('Escritório com 140 pessoas','Office of 140 people'), place:()=>L('Nova analista começa segunda','New analyst starts Monday'),
+  desc:()=>L('Contas e acessos prontos na sexta.','Accounts and access ready by Friday.'),
+  chip:()=>L('Acesso só com aprovação','Access needs approval'),
+  html:()=>`<div class="ledger">
+    ${srcs(L('Pedido do RH','HR request'), L('Cargo: analista financeiro','Role: financial analyst'))}
+    ${row(1, L('E-mail e agenda','Email and calendar'), L('Conta criada, reuniões da semana 1 marcadas','Account created, week 1 meetings booked'), okTag('ok'))}
+    ${row(2, L('Notebook','Laptop'), L('Separado no estoque, entrega na sexta','Reserved from stock, delivered Friday'), okTag('ok'))}
+    ${row(3, L('Sistema financeiro','Accounting system'), L('Mesmo perfil da equipe, somente leitura','Same profile as the team, read only'), mono(L('TI aprova','IT approves')), 'warn')}
+    ${row(4, L('Pasta da folha de pagamento','Payroll folder'), L('Não faz parte do cargo','Not part of the role'), mono(L('não liberado','not granted')))}
+    ${done(5, L('Aprovado pela TI · pronto na sexta','Approved by IT · ready by Friday'))}
+  </div>`},
+{ id:'audit', g:2, ic:'shield', c:'#1E3A8A',
+  name:()=>L('Registro de cada ação','A log of every action'), biz:()=>L('Seu ambiente','Your environment'), place:()=>L('Visão da TI','The IT view'),
+  desc:()=>L('Tudo que cada agente fez.','Everything each agent did.'),
+  chip:()=>L('Pausa com um clique','Pause in one click'),
+  html:()=>`<div class="ledger">
+    ${srcs(L('Últimas 24 horas','Last 24 hours'), L('3 agentes','3 agents'))}
+    ${row(1, L('Agente de vendas','Sales agent'), L('Leu conversas, escreveu 38 rascunhos','Read conversations, wrote 38 drafts'), okTag(L('0 envios sem aprovação','0 sent unapproved')))}
+    ${row(2, L('Agente de pedidos','Order agent'), L('Lançou 52 pedidos, parou em 3','Entered 52 orders, stopped on 3'), okTag(L('3 com o time','3 with the team')))}
+    ${row(3, L('Agente de notas','Invoice agent'), L('Tentou abrir uma pasta sem permissão','Tried to open a folder without permission'), mono(L('bloqueado','blocked')), 'warn')}
+    ${row(4, L('Ações registradas','Actions logged'), L('Quem, o quê, quando e por quê','Who, what, when and why'), mono('<span data-count="417">417</span>'), 'tot')}
+    ${done(5, L('Relatório de acesso enviado à TI','Access report sent to IT'))}
+  </div>`},
+{ id:'crew', g:2, ic:'grid', c:'#0B1526',
+  name:()=>L('5 agentes + 1 pessoa que assina','5 agents + 1 person who signs'), biz:()=>L('Seu processo, sob medida','Your process, custom-built'), place:()=>L('Para trabalho pesado e sensível','For heavy, sensitive work'),
+  desc:()=>L('Cinco conferem, uma pessoa assina.','Five check, one person signs.'),
+  chip:()=>L('A decisão final é humana','The final call is human'),
+  html:()=>`<div class="ledger tight">
+    ${row(1, L('1 · Pesquisador','1 · Researcher'), L('Lê os documentos e pede só o que falta','Reads the documents, asks only for what’s missing'), mono('ok'))}
+    ${row(2, L('2 · Calculista','2 · Calculator'), L('Aplica as suas regras, de uma tabela com versão','Applies your rules, from one versioned table'), mono(`<span data-count="37">37</span> ${L('regras','rules')}`))}
+    ${row(3, L('3 · Checador','3 · Checker'), L('Para em qualquer diferença','Stops on any difference'), mono('ok'))}
+    ${row(4, L('4 · Revisor de riscos','4 · Risk reviewer'), L('Achou um custo sem comprovante','Found a cost with no receipt'), mono('1'), 'warn')}
+    ${row(5, L('5 · Rechecador','5 · Re-checker'), L('Refaz a conta por outro caminho','Redoes the math another way'), mono(L('bate','matches')))}
+    ${done(6, L('Pronto para assinar','Ready to sign'))}
+  </div>`}
+];
+const TABS = [S1, S2, S3];
+let tab = 0, S = S1;
+
+/* ===== apply language ===== */
+function applyLang(){
+  document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = T[lang][el.dataset.i18n]; if (v) el.innerHTML = v; });
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.querySelectorAll('[data-brand]').forEach(el => el.textContent = CONFIG.brand);
+  const url = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(T[lang].waText)}`;
+  document.querySelectorAll('[data-wa]').forEach(a => a.href = url);
+  document.getElementById('num').textContent = 'WhatsApp ' + CONFIG.whatsappDisplay;
+  document.getElementById('dom').textContent = CONFIG.domain;
+  document.title = T[lang].title;
+  document.querySelectorAll('[data-book]').forEach(a => a.href = T[lang].book);
+  document.querySelectorAll('[data-ai]').forEach(a => a.href = T[lang].ai);
+  document.querySelectorAll('[data-href]').forEach(a => a.href = T[lang][a.dataset.href]);
+  buildMenu(); tryReset(); aiLang(); buildGuide(); buildMarquee(); feedInit(); select(current, false);
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+  lang = b.dataset.lang; try { localStorage.setItem('wa-lang', lang); } catch(e){}
+  applyLang();
+}));
+
+/* ===== service menu + stage ===== */
+let current = 0, token = 0, autoplay = true, lastTouch = 0;
+const menu = document.getElementById('menu'), scene = document.getElementById('scene');
+function buildMenu(){
+  const t = T[lang];
+  ['sEy','sH','sP'].forEach(k => document.getElementById(k).innerHTML = t[k + tab]);
+  document.querySelectorAll('.ltab').forEach(b => b.setAttribute('aria-selected', +b.dataset.tab === tab));
+  menu.innerHTML = t['g' + tab].map((g, gi) => `<div class="group"><h3>${g}</h3><ul>${
+    S.map((s, i) => s.g !== gi ? '' : `<li><button class="svc" type="button" role="tab" id="tab-${s.id}" data-i="${i}" aria-selected="${i===current}">
+      <span class="ic">${svg(s.ic)}</span><span><b>${s.name()}</b><small>${s.biz()}</small></span><span class="dot"></span></button></li>`).join('')
+  }</ul></div>`).join('');
+  menu.querySelectorAll('.svc').forEach(b => {
+    const go = () => { const i = +b.dataset.i; lastTouch = Date.now(); autoplay = false; if (i !== current) select(i, true); };
+    b.addEventListener('mouseenter', go); b.addEventListener('focus', go); b.addEventListener('click', go);
+  });
+}
+function select(i, animate){
+  current = i; const s = S[i];
+  menu.querySelectorAll('.svc').forEach(b => b.setAttribute('aria-selected', +b.dataset.i === i));
+  const av = document.getElementById('av'); av.innerHTML = svg(s.ic); av.style.background = s.c;
+  document.getElementById('biz').textContent = s.biz();
+  document.getElementById('place').textContent = s.place();
+  document.getElementById('desc').textContent = s.desc();
+  document.getElementById('chip').textContent = s.chip();
+  scene.setAttribute('aria-labelledby', 'tab-' + s.id);
+  token++; scene.classList.remove('anim'); scene.innerHTML = s.html();
+  if (animate && !reduced) play();
+  if (window.innerWidth <= 1000) { const t = document.getElementById('tab-' + s.id); t && menu.scrollTo({left: t.offsetLeft - (menu.clientWidth - t.offsetWidth) / 2, behavior: 'smooth'}); }
+}
+function countUp(el){
+  const to = parseFloat(el.dataset.count), from = parseFloat(el.dataset.from || 0), dec = +(el.dataset.dec || 0), t0 = performance.now(), dur = 1400;
+  const fmt = v => dec ? v.toFixed(dec).replace('.', lang==='pt' ? ',' : '.') : Math.round(v);
+  (function f(t){ const k = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (to - from) * e); if (k < 1) requestAnimationFrame(f); })(t0);
+}
+async function play(){
+  const my = ++token;
+  scene.innerHTML = S[current].html();
+  scene.classList.add('anim');
+  const els = [...scene.querySelectorAll('[data-d]')], xs = [...scene.querySelectorAll('[data-x]')];
+  const counts = [...scene.querySelectorAll('[data-count]')];
+  counts.forEach(c => { if (!c.closest('[data-d]')) countUp(c); });
+  const max = Math.max(0, ...els.map(e => +e.dataset.d), ...xs.map(e => +e.dataset.x), ...[...scene.querySelectorAll('[data-press]')].map(e => +e.dataset.press));
+  const typing = scene.querySelector('.typing');
+  await wait(350);
+  for (let st = 1; st <= max; st++){
+    if (my !== token) return;
+    const now = els.filter(e => +e.dataset.d === st);
+    if (typing && now.some(e => e.classList.contains('bot'))){ typing.classList.add('show'); await wait(900); if (my !== token) return; typing.classList.remove('show'); }
+    xs.filter(e => +e.dataset.x === st).forEach(e => e.classList.add('off'));
+    scene.querySelectorAll(`[data-press="${st}"]`).forEach(e => e.classList.add('pressed'));
+    now.forEach(e => { e.classList.add('on'); e.querySelectorAll('[data-count]').forEach(countUp); if (e.dataset.count) countUp(e); });
+    await wait(Math.max(now.length ? 900 : 300, ...now.map(e => +(e.dataset.w || 0))));
+  }
+  if (my !== token) return;
+  await wait(3200);
+  if (my === token) next();
+}
+function next(){
+  const t = token;
+  if ((!autoplay && Date.now() - lastTouch < 15000) || !stageVisible){ setTimeout(() => { if (t === token) next(); }, 3000); return; }
+  autoplay = true;
+  if (current + 1 < S.length) select(current + 1, true);
+  else { tab = (tab + 1) % 3; S = TABS[tab]; current = 0; buildMenu(); select(0, true); menu.scrollLeft = 0; }
+}
+function setTab(n, scroll){
+  if (n === tab) return;
+  tab = n; S = TABS[n]; current = 0; lastTouch = Date.now(); autoplay = false;
+  buildMenu(); select(0, !reduced);
+  if (scroll && window.innerWidth <= 1000) document.getElementById('menu').scrollLeft = 0;
+}
+document.querySelectorAll('.ltab').forEach(b => b.addEventListener('click', () => setTab(+b.dataset.tab, true)));
+document.getElementById('ltabs').addEventListener('keydown', e => {
+  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+  const n = (tab + (e.key === 'ArrowRight' ? 1 : 2)) % 3; setTab(n, true); document.querySelector(`.ltab[data-tab="${n}"]`).focus();
+});
+
+document.getElementById('replay').addEventListener('click', () => { lastTouch = Date.now(); autoplay = false; if (!reduced) play(); });
+const stage = document.getElementById('stage');
+stage.addEventListener('mousemove', e => { const r = stage.getBoundingClientRect(); stage.style.setProperty('--sx', (e.clientX - r.left) + 'px'); stage.style.setProperty('--sy', (e.clientY - r.top) + 'px'); });
+stage.addEventListener('mouseenter', () => { lastTouch = Date.now(); autoplay = false; if (!scene.classList.contains('anim') && !reduced) play(); });
+let stageVisible = false, started = false;
+new IntersectionObserver(([en]) => {
+  stageVisible = en.isIntersecting;
+  if (stageVisible && !started && !reduced){ started = true; play(); }
+}, {threshold:.35}).observe(stage);
+
+/* ===== hero: bot that watches you ===== */
+const bot = document.getElementById('bot'), eyes = document.getElementById('eyes'), hero = document.getElementById('hero');
+let tx = 0, ty = 0, cx = 0, cy = 0;
+window.addEventListener('pointermove', e => {
+  const r = bot.getBoundingClientRect(), bx = r.left + r.width / 2, by = r.top + r.height * .42;
+  const dx = e.clientX - bx, dy = e.clientY - by, d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 260);
+  tx = dx / d * 9 * k; ty = dy / d * 6 * k;
+  const hr = hero.getBoundingClientRect();
+  hero.style.setProperty('--mx', (e.clientX - hr.left) + 'px'); hero.style.setProperty('--my', (e.clientY - hr.top) + 'px');
+}, {passive:true});
+(function loop(){ cx += (tx - cx) * .15; cy += (ty - cy) * .15; eyes.setAttribute('transform', `translate(${cx.toFixed(2)} ${cy.toFixed(2)})`); requestAnimationFrame(loop); })();
+const happy = on => { bot.classList.toggle('happy', on); document.getElementById('mouth').setAttribute('d', on ? 'M100 126q20 18 40 0' : 'M106 130q14 8 28 0'); };
+bot.addEventListener('mouseenter', () => happy(true)); bot.addEventListener('mouseleave', () => happy(false));
+bot.addEventListener('focus', () => happy(true)); bot.addEventListener('blur', () => happy(false));
+bot.addEventListener('click', () => { happy(true); document.getElementById('ia').scrollIntoView({behavior: reduced ? 'auto' : 'smooth'}); });
+document.querySelectorAll('.btn-pri').forEach(b => { b.addEventListener('mouseenter', () => happy(true)); b.addEventListener('mouseleave', () => happy(false)); });
+
+/* ===== hero live feed ===== */
+const FEED = () => [
+ ['chat', L('Vendas','Sales'), L('Resposta pronta sobre 40 válvulas: vendedora aprova','Reply drafted on 40 valves: rep to approve')],
+ ['truck', L('Logística','Logistics'), L('Atraso de 45 min na rota 7: 3 clientes avisados','45-min delay on route 7: 3 customers told')],
+ ['doc', L('Orçamentos','Quotes'), L('Desconto de 12% aguarda a gerente','12% discount waiting for the manager')],
+ ['bell', L('TI','IT'), L('Integração voltou: 23 de 23 pedidos enviados','Integration back up: 23 of 23 orders sent')],
+ ['target', L('Vendas','Sales'), L('4 clientes para ligar hoje, com o motivo','4 customers to call today, with reasons')],
+ ['sync', L('Contas a pagar','Accounts payable'), L('121 de 128 notas batem com o pedido','121 of 128 invoices match their orders')],
+ ['mic', L('Vendas','Sales'), L('Áudio de 1:24 virou uma lista de 3 pedidos','1:24 voice note became a 3-item list')],
+ ['key', L('TI','IT'), L('Acessos da nova analista prontos para aprovar','New analyst’s access ready to approve')],
+ ['chart', L('Estoque','Stock'), L('Faltam 12 dias de rolamentos: compra preparada','12 days of bearings left: purchase drafted')],
+ ['board', L('CRM','CRM'), L('Reunião de 34 min registrada com próximo passo','34-min meeting logged with a next step')],
+ ['shield', L('Contratos','Contracts'), L('Renovação automática em 38 dias: decidir antes','Auto-renewal in 38 days: decide before then')],
+ ['phone', L('Vendas','Sales'), L('Ligação das 19:42 atendida e na agenda','7:42 PM call answered and on the calendar')]
+];
+const MARQ = () => L('Times de vendas,Distribuidoras,Transportadoras,Indústrias,Escritórios,Atacadistas,Seguros,Construtoras,Software,Serviços para empresas,Suporte de TI,Financeiro','Sales teams,Distributors,Carriers,Manufacturers,Corporate offices,Wholesalers,Insurance,Construction,Software,Business services,IT support,Finance teams').split(',');
+const feedEl = document.getElementById('feed'); let fi = 0, feedTimer;
+const li = (f, t) => `<li><span class="ic">${svg(f[0])}</span><span><b>${f[1]}</b><span>${f[2]}</span></span><time>${t}</time></li>`;
+function feedInit(){
+  clearInterval(feedTimer);
+  const F = FEED(); fi = 4;
+  feedEl.innerHTML = F.slice(0, 4).map((f, i) => li(f, i ? `${i * 2} ${T[lang].min}` : T[lang].now)).join('');
+  if (reduced) return;
+  feedTimer = setInterval(() => {
+    const F = FEED(), f = F[fi++ % F.length];
+    feedEl.querySelectorAll('time').forEach((t, i) => t.textContent = `${(i + 1) * 2} ${T[lang].min}`);
+    feedEl.insertAdjacentHTML('afterbegin', li(f, T[lang].now));
+    while (feedEl.children.length > 4) feedEl.lastElementChild.remove();
+  }, 2800);
+}
+
+/* ===== try it: the visitor plays the customer ===== */
+const TRY = () => [
+ { ic:'chat', q:L('Quanto fica 40 válvulas?','How much for 40 valves?'),
+   steps:[L('Leu a mensagem','Read the message'),L('Estoque: 64 unidades','Stock: 64 units'),L('Preço da tabela do cliente','Customer’s price list'),L('Escreveu a resposta','Wrote the reply')],
+   ask:L('Enviar com 5% de desconto?','Send with 5% off?'), yes:L('Aprovar','Approve'), no:L('Sem desconto','No discount'),
+   a:L('Oi! Tenho as 40 aqui. Fica R$ 7.068, já com 5% de desconto, e chega na quinta. Mando a proposta?','Hi! I have all 40. That’s $1,444 with 5% off, at your door Thursday. Want the quote?'),
+   b:L('Oi! Tenho as 40 aqui. Fica R$ 7.440 e chega na quinta. Mando a proposta?','Hi! I have all 40. That’s $1,520, at your door Thursday. Want the quote?') },
+ { ic:'truck', q:L('Cadê meu pedido?','Where’s my order?'),
+   steps:[L('Achou o pedido 4420','Found order 4420'),L('Caminhão parado na estrada','Truck held on the road'),L('Filial tem a mesma peça','A branch has the same part'),L('Preparou uma saída','Prepared a way out')],
+   ask:L('Pagar motoboy hoje?','Pay for a courier today?'), yes:L('Mandar hoje','Send today'), no:L('Esperar','Wait'),
+   a:L('Seu pedido atrasou na estrada, então achei a mesma peça na filial. Sai de motoboy agora e chega até as 15h.','Your order got held up on the road, so I found the same part nearby. It leaves by courier now and arrives by 3 PM.'),
+   b:L('Seu pedido atrasou na estrada. A nova previsão é amanhã às 16h, e eu te aviso assim que o caminhão sair.','Your order got held up on the road. The new estimate is 4 PM tomorrow, and I’ll message you when the truck moves.') },
+ { ic:'key', q:L('Não consigo entrar no sistema','I can’t log in to the system'),
+   steps:[L('Confirmou quem é você','Confirmed who you are'),L('Conta bloqueada: 5 tentativas','Account locked: 5 attempts'),L('Nenhum acesso estranho','No unusual access'),L('Pediu aprovação à TI','Asked IT to approve')],
+   ask:L('Você é a TI. Desbloquear?','You’re IT. Unlock it?'), yes:L('Desbloquear','Unlock'), no:L('Chamar alguém','Call someone'),
+   a:L('Pronto, sua conta está liberada. Foram 5 tentativas com a senha antiga. Tenta de novo?','Done, your account is unlocked. It was 5 tries with the old password. Give it another go?'),
+   b:L('A Marta, da TI, vai te chamar em seguida. Ela já recebeu tudo que eu verifiquei.','Martha from IT will reach out next, with everything I checked.') }
+];
+let tryTok = 0;
+const tryEl = id => document.getElementById(id);
+function tryReset(){
+  tryTok++;
+  tryEl('tChat').innerHTML = `<div class="msg out">${L('Oi! Como posso ajudar?','Hi! How can I help?')}</div>`;
+  tryEl('tSteps').innerHTML = `<li class="idle"><svg viewBox="46 54 148 102" aria-hidden="true"><rect x="50" y="58" width="140" height="94" rx="30" fill="#16223A"/><rect class="eye-o" x="80" y="84" width="22" height="32" rx="11"/><rect class="eye-o" x="138" y="84" width="22" height="32" rx="11"/><path d="M106 130q14 8 28 0"/></svg><span>${T[lang].tIdle}</span></li>`;
+  tryEl('tAsk').innerHTML = '';
+  tryEl('tQs').innerHTML = TRY().map((x, i) => `<button type="button" class="q" data-q="${i}">${svg(x.ic)}<span>${x.q}</span></button>`).join('');
+  tryEl('try').classList.remove('busy');
+}
+async function tryAsk(i){
+  const my = ++tryTok, x = TRY()[i], chat = tryEl('tChat'), pause = ms => wait(reduced ? 0 : ms);
+  const say = (cls, t) => { chat.insertAdjacentHTML('beforeend', `<div class="msg ${cls} pop">${t}</div>`); chat.scrollTop = chat.scrollHeight; };
+  chat.innerHTML = ''; tryEl('tAsk').innerHTML = ''; tryEl('tSteps').innerHTML = ''; tryEl('tQs').innerHTML = ''; tryEl('try').classList.add('busy');
+  say('in', x.q); happy(true);
+  chat.insertAdjacentHTML('beforeend', '<span class="typing show"><i></i><i></i><i></i></span>');
+  for (const s of x.steps){ await pause(650); if (my !== tryTok) return; tryEl('tSteps').insertAdjacentHTML('beforeend', `<li class="pop">${s}</li>`); }
+  await pause(500); if (my !== tryTok) return;
+  tryEl('tAsk').innerHTML = `<div class="ask pop"><small>${T[lang].tYou}</small><b>${x.ask}</b><div class="acts"><button type="button" class="act go" data-a="a">${x.yes}</button><button type="button" class="act" data-a="b">${x.no}</button></div></div>`;
+  tryEl('tAsk').querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', async () => {
+    tryEl('tAsk').innerHTML = `<span class="ok pop">${b.textContent}</span>`;
+    await pause(700); if (my !== tryTok) return;
+    const ty = chat.querySelector('.typing'); if (ty) ty.remove();
+    say('out', x[b.dataset.a]); happy(false);
+    tryEl('tQs').innerHTML = `<button type="button" class="q" data-reset>${svg('sync')}<span>${T[lang].tReset}</span></button>`;
+  }));
+}
+document.getElementById('tQs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.q !== undefined) tryAsk(+b.dataset.q); else tryReset();
+});
+/* sections rise in, numbers count up */
+if (!reduced && 'IntersectionObserver' in window){
+  const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; io.unobserve(en.target); en.target.classList.add('in'); en.target.querySelectorAll('[data-n]').forEach(e => { e.dataset.count = e.dataset.n; countUp(e); }); }), {threshold:.2});
+  document.querySelectorAll('.how li,.proof .kpis,.tryit,.aibox,.guide a,.final-box').forEach(e => { e.classList.add('rise'); io.observe(e); });
+}
+
+/* ===== live assistant: the same ElevenLabs agent and booking tools as /talk-to-our-ai/ ===== */
+const AI_AGENT = 'agent_3601mat5n74xfdvt9ssabyb1hx6p';
+const ai = { conv: null, state: 'idle', text: true, tok: 0, sent: [], geo: {}, sdk: null, muted: false };
+const aiEl = id => document.getElementById(id);
+const AI_ASK = () => [
+  L('O que dá para automatizar em vendas?','What can you automate in sales?'),
+  L('Nossos pedidos chegam por e-mail','Our orders come in by email'),
+  L('Quero marcar 20 minutos','I want to book 20 minutes')
+];
+function aiAdd(cls, t){
+  const d = document.createElement('div'); d.className = 'msg pop ' + cls; d.textContent = t;
+  aiEl('aiLog').append(d); aiEl('aiLog').scrollTop = 1e6; return d;
+}
+function aiTyping(on){
+  const t = aiEl('aiLog').querySelector('.typing'); if (t) t.remove();
+  if (on){ aiEl('aiLog').insertAdjacentHTML('beforeend', '<span class="typing show"><i></i><i></i><i></i></span>'); aiEl('aiLog').scrollTop = 1e6; }
+}
+function aiState(s){
+  ai.state = s; const box = aiEl('aiBox'); box.dataset.s = s; box.dataset.mode = ai.text ? 'text' : 'voice';
+  const t = T[lang];
+  aiEl('aiStatus').textContent = { idle:t.aiOn, connecting:t.aiConn, live:ai.text ? t.aiTyped : t.aiListen, ended:t.aiOver }[s];
+  aiEl('aiMute').textContent = ai.muted ? t.aiUnmute : t.aiMute;
+}
+function aiIdle(){
+  aiEl('aiLog').innerHTML = ''; aiAdd('out', T[lang].aiHi);
+  aiEl('aiQs').innerHTML = AI_ASK().map(q => `<button type="button" class="q">${q}</button>`).join('');
+  aiState('idle');
+}
+function aiLang(){
+  const t = T[lang]; aiEl('aiInput').placeholder = t.aiPh; aiEl('aiInput').setAttribute('aria-label', t.aiPh);
+  if (ai.state === 'idle') aiIdle(); else aiState(ai.state);
+}
+function aiSdk(){
+  if (window.ElevenLabsClient) return Promise.resolve();
+  return ai.sdk = ai.sdk || new Promise((ok, no) => {
+    const s = document.createElement('script'); s.src = '/talk-ai-assets/elevenlabs-client.iife.js?v=1';
+    s.onload = ok; s.onerror = () => { ai.sdk = null; s.remove(); no(new Error('sdk')); }; document.head.append(s);
+  });
+}
+const aiGeo = () => ai.geoP = ai.geoP || fetch('/api/geo', { cache:'no-store' }).then(r => r.json()).then(g => { ai.geo = g || {}; }).catch(() => {});
+async function aiGo(textOnly, first){
+  if (ai.state === 'connecting' || ai.state === 'live') return;
+  const my = ++ai.tok, mine = () => my === ai.tok, startLang = lang;
+  ai.text = textOnly; ai.muted = false; ai.sent = []; aiEl('aiLog').innerHTML = ''; aiEl('aiQs').innerHTML = '';
+  if (first) aiAdd('in', first);
+  aiState('connecting'); aiTyping(true);
+  const opts = withLang => ({
+    agentId: AI_AGENT, connectionType: textOnly ? 'websocket' : 'webrtc',
+    dynamicVariables: { first_line: T[startLang].aiHi, visitor_country: ai.geo.country || 'unknown', visitor_city: ai.geo.city || 'unknown', visitor_timezone: ai.geo.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown', suggested_language: startLang === 'pt' ? 'Português' : 'English' },
+    overrides: { agent: withLang ? { language: startLang === 'pt' ? 'pt-br' : 'en' } : {}, conversation: { textOnly } },
+    onDisconnect: () => { if (!mine() || ai.state !== 'live') return; ai.conv = null; aiTyping(false); aiState('ended'); },
+    onError: m => console.warn('assistant', m),
+    onModeChange: o => { if (mine() && !textOnly && ai.state === 'live') aiEl('aiStatus').textContent = o.mode === 'speaking' ? T[lang].aiSpeak : T[lang].aiListen; },
+    onMessage: p => {
+      if (!mine()) return;
+      const t = String(p.message || '').replace(/\[[^\]]{1,30}\]/g, '').replace(/\s+/g, ' ').trim(); if (!t) return;
+      const user = p.role === 'user' || p.source === 'user';
+      if (user){ const i = ai.sent.indexOf(t); if (i >= 0){ ai.sent.splice(i, 1); return; } }
+      /* the visitor already read the greeting, so skip it when they opened with a question */
+      if (!user && first && t === T[startLang].aiHi.trim()) return;
+      aiTyping(false); aiAdd(user ? 'in' : 'out', t);
+    }
+  });
+  try {
+    if (!textOnly) (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(x => x.stop());
+    await Promise.all([aiSdk(), Promise.race([aiGeo(), wait(1200)])]);
+    const start = w => ElevenLabsClient.Conversation.startSession(opts(w));
+    const c = await start(true).catch(() => start(false));
+    if (!mine()){ c.endSession(); return; }
+    ai.conv = c; aiState('live');
+    if (first) aiPush(first); else if (!aiEl('aiLog').querySelector('.msg')) aiTyping(true); else aiTyping(false);
+    if (textOnly) aiEl('aiInput').focus({ preventScroll: true });
+  } catch (e) {
+    if (!mine()) return;
+    aiTyping(false); ai.conv = null;
+    const mic = !textOnly && /permission|denied|notallowed|notfound|microphone|device/i.test(`${e && e.name} ${e && e.message}`);
+    aiState('ended'); aiEl('aiStatus').textContent = T[lang].aiOff; aiAdd('out', mic ? T[lang].aiMic : T[lang].aiFail);
+  }
+}
+function aiPush(t){ ai.sent.push(t); try { ai.conv.sendUserMessage(t); aiTyping(true); } catch (e) { aiTyping(false); aiAdd('out', T[lang].aiFail); } }
+function aiSay(t){
+  t = t.trim(); if (!t || ai.state === 'connecting') return;
+  if (ai.state === 'live'){ aiAdd('in', t); aiPush(t); } else aiGo(true, t);
+}
+aiEl('aiForm').addEventListener('submit', e => { e.preventDefault(); const i = aiEl('aiInput'); if (ai.state === 'connecting') return; aiSay(i.value); i.value = ''; });
+aiEl('aiQs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) aiSay(b.textContent); });
+aiEl('aiTalk').addEventListener('click', () => aiGo(false));
+aiEl('aiEnd').addEventListener('click', () => { const c = ai.conv; ai.tok++; ai.conv = null; aiTyping(false); aiState('ended'); if (c) try { c.endSession(); } catch (e) {} });
+aiEl('aiMute').addEventListener('click', () => { if (!ai.conv) return; ai.muted = !ai.muted; try { ai.conv.setMicMuted(ai.muted); } catch (e) {} aiState('live'); });
+['pointerenter','touchstart','focusin'].forEach(ev => aiEl('aiBox').addEventListener(ev, () => {
+  aiSdk().catch(() => {});
+  aiGeo();
+}, { once:true, passive:true }));
+addEventListener('pagehide', () => { if (ai.conv) try { ai.conv.endSession(); } catch (e) {} });
+
+/* ===== guide to the other pages ===== */
+function buildGuide(){
+  const G = [
+    ['calc', L('Preços e serviços','Services and pricing'), L('O que custa cada coisa','What each thing costs'), L('/precos/','/pricing/')],
+    ['phone', L('Ligação ou mensagem perdida','Missed calls'), L('A IA responde no WhatsApp','A text goes back right away'), L('/atendimento-whatsapp/','/missed-calls/')],
+    ['star', L('Avaliações no Google','Google reviews'), L('Você aprova cada resposta','You approve every reply'), L('/respostas-avaliacoes/','/review-replies/')],
+    ['chat', L('Vendas no WhatsApp','WhatsApp sales'), L('Cada contato recebe atenção','Every lead gets a warm start'), L('/robo-whatsapp-vendas/','/whatsapp-sales-bot/')],
+    ['scale', L('Contabilidade e advocacia','US CPA and law firms'), L('Agentes para escritórios','Agents built for firms'), L('/escritorios/','/cpa-law-firms/')],
+    ['mic', L('Fale com a nossa IA','Talk to our AI'), L('A assistente em tela cheia','The assistant on its own page'), L('/fale-com-nossa-ia/','/talk-to-our-ai/')],
+    ['play', L('Vídeos','Videos'), L('Demonstrações curtas','Short demos'), '/watch/'],
+    ['bell', L('Agendar 20 minutos','Book 20 minutes'), L('Escolha o seu horário','Pick your time'), L('/agendar','/book')]
+  ];
+  aiEl('guide').innerHTML = G.map(g => `<a href="${g[3]}"><span class="ic">${svg(g[0])}</span><span><b>${g[1]}</b><small>${g[2]}</small></span></a>`).join('');
+}
+
+/* ===== marquee ===== */
+function buildMarquee(){
+  const w = MARQ();
+  const row = w.map(x => `<span>${x}</span>`).join('');
+  document.getElementById('marq').innerHTML = row + row;
+}
+
+/* header border on scroll */
+const head = document.querySelector('header.top');
+addEventListener('scroll', () => head.classList.toggle('scrolled', scrollY > 10), {passive:true});
+document.getElementById('yr').textContent = new Date().getFullYear();
+
+applyLang();
+</script>
+
+</body>
+</html>

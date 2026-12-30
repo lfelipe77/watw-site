@@ -442,7 +442,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
   html{scroll-behavior:auto}
 }
 /* ===== additions for the sales / operations / IT version ===== */
-.ltabs{grid-template-columns:repeat(3,auto)}
+.ltabs{grid-template-columns:repeat(4,auto)}
+#sP a{color:var(--accent);font-weight:600;white-space:nowrap}
 .prices .alert{display:block}
 .prices .alert b{font:500 11px/1.4 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
 .avatar svg{width:20px;height:20px}
@@ -563,8 +564,11 @@ button.act{cursor:pointer;padding:12px 18px;font-size:14px}
 .guide .ic svg{width:18px;height:18px}
 .guide b{display:block;font-size:15px;line-height:1.25}.guide small{display:block;font-size:13px;color:var(--muted);line-height:1.35;margin-top:2px}
 #ia,#robos,#como,#resultado,#faq,#guia{scroll-margin-top:0}
+#robos,#resultado,#guia{scroll-margin-top:56px}
 @media (max-width:1100px){.nav{gap:16px}}
-@media (max-width:1000px){.ltabs{grid-template-columns:repeat(3,1fr)}.ltab .ic{display:none}.ltab{padding:12px}}
+@media (max-width:1240px){.ltabs{grid-template-columns:repeat(4,1fr)}.ltab .ic{display:none}}
+@media (max-width:760px){.ltabs{grid-template-columns:1fr 1fr!important}}
+@media (max-width:1000px){.ltab .ic{display:none}.ltab{padding:12px}}
 @media (max-width:980px){.nav{display:none}.lang{margin-left:auto}}
 @media (max-width:1000px){.guide{grid-template-columns:1fr 1fr}}
 @media (max-width:860px){.aibox{grid-template-columns:1fr}.ai-bot{padding:22px 18px;gap:14px}.ai-bot .bot{width:120px}.ai-chat{padding:16px}.ai-chat .t-log{height:250px}.how li:not(.pay)::after{display:none}.tryit{grid-template-columns:1fr}.t-log{height:210px}.t-side{min-height:310px}.proof{grid-template-columns:1fr;gap:32px}}
@@ -698,6 +702,7 @@ button.act{cursor:pointer;padding:12px 18px;font-size:14px}
       <button class="ltab" type="button" role="tab" data-tab="0" aria-selected="true"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span><span><b data-i18n="tab0">Sales</b><small data-i18n="tab0s">Conversations and quotes</small></span></button>
       <button class="ltab" type="button" role="tab" data-tab="1" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg></span><span><b data-i18n="tab1">Operations & logistics</b><small data-i18n="tab1s">Orders and deliveries</small></span></button>
       <button class="ltab" type="button" role="tab" data-tab="2" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="6" height="5" rx="1.2"/><rect x="15" y="4" width="6" height="5" rx="1.2"/><rect x="9" y="15" width="6" height="5" rx="1.2"/><path d="M6 9v3h12V9M12 12v3"/></svg></span><span><b data-i18n="tab2">IT & systems</b><small data-i18n="tab2s">Integrations and support</small></span></button>
+      <button class="ltab" type="button" role="tab" data-tab="3" aria-selected="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.6-3.3 7.7-8 9-4.7-1.3-8-4.4-8-9V6z"/><path d="M8.5 12l2.5 2.5L15.5 10"/></svg></span><span><b data-i18n="tab3">Regulation & compliance</b><small data-i18n="tab3s">Laws, deadlines and taxes</small></span></button>
       </div>
     <div class="studio">
       <div class="menu" id="menu" role="tablist" aria-label="Demos"></div>
@@ -814,11 +819,12 @@ h1:'Seu time, sem o <em>trabalho repetitivo</em>.',lede:'Agentes de IA que respo
 cta1:'Agendar 20 minutos',cta2:'Falar com a nossa IA',ctaWa:'Falar no WhatsApp',t1:'No sistema que você já usa',t2:'Uma pessoa aprova',t3:'Português e inglês',
 botSay:'Oi! O que toma o tempo do seu time?',liveNow:'Agentes trabalhando',examples:'exemplos',
 botOn:'Demonstração',replay:'Ver de novo',
-tab0:'Vendas',tab0s:'Conversas e orçamentos',tab1:'Operação e logística',tab1s:'Pedidos e entregas',tab2:'TI e sistemas',tab2s:'Integrações e suporte',
+tab0:'Vendas',tab0s:'Conversas e orçamentos',tab1:'Operação e logística',tab1s:'Pedidos e entregas',tab2:'TI e sistemas',tab2s:'Integrações e suporte',tab3:'Regulação e compliance',tab3s:'Leis, prazos e impostos',
 sEy0:'Para times de vendas',sH0:'Conversa humana, sem digitação.',sP0:'Escolha uma tarefa e veja o agente fazer.',
 sEy1:'Para operação e logística',sH1:'O pedido anda. O atraso avisa.',sP1:'Escolha uma tarefa e veja o agente fazer.',
 sEy2:'Para TI e escritórios',sH2:'Seus sistemas voltam a conversar.',sP2:'Escolha uma tarefa e veja o agente fazer.',
-g0:['Conversar','Vender','Gerenciar'],g1:['Pedidos','Logística','Escritório'],g2:['Conectar','Suporte','Controle'],
+sEy3:'Para contabilidades e advocacia',sH3:'A lei mudou. Veja quem é afetado.',sP3:'Exemplos com dados fictícios. O profissional sempre revisa e assina. <a href="/escritorios/">Ver os sistemas para escritórios</a>',
+g0:['Conversar','Vender','Gerenciar'],g1:['Pedidos','Logística','Escritório'],g2:['Conectar','Suporte','Controle'],g3:['Vigiar','Calcular','Assinar'],
 
 hEy:'Como começamos',hH:'Um processo primeiro.',hP:'Preço por escrito antes de qualquer cobrança.',
 s1n:'Passo 1 · 20 min',s1h:'Achamos o gargalo',s1p:'Você mostra onde o time perde tempo.',
@@ -841,11 +847,12 @@ h1:'Your team, minus the <em>busywork</em>.',lede:'AI agents that reply, quote, 
 cta1:'Book 20 minutes',cta2:'Talk to our AI',ctaWa:'Chat on WhatsApp',t1:'Runs on the systems you have',t2:'A person approves',t3:'English and Portuguese',
 botSay:'Hi! What eats your team’s time?',liveNow:'Agents at work',examples:'examples',
 botOn:'Demo',replay:'Play again',
-tab0:'Sales',tab0s:'Conversations and quotes',tab1:'Operations & logistics',tab1s:'Orders and deliveries',tab2:'IT & systems',tab2s:'Integrations and support',
+tab0:'Sales',tab0s:'Conversations and quotes',tab1:'Operations & logistics',tab1s:'Orders and deliveries',tab2:'IT & systems',tab2s:'Integrations and support',tab3:'Regulation & compliance',tab3s:'Laws, deadlines and taxes',
 sEy0:'For sales teams',sH0:'Human conversations, no typing.',sP0:'Pick a task and watch the agent do it.',
 sEy1:'For operations and logistics',sH1:'Orders move. Delays speak up.',sP1:'Pick a task and watch the agent do it.',
 sEy2:'For IT and back offices',sH2:'Get your systems talking again.',sP2:'Pick a task and watch the agent do it.',
-g0:['Talk','Sell','Manage'],g1:['Orders','Logistics','Back office'],g2:['Connect','Support','Control'],
+sEy3:'For CPA and law firms',sH3:'The law changed. See who it affects.',sP3:'Examples with fictional data. A professional always reviews and signs. <a href="/cpa-law-firms/">See the systems for firms</a>',
+g0:['Talk','Sell','Manage'],g1:['Orders','Logistics','Back office'],g2:['Connect','Support','Control'],g3:['Watch','Calculate','Sign off'],
 
 hEy:'How we start',hH:'One process first.',hP:'Price in writing before any charge.',
 s1n:'Step 1 · 20 min',s1h:'We find the bottleneck',s1p:'You show us where time gets lost.',
@@ -1246,7 +1253,115 @@ const S3 = [
     ${done(6, L('Pronto para assinar','Ready to sign'))}
   </div>`}
 ];
-const TABS = [S1, S2, S3];
+/* ===== tab 4: regulation and compliance (PT: Brazilian rules, EN: US rules) =====
+   All people, clients and amounts are fictional. Rules checked 2026-12-30. */
+const S4 = [
+{ id:'laws', g:0, ic:'bell', c:'#B45309',
+  name:()=>L('Monitor de leis','Law-change monitor'), biz:()=>L('Escritório contábil','CPA firm'), place:()=>L('Resumo das 7h','7 AM digest'),
+  desc:()=>L('Lê as fontes oficiais e avisa quem é afetado.','Reads official sources and tells you who is affected.'),
+  chip:()=>L('Sempre com o link da fonte','Always with the source link'),
+  html:()=>`<div class="alerts">
+    ${srcs(L('Fontes oficiais lidas','Official sources read'), L('2 pedem ação','2 need action'))}
+    ${alertRow(1, L('Agir','Act'), 'hi', L('Estado publica nova lei do ITCMD','Estate exemption is $15.48M for 2027'), L('3 famílias com holding na carteira. Trecho da lei anexado.','3 clients have plans written for an older number. IRS page attached.'))}
+    ${alertRow(2, L('Agir','Act'), 'hi', L('Aluguel entra no IBS/CBS em 01/01/2027','Colorado’s AI law starts January 1, 2027'), L('4 clientes com imóveis alugados. Lista pronta.','2 clients use automated hiring tools there. List ready.'))}
+    ${alertRow(3, L('Prazo','Date'), '', L('Obrigação acessória prorrogada','State filing date moved'), L('Calendário de 12 clientes atualizado.','Calendar updated for 12 clients.'))}
+    ${alertRow(4, L('Ignorar','Skip'), 'ok2', L('Portaria de outro setor','Rule for another industry'), L('Nenhum cliente seu é afetado.','None of your clients are affected.'))}
+  </div>`},
+{ id:'scan', g:0, ic:'target', c:'#D9560B',
+  name:()=>L('Varredura da carteira','Client portfolio scan'), biz:()=>L('Escritório contábil','CPA firm'), place:()=>L('Carteira inteira','The whole client list'),
+  desc:()=>L('Mostra quem precisa de quê, e por quê.','Shows who needs what, and why.'),
+  chip:()=>L('Sinal sem prova fica fora','No proof, no flag'),
+  html:()=>`<div class="ledger tight">
+    ${srcs(L('140 clientes lidos','140 clients read'), L('4 primeiros da lista','top 4 on the list'))}
+    ${row(1, L('Holding familiar','Family holding company'), L('Herdeiros e quotas pelo valor contábil','Estate plan last reviewed in 2019'), mono(L('sucessão','estate plan')), 'warn')}
+    ${row(2, L('Grupo com 4 empresas','Contractor with 60 vendors'), L('Distribui lucros todo mês aos sócios','Several W-9 forms missing'), mono(L('dividendos','1099s')), 'warn')}
+    ${row(3, L('Dono de 7 imóveis','Online store'), L('Aluguéis em nome próprio','Ships to 23 states'), mono(L('IBS/CBS','sales tax')), 'warn')}
+    ${row(4, L('Clínica sem imóveis','Dental practice'), L('Nenhum sinal encontrado','No signal found'), okTag(L('nada a fazer','nothing to do')))}
+    ${done(5, L('Você decide quem o escritório procura','You decide who the firm calls'))}
+  </div>`},
+{ id:'dividends', g:1, ic:'calc', c:'#0C9A6A',
+  name:()=>L('Impacto nos dividendos','1099 threshold check'), biz:()=>L('Empresa com 3 sócios','Contractor client'), place:()=>L('Pagamentos do mês','Payments made in 2026'),
+  desc:()=>L('Soma os pagamentos e confere a retenção de cada sócio.','Totals each vendor against the $2,000 threshold.'),
+  chip:()=>L('Regra: Lei 15.270/2025','Rule: P.L. 119-21'),
+  html:()=>`<div class="ledger tight">
+    ${L(srcs('Limite: R$ 50 mil por mês, por empresa e sócio'), srcs('Threshold: $2,000 per vendor, per year'))}
+    ${L(row(1,'Ana','R$ 32.000 + R$ 28.000 no mesmo mês',mono('R$ 60.000')), row(1,'Vendor A','$1,250 + $1,150 in two payments',mono('$2,400')))}
+    ${L(row(2,'Retenção de 10% sobre o total','Dois pagamentos, somados antes de decidir',mono('R$ 6.000'),'warn'), row(2,'Flag for 1099-NEC','Added up before deciding',mono('flag'),'warn'))}
+    ${L(row(3,'Bruno','R$ 45.000 no mês',okTag('sem retenção')), row(3,'Vendor B','$1,850 for the year',okTag('under $2,000')))}
+    ${L(row(4,'Carla','R$ 80.000 de lucros antigos, com ata',mono('conferir ata'),'warn'), row(4,'Vendor C','$5,200 and no W-9 on file',mono('ask for W-9'),'warn'))}
+    ${done(5, L('Conta pronta para o contador revisar','Ready for the CPA to review'))}
+  </div>`},
+{ id:'estate', g:1, ic:'scale', c:'#1E3A8A',
+  name:()=>L('Herança e doação (ITCMD)','Estate plan review'), biz:()=>L('Família com holding','Client family'), place:()=>L('Doar agora ou esperar?','Plan signed in 2019'),
+  desc:()=>L('Compara os caminhos, herdeiro por herdeiro.','Finds what changed since the plan was signed.'),
+  chip:()=>L('A estratégia é do advogado','The attorney decides'),
+  html:()=>L(`<div class="cmp">
+    <h4>Quotas da holding · alíquota de exemplo: 4%</h4>
+    ${hbar(1,'Contábil',25,'R$ 1,2 mi','#566178')}
+    ${hbar(2,'Mercado',100,'R$ 4,8 mi','#2D4BFF')}
+    ${row(3,'Imposto pelo valor contábil','4% de R$ 1,2 milhão',mono('R$ 48 mil'))}
+    ${row(4,'Imposto pelo valor de mercado','4% de R$ 4,8 milhões',mono('R$ 192 mil'),'warn')}
+    ${row(5,'Três caminhos lado a lado','Doar hoje, esperar a lei do estado ou herança',mono('comparar'),'tot')}
+    ${done(6,'Pronto para o advogado e o contador')}
+  </div>`,`<div class="ledger tight">
+    ${srcs('Will and trust read','2027 exemption: $15.48M')}
+    ${row(1,'Exemption amount in the plan','Written for the 2019 figure',mono('outdated'),'warn')}
+    ${row(2,'Trust funding formula','Tied to the federal exemption',mono('review'),'warn')}
+    ${row(3,'Portability election','Nothing on file for the first spouse',mono('ask client'),'warn')}
+    ${row(4,'Beneficiaries','Match the latest family record',okTag('ok'))}
+    ${done(5,'Review list ready for the attorney')}
+  </div>`)},
+{ id:'rental', g:1, ic:'pie', c:'#0E7490',
+  name:()=>L('Aluguel no IBS/CBS','Sales tax by state'), biz:()=>L('Dono de 5 imóveis','Online store client'), place:()=>L('Regras a partir de 2027','Trailing 12 months'),
+  desc:()=>L('Enquadra o dono e calcula cada contrato.','Compares sales with each state’s threshold.'),
+  chip:()=>L('O contador decide','The CPA decides'),
+  html:()=>L(`<div class="ledger tight">
+    ${srcs('5 contratos lidos','Aluguéis do ano: R$ 318 mil')}
+    ${row(1,'O dono vira contribuinte?','Mais de 3 imóveis e renda acima do limite',mono('provável'),'warn')}
+    ${row(2,'Apto 1 · aluguel','Contrato residencial',mono('R$ 5.000'))}
+    ${row(3,'IPTU, condomínio e redutor social','R$ 700 + R$ 600 saem da base',mono('− R$ 1.300'))}
+    ${row(4,'Base de cálculo do Apto 1','Alíquota de locação reduzida em 70%',mono('R$ 3.700'),'tot')}
+    ${row(5,'1/3 de um apto herdado','Conta como imóvel? Depende do caso',mono('contador'),'warn')}
+  </div>`,`<div class="cmp">
+    <h4>Sales vs. each state’s threshold</h4>
+    ${hbar(1,'Texas',100,'$531k','#D9560B')}
+    ${hbar(2,'California',82,'$412k','#A16207')}
+    ${hbar(3,'New York',76,'$380k','#0C9A6A')}
+    ${row(4,'Texas: over $500,000','Review registration',mono('crossed'),'warn')}
+    ${row(5,'California: $88,000 to go','Threshold is $500,000',mono('watch'))}
+    ${done(6,'State list ready for the CPA')}
+  </div>`)},
+{ id:'missing', g:2, ic:'chat', c:'#7A3FF2',
+  name:()=>L('Pede só o que falta','Asks only for what’s missing'), biz:()=>L('Cliente do escritório','Your firm’s client'), place:()=>L('Documento pendente','Missing document'),
+  desc:()=>L('Escreve ao cliente e guarda a resposta no lugar.','Writes to the client and files the answer.'),
+  chip:()=>L('Seu escritório aprova o envio','Your firm approves each message'),
+  html:()=>`<div class="chat">
+    <div class="draft" data-d="1" data-w="1500" data-x="3"><span class="lbl">${L('Rascunho · falta 1 documento','Draft · 1 document missing')}</span>${L('Oi, Carla! Para fechar os dividendos do mês, só falta a ata da distribuição. Pode mandar uma foto?','Hi Carol! To finish your 1099s we only need the W-9 from your painter. Is a photo easier?')}${acts(1, 2, L('Aprovar e enviar','Approve and send'), L('Editar','Edit'))}</div>
+    <div class="msg out" data-d="3">${L('Oi, Carla! Para fechar os dividendos do mês, só falta a ata da distribuição. Pode mandar uma foto?','Hi Carol! To finish your 1099s we only need the W-9 from your painter. Is a photo easier?')}<i>10:04</i></div>
+    <div class="msg in" data-d="4">${L('Achei! É esta aqui?','Found it! Is this the one?')} <b>${L('ata.pdf','w9.pdf')}</b><i>10:20</i></div>
+    <div class="msg out bot" data-d="5">${L('É essa mesma! Era só isso que faltava.','That’s the one, thank you! Nothing else needed.')}<i>10:21</i></div>
+    <span class="ok" data-d="6">${L('Na pasta certa · conta refeita','Filed · check updated')}</span>
+  </div>`},
+{ id:'signoff', g:2, ic:'shield', c:'#0B1526',
+  name:()=>L('Pronto para você assinar','Ready for your signature'), biz:()=>L('Escritório contábil','CPA firm'), place:()=>L('Conferência final','Final review'),
+  desc:()=>L('Cada número com a fonte. A assinatura é sua.','Every number has a source. You sign.'),
+  chip:()=>L('Nada sai sem o profissional','Nothing leaves without you'),
+  html:()=>`<div class="docs">
+    <div class="src"><span class="lbl">${L('Feito pelos agentes','Done by the agents')}</span>
+      <div class="f"><span>${L('Leitura','Read')}</span>${L('atas e extratos','ledgers and W-9s')}</div><div class="f"><span>${L('Regra','Rule')}</span>${L('com fonte','with source')}</div><div class="f"><span>${L('Conta','Math')}</span>${L('feita 2 vezes','done twice')}</div><div class="f"><span>${L('Riscos','Risks')}</span>${L('1 marcado','1 flagged')}</div></div>
+    <div class="paper">
+      <h5>${L('Dossiê do cliente','Client work pack')}</h5><div class="sub">${L('Exemplo · dados fictícios','Sample · fictional data')}</div>
+      <div class="fl"><span>${L('Números com fonte','Sourced figures')}</span><b data-d="1">${L('todos','all')}</b></div>
+      <div class="fl"><span>${L('Segunda conta','Second pass')}</span><b data-d="2">${L('bate','matches')}</b></div>
+      <div class="fl"><span>${L('Risco','Risk')}</span><b data-d="3">${L('ata sem data','W-9 undated')}</b></div>
+      <div class="fl"><span>${L('Você','You')}</span><b data-d="5">${L('corrigiu a ata','got it fixed')}</b></div>
+      <div class="lines"><i></i><i style="width:80%"></i></div>
+      <div class="stamp" data-d="6">${L('Assinado','Signed')}</div>
+    </div>
+    <span class="toast" data-d="4" data-x="6">${L('Esperando a revisão do profissional…','Waiting for the professional’s review…')}</span>
+  </div>`}
+];
+const TABS = [S1, S2, S3, S4];
 let tab = 0, S = S1;
 
 /* ===== apply language ===== */
@@ -1332,7 +1447,7 @@ function next(){
   if ((!autoplay && Date.now() - lastTouch < 15000) || !stageVisible){ setTimeout(() => { if (t === token) next(); }, 3000); return; }
   autoplay = true;
   if (current + 1 < S.length) select(current + 1, true);
-  else { tab = (tab + 1) % 3; S = TABS[tab]; current = 0; buildMenu(); select(0, true); menu.scrollLeft = 0; }
+  else { tab = (tab + 1) % 4; S = TABS[tab]; current = 0; buildMenu(); select(0, true); menu.scrollLeft = 0; }
 }
 function setTab(n, scroll){
   if (n === tab) return;
@@ -1343,7 +1458,7 @@ function setTab(n, scroll){
 document.querySelectorAll('.ltab').forEach(b => b.addEventListener('click', () => setTab(+b.dataset.tab, true)));
 document.getElementById('ltabs').addEventListener('keydown', e => {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  const n = (tab + (e.key === 'ArrowRight' ? 1 : 2)) % 3; setTab(n, true); document.querySelector(`.ltab[data-tab="${n}"]`).focus();
+  const n = (tab + (e.key === 'ArrowRight' ? 1 : 3)) % 4; setTab(n, true); document.querySelector(`.ltab[data-tab="${n}"]`).focus();
 });
 
 document.getElementById('replay').addEventListener('click', () => { lastTouch = Date.now(); autoplay = false; if (!reduced) play(); });
@@ -1584,5 +1699,6 @@ document.getElementById('yr').textContent = new Date().getFullYear();
 applyLang();
 </script>
 
+<script>if (location.hash === '#compliance') { setTab(3); document.getElementById('robos').scrollIntoView(); }</script>
 </body>
 </html>
