@@ -19,3 +19,7 @@
 /ai  /talk-to-our-ai/  302
 /client-portal/*  /404  404
 /sales  /sales-team-automation/  302
+
+# previews of the 2027 home
+/new-v2/*  /  302
+/new/*  /  302
