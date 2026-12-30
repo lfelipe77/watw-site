@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI agents for sales, operations and IT | WATW</title>
+<meta name="description" content="We automate the work between your sales team and your systems: quotes, follow-ups, order updates, documents and data entry. Your people keep the decisions.">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="We automate the work between your sales team and your systems">
+<meta property="og:description" content="AI agents for sales, operations and IT, inside the tools you already use.">
+<meta property="og:image" content="https://weautomatetheworld.com/new/og-en.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2a1433">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/new/home.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","name":"We Automate The World","alternateName":"WATW","url":"https://weautomatetheworld.com/","email":"we@weautomatetheworld.com","telephone":"+55 47 99643-7188","areaServed":["US","BR"],"founder":{"@type":"Person","name":"Luiz Felipe Ribeiro"},"address":{"@type":"PostalAddress","streetAddress":"11816 Inwood Rd #1358","addressLocality":"Dallas","addressRegion":"TX","postalCode":"75244","addressCountry":"US"}}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav pad">
+  <a class="logo" href="/new/"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#fff"/><rect x="17" y="21" width="11" height="22" rx="5.5" fill="#2a1433"/><rect x="36" y="21" width="11" height="22" rx="5.5" fill="#2a1433"/></svg><span>We Automate The World</span></a>
+  <nav aria-label="Main">
+    <a href="#sales">Sales</a><a href="#operations">Operations</a><a href="#it">IT</a><a href="#method">How we work</a>
+  </nav>
+  <a class="lang" href="/new/pt/" hreflang="pt-BR" lang="pt-BR">Português</a>
+  <a class="btn" href="/book">Book a call</a>
+</header>
+
+<main id="main">
+<section class="hero pad">
+  <div class="hero-top">
+    <h1>We automate the work between your sales team and your systems.</h1>
+    <div>
+      <p>Quotes, follow-ups, order updates, document checks and data entry, done by AI agents inside the tools you already use. Your people keep the conversations and the decisions.</p>
+      <div class="row"><a class="btn big" href="/book">Book a 20-minute call</a><a class="quiet" href="#method">See how a project runs</a></div>
+    </div>
+  </div>
+  <figure class="graph">
+    <div class="tabs" role="group" aria-label="Choose a process" id="tabs"></div>
+    <div id="chart" role="img"></div>
+    <figcaption>Illustrative example in working hours, 9:00 to 18:00. In a real project we measure your own times first and write them down.</figcaption>
+  </figure>
+</section>
+
+<section class="pad split" id="sales">
+  <div>
+    <h2>Sales: every lead gets a real conversation</h2>
+    <p>An agent reads the message or listens to the voice note, pulls up the history and drafts the reply in your salesperson's own words. The salesperson sends it, edits it or takes over.</p>
+    <ul>
+      <li>First reply in seconds, nights and weekends included</li>
+      <li>Quotes prepared from your price list and rules</li>
+      <li>Follow-ups that go out on the promised day</li>
+      <li>Every call, email and chat recorded without typing</li>
+      <li>A daily list of who is ready to buy and who went quiet</li>
+    </ul>
+    <p class="src">Sales reps spend 60% of their time on work other than selling, according to <a href="https://www.salesforce.com/sales/state-of-sales/sales-statistics/" rel="noopener" target="_blank">Salesforce's 2026 State of Sales</a>.</p>
+  </div>
+  <div class="desk" aria-label="Example conversation">
+    <div class="desk-h"><b>Northline Packaging</b><span>Example</span></div>
+    <div class="m in"><div class="wave" id="wave" aria-hidden="true"></div><small>Voice note, 0:21, transcribed</small>"Hi Dana, we need the same boxes as in September, but 4,000 this time. Can they arrive by the 18th?"</div>
+    <div class="found">Found: September order, 2,500 units. 4,000 in stock. Carrier can deliver on the 16th.</div>
+    <div id="draft" class="draft"><small>Draft for Dana to approve</small><p id="dtext">Hi Paul! Yes, we have all 4,000 and they can be with you on the 16th. The quote is attached, with the larger-order price already applied. Shall I reserve the stock for you?</p>
+      <div class="row"><button class="btn" id="send" type="button">Approve and send</button><button class="line" id="edit" type="button">Edit</button></div></div>
+    <p id="after" class="found" hidden>Sent by Dana. Quote saved to the customer's record. Follow-up set for Thursday. <button type="button" class="link" id="again">Start again</button></p>
+  </div>
+</section>
+
+<section class="pad lilac" id="operations">
+  <div class="intro"><h2>Operations and logistics: your team only sees the exceptions</h2>
+  <p>Agents check each order against stock, address and carrier, update the systems and tell the customer. When something doesn't match, a person gets it with the reason and a suggested fix.</p></div>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Order</th><th>Going to</th><th>What the agent did</th><th>Status</th></tr></thead>
+    <tbody>
+    <tr><td>4418</td><td>Austin, TX</td><td>Checked stock, booked the carrier, emailed the tracking link</td><td>Done</td></tr>
+    <tr><td>4419</td><td>Tulsa, OK</td><td>Read the purchase order PDF and entered 14 lines in the ERP</td><td>Done</td></tr>
+    <tr class="hot"><td>4420</td><td>Reno, NV</td><td>Price on the purchase order is 6% below the contract. Suggests asking the buyer for a corrected order.</td><td>Needs you</td></tr>
+    <tr><td>4421</td><td>Mobile, AL</td><td>Carrier reported a one-day delay. Told the customer and moved the delivery slot.</td><td>Done</td></tr>
+    <tr class="hot"><td>4422</td><td>Dayton, OH</td><td>Proof of delivery has no signature. Holds the invoice until someone confirms.</td><td>Needs you</td></tr>
+    </tbody></table></div>
+  <p class="note">Example data. The same pattern works for supplier invoices, freight quotes, returns, purchase orders and month-end reports.</p>
+</section>
+
+<section class="pad split rev" id="it">
+  <div>
+    <h2>IT: your systems finally talk to each other</h2>
+    <p>Most manual work exists because two systems don't connect and a person copies data between them. We connect them, and keep the ones you have.</p>
+    <ul>
+      <li>CRM, ERP, email, WhatsApp and spreadsheets kept in step</li>
+      <li>Internal requests sorted and sent to the right person</li>
+      <li>New-hire and access requests prepared for approval</li>
+      <li>Dashboards built on live data, with no weekly export</li>
+      <li>Monitoring, so we hear about a failure before your team does</li>
+    </ul>
+  </div>
+  <div class="ways">
+    <h3>Three ways we connect a system</h3>
+    <dl>
+      <div><dt>It has an API</dt><dd>We connect directly, with a login that can only do what the agent needs.</dd></div>
+      <div><dt>It only sends files or emails</dt><dd>The agent reads each PDF, spreadsheet or attachment and checks it before anything is entered.</dd></div>
+      <div><dt>It only has a screen</dt><dd>The agent fills in the portal the way your team does today, where its terms allow it. It stops and asks when something looks different.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="duo" aria-label="Who does what">
+  <div class="pad a"><h2>Agents do the preparation</h2><p>Read, look up, compare, fill in, draft, remind, log. They keep a record of each step and its source, so anyone can check how an answer was reached.</p></div>
+  <div class="pad b"><h2>People make the calls</h2><p>Prices, exceptions, promises to customers, payments and access all wait for a named person. You choose where those stops go, and you can add or remove them later.</p></div>
+</section>
+
+<section class="pad" id="method">
+  <div class="intro"><h2>One process first, with the result agreed in writing</h2>
+  <p>Gartner expects more than 40% of agentic AI projects to be canceled by the end of 2027, mostly over cost, unclear value or weak risk controls (<a href="https://www.gartner.com/en/newsroom/press-releases/2025-06-25-gartner-predicts-over-40-percent-of-agentic-ai-projects-will-be-canceled-by-end-of-2027" target="_blank" rel="noopener">press release</a>). So we keep the first project small enough to judge.</p></div>
+  <ol class="steps">
+    <li><h3>A 20-minute call</h3><p>You describe the process that costs your team the most time. We say whether automation makes sense, and tell you if it doesn't.</p><b>You leave with a yes or a no</b></li>
+    <li><h3>Map and measure</h3><p>We sign a confidentiality agreement, follow real cases from start to finish and record how long each step takes today.</p><b>You leave with a process map and a baseline</b></li>
+    <li><h3>Pilot on real work</h3><p>The agents run on one process, with a person approving every output. We compare the numbers with the baseline.</p><b>You leave with a measured result</b></li>
+    <li><h3>Run and extend</h3><p>We monitor it, fix it and adjust it as your business changes. When it has earned trust, we move to the next process.</p><b>You can stop after any stage</b></li>
+  </ol>
+</section>
+
+<section class="pad coral" id="proof">
+  <h2>One seller, one week, 389 leads</h2>
+  <div class="proof"><p>From December 7 to 13, 2026, our sales agent worked beside one salesperson in Brazil on WhatsApp. It greeted each lead with a voice note, answered common questions with the seller's own recordings and drafted the rest for approval.</p>
+  <dl><div><dt>53%</dt><dd>of leads answered the welcome voice note</dd></div><div><dt>171</dt><dd>conversations with three or more customer messages</dd></div><div><dt>18</dt><dd>leads flagged as ready to buy</dd></div></dl></div>
+  <p class="note">This is one person over one week, and we don't claim a sales increase from it. <a href="/sales-team-automation/">Read how that agent works</a></p>
+</section>
+
+<section class="pad">
+  <h2>Two ways to pay</h2>
+  <div class="pay">
+    <div><h3>Fixed implementation</h3><p>A set price for a defined process, quoted after the mapping stage. Best when you know what you want built and prefer a clear budget.</p></div>
+    <div><h3>Growth partnership</h3><p>Payment is tied to results we both measure against the baseline: hours saved, revenue recovered or orders handled. Best when the gain is easy to count.</p></div>
+  </div>
+  <p class="note">Either way, you see the full terms in writing before you owe anything.</p>
+</section>
+
+<section class="pad faq lilac">
+  <h2>Questions we get before the first call</h2>
+  <div>
+  <details open><summary>What kind of company is this for?</summary><p>Companies with a sales team, an operations desk or a back office where the same work repeats every week across two or more systems. Distributors, logistics operators, B2B service companies, and accounting and law firms are typical examples.</p></details>
+  <details><summary>Do we have to replace our CRM or ERP?</summary><p>No. The agents work with what you already have, and your team keeps using the same screens.</p></details>
+  <details><summary>What happens when the AI is wrong?</summary><p>It will be, sometimes. That is why every output is approved by a person during the pilot, and why prices, payments and customer promises keep an approval step afterwards. Each step is logged, so a mistake can be traced and corrected.</p></details>
+  <details><summary>Who can see our data?</summary><p>We sign a confidentiality agreement before you share anything. Each agent gets its own login with the minimum access it needs, and before the pilot we list in writing which services process your data and where.</p></details>
+  <details><summary>How much work is it for our team?</summary><p>We need one person who knows the process, access to a few real cases, and someone to approve outputs during the pilot.</p></details>
+  </div>
+</section>
+
+<section class="pad contact" id="contact">
+  <div><h2>Tell us which process eats the week</h2>
+    <p>You speak with Felipe Ribeiro, WATW's founder, on the first call.</p>
+    <p class="links"><a href="/book">Pick a time now</a><a href="https://wa.me/5547996437188?text=Hi%20Felipe%2C%20I%20saw%20the%20WATW%20site%20and%20want%20to%20talk%20about%20a%20process." target="_blank" rel="noopener">WhatsApp +55 47 99643-7188</a><a href="mailto:we@weautomatetheworld.com">we@weautomatetheworld.com</a></p></div>
+  <form id="lead" novalidate>
+    <label>Your name<input id="f-nome" name="nome" autocomplete="name" required></label>
+    <label>Company<input id="f-emp" name="escritorio" autocomplete="organization" required></label>
+    <label>Work email<input id="f-mail" name="email" type="email" autocomplete="email" required></label>
+    <label>Where is the work?<select id="f-tipo" name="tipo"><option>Sales</option><option>Operations and logistics</option><option>IT and systems</option><option>Finance and documents</option><option>Not sure yet</option></select></label>
+    <label class="w">What does your team repeat every week?<textarea id="f-obs" name="obs" rows="3"></textarea></label>
+    <input class="hp" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="w chk"><input id="f-ok" type="checkbox" name="consent" required><span>You can use these details to reply to me. <a href="/privacy/">Privacy</a></span></label>
+    <p class="err w" id="err" role="alert" hidden></p>
+    <button class="btn big w" type="submit">Send and choose a time</button>
+  </form>
+</section>
+</main>
+<footer class="pad">
+  <p>© 2026 We Automate The World<br>11816 Inwood Rd #1358, Dallas, TX 75244</p>
+  <p><a href="/sales-team-automation/">Sales agent</a><a href="/cpa-law-firms/">CPA and law firms</a><a href="/talk-to-our-ai/">Talk to our AI</a><a href="/watch/">Videos</a><a href="/privacy/">Privacy</a></p>
+</footer>
+<script src="/new/home.js"></script>
+</body></html>
